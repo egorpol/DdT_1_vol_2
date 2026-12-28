@@ -1,91 +1,176 @@
 # DdT 1, Vol. 2 — Hans Leo Hassler, *Cantiones sacrae*
 
-An AI-assisted scholarly **MEI 5.1+CMN** digital edition of **Denkmäler deutscher Tonkunst, Erste Folge, Band 2**: *Hans Leo Hasslers Werke, Erster Band: Cantiones sacrae für 4 bis 12 Stimmen*, edited by **Hermann Gehrmann** (Leipzig: Breitkopf & Härtel, 1894), grounded in the Bayerische Staatsbibliothek digital facsimile ([`bsb00023111`](https://www.digitale-sammlungen.de/en/view/bsb00023111), URN [`urn:nbn:de:bvb:12-bsb00023111-5`](https://mdz-nbn-resolving.de/urn:nbn:de:bvb:12-bsb00023111-5)).
+This repository contains a work-in-progress scholarly MEI 5.1 edition of *Hans Leo Hasslers Werke, Erster Band: Cantiones sacrae für 4 bis 12 Stimmen* (originally Augsburg, 1591; expanded editions Nuremberg, 1597 and 1607), edited by Hermann Gehrmann and published in 1894 as volume 2 of the first series of *Denkmäler deutscher Tonkunst* (DdT).
 
-- **Volume config:** [`edition.toml`](edition.toml) (`page_offset = 20`: printed page = BSB image number minus 20; music spans BSB `00027`–`00202`, printed pp. 7–182).
-- **Raw OMR baseline:** `02_hassler_werke_erster_band_cantiones_sacrae_bsb00023111/` (`176` contiguous `*_facs_zones.mei` pages; `3,307` measures, `3,336` zones; `3–12` vocal staves/page; `59%` C-clefs; `0` OMR `<syl>`/`<verse>` tags).
-- **Assembled editions:** `02_hassler_cantiones_sacrae_final/` (`2 / 48` numbered motets assembled so far — Motets I–II *Beati omnes* / *Ecce sic benedicetur* Pass 1 verified).
-- **Critical apparatus:** [`validation/kritische_bemerkungen.json`](validation/kritische_bemerkungen.json) (`68` entries transcribed from Gehrmann's *Kritischer Commentar*, pp. XI–XVI, `bsb00023111_00015`–`00020`).
-- **Editorial policy & profile:** [`docs/editorial-policy.md`](docs/editorial-policy.md), [`docs/mei-encoding-profile.md`](docs/mei-encoding-profile.md), [`docs/editorial-workflow.md`](docs/editorial-workflow.md), [`validation/README.md`](validation/README.md).
-- **Lyrics workflow (two-pass):** Pass 1 repairs pitches, rhythms, clefs, and accidentals (and evaluates pre-registered `H5` optical pitch verification on the first 20 music pages `00027`–`00046`); Pass 2 adds Latin `<verse>`/`<syl>` text underlay in a dedicated pass.
+The edition is organized as complete work-level MEI files. It begins with page-level optical music recognition (OMR) data from [musiconn.scoresearch](https://www.musiconn.de/services/musiconnscoresearch) (`bsb00023111`, 176 music pages), refined against the [Bayerische Staatsbibliothek digital facsimile](https://www.digitale-sammlungen.de/en/view/bsb00023111) through an AI-assisted closed-loop editorial pipeline (deterministic Stage 0 pre-pass with neutral staff-ruler crops and shared-page slicing, multimodal vision editing, deterministic RELAX NG + Schematron + CAMAT + Verovio + optical notehead-position gates, blind independent visual audit, Verovio-guided rest-placement pass, hash-bound provenance tracking, and human 3-pane HTML review). Editorial work follows a two-pass workflow: Pass 1 verifies musical notation (pitches, rhythms, clefs, key/time signatures, ties, and written/editorial accidentals); Pass 2 adds Latin text underlay (`<verse>`/`<syl>`).
 
-## Repository Layout
+View it in the browser (with synchronized BSB facsimile and choral/keyboard MIDI playback): https://egorpol.github.io/DdT_1_vol_2/
 
-- `edition.toml` — single source of truth for Band 2 metadata, IIIF prefixes, paths, vocal staff-role defaults, and Stage 0 cleanup/ruler parameters.
-- `02_hassler_werke_erster_band_cantiones_sacrae_bsb00023111/` — raw page-level `*_facs_zones.mei` OMR files (local BSB JPEG scans in `img/` are gitignored).
-- `02_hassler_cantiones_sacrae_final/` — assembled work-level MEI files and `_consistency_report.csv`.
-- `schemas/mei-CMN-5.1.rng` — pinned official MEI 5.1 CMN RELAX NG + Schematron schema.
-- `validation/` — publication profile (`profile.json` v0.2.0), edition rules (`rules.py`), 48-motet catalog (`work_catalog.json`), Gehrmann's *Kritischer Commentar* (`kritische_bemerkungen.json`), sparse zone/alignment overrides, manifests, and review status.
-- `scripts/` — closed-loop Stage 0–3 pipeline (`stage0_prepass.py`, `edition_pipeline/`, `ai_editorial_loop/`, `workflows/`, `edition_cli.py`, `finalize_work.py`, `review_server.py`, `validate_corpus.py`, `build_site.py`).
-- `site/` — static Verovio 6.4.1 + BSB IIIF facsimile web viewer with choral/keyboard MIDI playback.
-- `tests/` — Python (`pytest`) and Node (`tests/js/`) regression suites.
+## Edition at a glance
 
-## Quick Checks
+|                     |                                                                                                                                                                                             |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Contents            | 48 numbered Latin motets (*Cantiones sacrae*) for 4 to 12 voices                                                                                                                            |
+| Encoding            | MEI 5.1, Common Music Notation customization (`5.1+CMN`)                                                                                                                                    |
+| Editorial unit      | One MEI file per complete motet (or *pars*)                                                                                                                                                 |
+| Facsimile alignment | IIIF-linked surfaces with measure-level zones                                                                                                                                               |
+| Current state       | 2 of 48 numbered motets assembled (`no01_beati_omnes` and `no02_ecce_sic_benedicetur`, `4` pages, `103` measures; Pass 1 music notation AI-audited, pending Pass 2 Latin text underlay and human review); 46 motets pending. |
 
-```bash
-# 1. Pure-stdlib import check
-python3 -S -c "import sys; sys.path.insert(0, 'scripts'); import edition_pipeline, edition_pipeline.edition_config, edition_cli, review_server, build_site; assert 'edition_pipeline.replay' not in sys.modules and 'edition_pipeline.finalize' not in sys.modules; print('STDLIB_OK')"
+## Source edition
 
-# 2. Full test suite
-LC_NUMERIC=C MPLCONFIGDIR=.venv/.mplconfig .venv/bin/python -m pytest -p no:cacheprovider -q tests
+| Field                 | Description                                                                                      |
+| --------------------- | ------------------------------------------------------------------------------------------------ |
+| Title                 | *Hans Leo Hasslers Werke, Erster Band: Cantiones sacrae für 4 bis 12 Stimmen*                    |
+| Series                | *Denkmäler deutscher Tonkunst*, first series, vol. 2                                             |
+| Composer              | Hans Leo Hassler ([GND 118917447](https://d-nb.info/gnd/118917447))                              |
+| Editor                | Hermann Gehrmann ([GND 116494115](https://d-nb.info/gnd/116494115))                              |
+| Publication           | Leipzig: Breitkopf & Härtel, 1894                                                                |
+| Extent                | 1 score (XVI, 183 pages)                                                                         |
+| Holding institution   | Bayerische Staatsbibliothek, München                                                             |
+| Shelfmark             | `2 Mus.pr. 3951-2`                                                                               |
+| Persistent identifier | [urn:nbn:de:bvb:12-bsb00023111-5](https://mdz-nbn-resolving.de/urn:nbn:de:bvb:12-bsb00023111-5)  |
+| Digital facsimile     | [Bayerische Staatsbibliothek](https://www.digitale-sammlungen.de/en/view/bsb00023111)            |
+| IIIF manifest         | [bsb00023111](https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb00023111/manifest)      |
+| Facsimile license     | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)                            |
 
-# 3. Corpus validation (review mode)
-LC_NUMERIC=C .venv/bin/python scripts/validate_corpus.py --manifest validation/editorial-works.json --mode review --output-dir /tmp/ddt2_review_gate
+Printed page = BSB image number − 20 (image `00027` is printed p. 7; front matter — including Hassler's 1593 portrait, Gehrmann's *Vorwort* pp. V–X, *Kritischer Commentar* pp. XI–XVI, and the 1591 title page, dedication, and *Index Sacrarum Cantionum* pp. 1–6 — occupies images `00001–00026`, and the alphabetical *Index* occupies printed p. 183, image `00203`).
+
+## Corpus contents
+
+Complete overview of all 48 numbered motets in DdT Band 2 (*Cantiones sacrae für 4 bis 12 Stimmen*, transcribed from Hermann Gehrmann's 1894 *Index* on BSB image `00203` and recorded in [`validation/work_catalog.json`](validation/work_catalog.json)). The status describes the complete work-level file, not the presence or edit history of its individual source pages. Printed page ranges for pending works reflect the 1894 *Index* and raw OMR system boundaries (nine printed pages — pp. 10, 42, 45, 55, 59, 68, 71, 91, and 97 — are shared between adjacent motets) and are confirmed against the facsimile upon assembly.
+
+| Work       | Title                                                            | Voices | Printed pages | BSB images    | Measures | MEI stem                         | Status                            |
+| ---------- | ---------------------------------------------------------------- | -----: | ------------: | ------------: | -------: | -------------------------------- | --------------------------------- |
+| No. I      | *Beati omnes qui timent Dominum* (Prima pars)                    |      4 |           7–8 | `00027–00028` |       58 | `no01_beati_omnes`               | `ai-audited-pending-human-review` |
+| No. II     | *Ecce sic benedicetur* (Secunda pars)                            |      4 |          9–10 | `00029–00030` |       45 | `no02_ecce_sic_benedicetur`      | `ai-audited-pending-human-review` |
+| No. III    | *Beatus vir qui non abiit* (Prima pars)                          |      4 |         10–12 | `00030–00032` |        — | `no03_beatus_vir`                | `pending`                         |
+| No. IV     | *Et erit tanquam lignum* (Secunda pars)                          |      4 |         13–14 | `00033–00034` |        — | `no04_et_erit_tanquam_lignum`    | `pending`                         |
+| No. V      | *Beata es, virgo Maria*                                          |      4 |         15–16 | `00035–00036` |        — | `no05_beata_es_virgo_maria`      | `pending`                         |
+| No. VI     | *Angelus ad pastores ait*                                        |      4 |         17–18 | `00037–00038` |        — | `no06_angelus_ad_pastores_ait`   | `pending`                         |
+| No. VII    | *Dixit Maria ad Angelum*                                         |      4 |         19–20 | `00039–00040` |        — | `no07_dixit_maria_ad_angelum`    | `pending`                         |
+| No. VIII   | *Tu es Petrus*                                                   |      4 |         21–22 | `00041–00042` |        — | `no08_tu_es_petrus`              | `pending`                         |
+| No. IX     | *Domine Deus meus*                                               |      4 |         23–24 | `00043–00044` |        — | `no09_domine_deus_meus`          | `pending`                         |
+| No. X      | *Diligam te, Domine*                                             |      4 |         25–26 | `00045–00046` |        — | `no10_diligam_te_domine`         | `pending`                         |
+| No. XI     | *Ego sum resurrectio et vita*                                    |      4 |         27–28 | `00047–00048` |        — | `no11_ego_sum_resurrectio`       | `pending`                         |
+| No. XII    | *Inter natos mulierum*                                           |      4 |         29–30 | `00049–00050` |        — | `no12_inter_natos_mulierum`      | `pending`                         |
+| No. XIII   | *Quia vidisti me, Thoma*                                         |      4 |         31–32 | `00051–00052` |        — | `no13_quia_vidisti_me_thoma`     | `pending`                         |
+| No. XIV    | *Magnificat, V toni*                                             |      4 |         33–35 | `00053–00055` |        — | `no14_magnificat_5_toni`         | `pending`                         |
+| No. XV     | *Magnificat, VIII toni*                                          |      4 |         36–39 | `00056–00059` |        — | `no15_magnificat_8_toni`         | `pending`                         |
+| No. XVI    | *Ecce quam bonum*                                                |      5 |         40–42 | `00060–00062` |        — | `no16_ecce_quam_bonum`           | `pending`                         |
+| No. XVII   | *Nisi Dominus aedificaverit* (Prima pars)                        |      5 |         42–45 | `00062–00065` |        — | `no17_nisi_dominus_aedificaverit` | `pending`                        |
+| No. XVIII  | *Cum dederit dilectis suis* (Secunda pars)                       |      5 |         45–47 | `00065–00067` |        — | `no18_cum_dederit_dilectis_suis` | `pending`                         |
+| No. XIX    | *Domine, Dominus noster* (Prima pars)                            |      5 |         48–49 | `00068–00069` |        — | `no19_domine_dominus_noster`     | `pending`                         |
+| No. XX     | *Quid est homo?* (Secunda pars)                                  |      5 |         50–52 | `00070–00072` |        — | `no20_quid_est_homo`             | `pending`                         |
+| No. XXI    | *Expurgate vetus fermentum*                                      |      6 |         53–55 | `00073–00075` |        — | `no21_expurgate_vetus_fermentum` | `pending`                         |
+| No. XXII   | *Levavi oculos meos* (Prima pars)                                |      5 |         55–57 | `00075–00077` |        — | `no22_levavi_oculos_meos`        | `pending`                         |
+| No. XXIII  | *Ecce non dormitabit* (Secunda pars)                             |  5 (3) |         58–59 | `00078–00079` |        — | `no23_ecce_non_dormitabit`       | `pending`                         |
+| No. XXIV   | *Dominus custodit te* (Tertia pars)                              |      5 |         59–60 | `00079–00080` |        — | `no24_dominus_custodit_te`       | `pending`                         |
+| No. XXV    | *Nunc dimittis servum tuum*                                      |      5 |         61–64 | `00081–00084` |        — | `no25_nunc_dimittis`             | `pending`                         |
+| No. XXVI   | *Ascendo ad Patrem meum*                                         |      5 |         65–68 | `00085–00088` |        — | `no26_ascendo_ad_patrem_meum`    | `pending`                         |
+| No. XXVII  | *Cantate Domino canticum novum*                                  |      5 |         68–71 | `00088–00091` |        — | `no27_cantate_domino`            | `pending`                         |
+| No. XXVIII | *Quem in coelo et in terra* (Prima pars)                         |      5 |         71–73 | `00091–00093` |        — | `no28_quem_in_coelo`             | `pending`                         |
+| No. XXIX   | *Ecce enim qui a te deficiunt* (Secunda pars)                    |      5 |         74–76 | `00094–00096` |        — | `no29_ecce_enim`                 | `pending`                         |
+| No. XXX    | *Verbum caro factum est*                                         |      6 |         77–79 | `00097–00099` |        — | `no30_verbum_caro_factum_est`    | `pending`                         |
+| No. XXXI   | *Deus, Deus meus*                                                |      6 |         80–83 | `00100–00103` |        — | `no31_deus_deus_meus`            | `pending`                         |
+| No. XXXII  | *Tribus miraculis ornatum diem*                                  |      6 |         84–87 | `00104–00107` |        — | `no32_tribus_miraculis`          | `pending`                         |
+| No. XXXIII | *In convertendo Dominus captivitatem Zion* (Prima pars)          |      6 |         88–91 | `00108–00111` |        — | `no33_in_convertendo_dominus`    | `pending`                         |
+| No. XXXIV  | *Converte, Domine, captivitatem nostram* (Secunda pars)          |      6 |         91–93 | `00111–00113` |        — | `no34_converte_domine`           | `pending`                         |
+| No. XXXV   | *Deus noster refugium* (Prima pars)                              |      6 |         94–97 | `00114–00117` |        — | `no35_deus_noster_refugium`      | `pending`                         |
+| No. XXXVI  | *Deus in medio ejus* (Secunda pars)                              |      6 |         97–99 | `00117–00119` |        — | `no36_deus_in_medio_ejus`        | `pending`                         |
+| No. XXXVII | *O Altitudo divitiarum*                                          |      7 |       100–104 | `00120–00124` |        — | `no37_o_altitudo_divitiarum`     | `pending`                         |
+| No. XXXVIII | *Pater noster qui es*                                           |      8 |       105–110 | `00125–00130` |        — | `no38_pater_noster`              | `pending`                         |
+| No. XXXIX  | *Jubilate Deo* (Prima pars)                                      |      8 |       111–114 | `00131–00134` |        — | `no39_jubilate_deo`              | `pending`                         |
+| No. XL     | *Nos autem populus ejus* (Secunda pars)                          |      8 |       115–120 | `00135–00140` |        — | `no40_nos_autem_populus_ejus`    | `pending`                         |
+| No. XLI    | *Angelus Domini descendit*                                       |      8 |       121–126 | `00141–00146` |        — | `no41_angelus_domini_descendit`  | `pending`                         |
+| No. XLII   | *Dum complerentur dies Pentecostes*                              |      8 |       127–131 | `00147–00151` |        — | `no42_dum_complerentur`          | `pending`                         |
+| No. XLIII  | *Laudate, pueri, Dominum*                                        |      8 |       132–140 | `00152–00160` |        — | `no43_laudate_pueri_dominum`     | `pending`                         |
+| No. XLIV   | *Laudate Dominum*                                                |      8 |       141–146 | `00161–00166` |        — | `no44_laudate_dominum`           | `pending`                         |
+| No. XLV    | *Hodie Christus natus est*                                       |     10 |       147–152 | `00167–00172` |        — | `no45_hodie_christus_natus_est`  | `pending`                         |
+| No. XLVI   | *Miserere mei, Deus*                                             |     11 |       153–164 | `00173–00184` |        — | `no46_miserere_mei_deus`         | `pending`                         |
+| No. XLVII  | *Duo Seraphim clamabant*                                         |     12 |       165–172 | `00185–00192` |        — | `no47_duo_seraphim`              | `pending`                         |
+| No. XLVIII | *Nuptiae factae sunt*                                            |     12 |       173–182 | `00193–00202` |        — | `no48_nuptiae_factae_sunt`       | `pending`                         |
+
+Status terms are used as follows:
+
+- `pending`: no complete work-level MEI has been assembled.
+- `ai-audited-pending-human-review`: assembled work-level MEI verified through Stage 2 vision editing, Stage 3 independent visual audit, deterministic MEI/CAMAT/Verovio gates, and rest-placement optimization (Pass 1 music notation; Pass 2 Latin text underlay and human score/MIDI proofreading remain pending).
+- `corrected`: musical text, Latin text underlay, facsimile references, human score/MIDI proofreading against DdT 1894, and consistency checks are complete.
+- `finalized`: metadata, editorial review, validation, and publication naming are complete.
+
+The work lists in [`validation/`](validation/README.md) record the same terms in `editorial_status`, while [`validation/review_status.json`](validation/review_status.json) tracks hash-bound review tiers (currently `2` `ai-audited`). The offline-verifiable editorial provenance archive lives under [`validation/provenance/`](validation/provenance/).
+
+## Repository contents
+
+- [`02_hassler_cantiones_sacrae_final/`](02_hassler_cantiones_sacrae_final/) contains the combined work-level MEI editions (`*_corr.mei` while in editorial review) alongside their tracked `_consistency_report.csv` files.
+- [`02_hassler_werke_erster_band_cantiones_sacrae_bsb00023111/`](02_hassler_werke_erster_band_cantiones_sacrae_bsb00023111/) preserves the page-level raw OMR `*_facs_zones.mei` files (`176` music pages, `3,307` measures, `3,336` zones; local `img/*.jpg` scans remain excluded from Git).
+- [`edition.toml`](edition.toml) holds the volume configuration (edition metadata, BSB IIIF/scan prefixes, `page_offset = 20`, corpus paths, default vocal staff roles, and Stage 0 cleanup/ruler parameters).
+- [`docs/mei-encoding-profile.md`](docs/mei-encoding-profile.md) documents the MEI 5.1 CMN profile, open-score vocal polyphony (4–12 staves) and MIDI setup, facsimile topology, accidental normalization, and rest-placement conventions.
+- [`docs/editorial-workflow.md`](docs/editorial-workflow.md) records the Stage 0–3 closed-loop AI editorial pipeline, shared-page slicing, two-pass lyrics workflow, assembly, and review workflow.
+- [`docs/editorial-policy.md`](docs/editorial-policy.md) defines source relationships (`src.ddt1894`), *Kritischer Commentar* annotations, and Gehrmann's 1894 notation conventions (*Vorwort* pp. VII–X).
+- [`docs/templates/mei-header-template.xml`](docs/templates/mei-header-template.xml) is the reusable publication header skeleton.
+- [`validation/`](validation/README.md) holds the DdT 1 vol. 2 validation profile (`profile.json` `0.2.0`, `rules.py`), manifests (`works.json`, `editorial-works.json`, `site-works.json`, `editorial-reports.json`, `review_status.json`), the 48-motet catalog (`work_catalog.json`), work assembly specifications (`work_specs/`), tracked sparse overrides (`zone_overrides.json`, `alignment_overrides.json`), the complete transcription of Hermann Gehrmann's 68 *Kritischer Commentar* entries (`kritische_bemerkungen.json`), the pre-registered `H5` optical-verification protocol (`benchmark_protocol.json`), and the tracked editorial provenance archive (`provenance/`).
+- [`schemas/mei-CMN-5.1.rng`](schemas/mei-CMN-5.1.rng) is the pinned MEI 5.1 CMN schema for offline validation.
+- [`scripts/`](scripts/) contains corpus validation and provenance tooling (`validate_corpus.py`, `refresh_editorial_reports.py`, `regenerate_accid_ges.py`, `musical_lint.py`, `export_provenance.py`, `build_review_status.py`), closed-loop AI editorial and finalization tools (`stage0_prepass.py`, `stage2_apply_and_gate.py`, `assemble_work_mei.py`, `finalize_work.py`, `publish_work.py`, `edition_cli.py`, `fix_rest_placements.py`, `gate_check.py`, `render_3pane_review.py`, `review_server.py`, `benchmark_h1_h5.py`, `ai_editorial_loop/`, `edition_pipeline/`, `workflows/`), and viewer build/check tooling (`build_site.py`, `check_site.py`, `update_verovio.py`).
+- [`site/`](site/) is the web viewer (ported from `DdT_1_vol_1` and `DdT_1_vol_11`): each assembled score rendered with Verovio 6.4.1 page by page beside its BSB facsimile page, with bidirectional measure-zone links, editorial notes, and choral/keyboard MIDI playback. `python scripts/build_site.py` assembles it in `_site/` (preview with `python -m http.server -d _site`); GitHub Pages publishes it from `main` at https://egorpol.github.io/DdT_1_vol_2/ (for example [No. I, measure 1](https://egorpol.github.io/DdT_1_vol_2/#no01_beati_omnes/1) or [No. II, measure 1](https://egorpol.github.io/DdT_1_vol_2/#no02_ecce_sic_benedicetur/1)). `python scripts/check_site.py _site <shot-dir>` verifies every page of every work and the MIDI player in headless Chromium (requires Playwright with Chromium, omitted from `requirements.txt` and CI; set `SITE_URL` to check the live deployed site).
+- The viewer can play each work: tick **Playback** under Settings (off by default). Play starts at the pinned measure, else at the page on show; sounding notes are highlighted in the score and their measure on the facsimile, and both turn with the music. **Parts** provides mute switches, volume sliders, and sound selection per vocal staff (e.g., **Cantus**, **Mezzosopran**, **Altus**, **Tenor**, **Bariton**, **Bassus**, and polychoral choir parts) plus **All parts**, offering the encoded sound (**Choir Aahs**, GM 52), **Voice Oohs** (GM 53), **Church organ** (GM 19), **Harpsichord** (GM 6), and **Piano** (GM 0); sound choice is a remembered viewer preference only and leaves the MEI unchanged. **Tempo** scales playback from 25 % to 200 % (Space plays/pauses while Playback is enabled). Nothing loads until the first Play; player libraries (Tone.js, `@tonejs/midi`, `smplr`) and General MIDI samples (`FluidR3_GM`) load from jsDelivr on demand (Choir Aahs 2.8 MB on Play; Voice Oohs 2.8 MB, Church organ 1.7 MB, Harpsichord 1.4 MB, and Piano 1.7 MB ask before downloading). Notes are scheduled 0.3 s ahead for smooth page turns.
+- [`tests/`](tests/) contains the Python `pytest` suite and Node.js player contract tests (`tests/js/*.test.mjs`).
+- [`CHANGELOG.md`](CHANGELOG.md) records notable changes; [`CITATION.cff`](CITATION.cff) holds citation metadata.
+
+Shared `_consistency_report.csv` files beside all assembled scores are tracked in Git. Refresh them together with `LC_NUMERIC=C python scripts/refresh_editorial_reports.py`; [`validation/editorial-reports.json`](validation/editorial-reports.json) records the tested input/report SHA-256 hashes, CAMAT revision, and executed checks.
+
+## Check and inspect locally
+
+Use Python 3.12 or newer (install libxml2's `xmllint` and `librsvg2-bin` separately, plus Node.js 20+ for JS player tests). On hosts with comma-decimal locales (e.g. `de_DE.UTF-8`), run validation and rendering with `LC_NUMERIC=C` to prevent `saxonche` from mutating C-level numeric formatting before Verovio renders:
+
+```sh
+python -m pip install -r requirements.txt
+LC_NUMERIC=C python -m pytest -q tests
+node --test tests/js/*.test.mjs
+python3 -S scripts/edition_cli.py status
+python scripts/export_provenance.py --verify-offline
+LC_NUMERIC=C python scripts/validate_corpus.py --mode review --manifest validation/editorial-works.json
+LC_NUMERIC=C python scripts/refresh_editorial_reports.py
+LC_NUMERIC=C python scripts/build_site.py
+python -m http.server -d _site
 ```
 
-## Work Progress (48 Numbered Motets, I–XLVIII)
+Additional musical, rest-placement, and local proofreading tools:
 
-| No. | Title | Voices | Printed pp. | BSB Scans | Status |
-|---|---|---:|---|---|---|
-| I | *Beati omnes qui timent Dominum* (Prima pars) | 4 | 7–8 | `00027–00028` | assembled (Pass 1) |
-| II | *Ecce sic benedicetur* (Secunda pars) | 4 | 9–10 | `00029–00030` | assembled (Pass 1) |
-| III | *Beatus vir qui non abiit* (Prima pars) | 4 | 10–12 | `00030–00032` | queued |
-| IV | *Et erit tanquam lignum* (Secunda pars) | 4 | 13–14 | `00033–00034` | queued |
-| V | *Beata es, virgo Maria* | 4 | 15–16 | `00035–00036` | queued |
-| VI | *Angelus ad pastores ait* | 4 | 17–18 | `00037–00038` | queued |
-| VII | *Dixit Maria ad Angelum* | 4 | 19–20 | `00039–00040` | queued |
-| VIII | *Tu es Petrus* | 4 | 21–22 | `00041–00042` | queued |
-| IX | *Domine Deus meus* | 4 | 23–24 | `00043–00044` | queued |
-| X | *Diligam te, Domine* | 4 | 25–26 | `00045–00046` | queued |
-| XI | *Ego sum resurrectio et vita* | 4 | 27–28 | `00047–00048` | queued |
-| XII | *Inter natos mulierum* | 4 | 29–30 | `00049–00050` | queued |
-| XIII | *Quia vidisti me, Thoma* | 4 | 31–32 | `00051–00052` | queued |
-| XIV | *Magnificat, V toni* | 4 | 33–35 | `00053–00055` | queued |
-| XV | *Magnificat, VIII toni* | 4 | 36–39 | `00056–00059` | queued |
-| XVI | *Ecce quam bonum* | 5 | 40–41 | `00060–00061` | queued |
-| XVII | *Nisi Dominus aedificaverit* (Prima pars) | 5 | 42–44 | `00062–00064` | queued |
-| XVIII | *Cum dederit dilectis suis* (Secunda pars) | 5 | 45–47 | `00065–00067` | queued |
-| XIX | *Domine, Dominus noster* (Prima pars) | 5 | 48–49 | `00068–00069` | queued |
-| XX | *Quid est homo?* (Secunda pars) | 5 | 50–52 | `00070–00072` | queued |
-| XXI | *Expurgate vetus fermentum* | 6 | 53–54 | `00073–00074` | queued |
-| XXII | *Levavi oculos meos* (Prima pars) | 5 | 55–57 | `00075–00077` | queued |
-| XXIII | *Ecce non dormitabit* (Secunda pars) | 5 (3) | 58 | `00078` | queued |
-| XXIV | *Dominus custodit te* (Tertia pars) | 5 | 59–60 | `00079–00080` | queued |
-| XXV | *Nunc dimittis servum tuum* | 5 | 61–64 | `00081–00084` | queued |
-| XXVI | *Ascendo ad Patrem meum* | 5 | 65–67 | `00085–00087` | queued |
-| XXVII | *Cantate Domino canticum novum* | 5 | 68–70 | `00088–00090` | queued |
-| XXVIII | *Quem in coelo et in terra* (Prima pars) | 5 | 71–73 | `00091–00093` | queued |
-| XXIX | *Ecce enim qui a te deficiunt* (Secunda pars) | 5 | 74–76 | `00094–00096` | queued |
-| XXX | *Verbum caro factum est* | 6 | 77–79 | `00097–00099` | queued |
-| XXXI | *Deus, Deus meus* | 6 | 80–83 | `00100–00103` | queued |
-| XXXII | *Tribus miraculis ornatum diem* | 6 | 84–87 | `00104–00107` | queued |
-| XXXIII | *In convertendo Dominus captivitatem Zion* (Prima pars) | 6 | 88–90 | `00108–00110` | queued |
-| XXXIV | *Converte, Domine, captivitatem nostram* (Secunda pars) | 6 | 91–93 | `00111–00113` | queued |
-| XXXV | *Deus noster refugium* (Prima pars) | 6 | 94–96 | `00114–00116` | queued |
-| XXXVI | *Deus in medio ejus* (Secunda pars) | 6 | 97–99 | `00117–00119` | queued |
-| XXXVII | *O Altitudo divitiarum* | 7 | 100–104 | `00120–00124` | queued |
-| XXXVIII | *Pater noster qui es* | 8 | 105–110 | `00125–00130` | queued |
-| XXXIX | *Jubilate Deo* (Prima pars) | 8 | 111–114 | `00131–00134` | queued |
-| XL | *Nos autem populus ejus* (Secunda pars) | 8 | 115–120 | `00135–00140` | queued |
-| XLI | *Angelus Domini descendit* | 8 | 121–126 | `00141–00146` | queued |
-| XLII | *Dum complerentur dies Pentecostes* | 8 | 127–131 | `00147–00151` | queued |
-| XLIII | *Laudate, pueri, Dominum* | 8 | 132–140 | `00152–00160` | queued |
-| XLIV | *Laudate Dominum* | 8 | 141–146 | `00161–00166` | queued |
-| XLV | *Hodie Christus natus est* | 10 | 147–152 | `00167–00172` | queued |
-| XLVI | *Miserere mei, Deus* | 11 | 153–164 | `00173–00184` | queued |
-| XLVII | *Duo Seraphim clamabant* | 12 | 165–172 | `00185–00192` | queued |
-| XLVIII | *Nuptiae factae sunt* | 12 | 173–182 | `00193–00202` | queued |
+- `LC_NUMERIC=C python scripts/musical_lint.py` lists notation suspects across assembled works.
+- `LC_NUMERIC=C python scripts/regenerate_accid_ges.py --check` verifies gestural accidentals against CAMAT's resolution.
+- `LC_NUMERIC=C python scripts/fix_rest_placements.py 02_hassler_cantiones_sacrae_final/*.mei` checks/optimizes vertical (`@loc`) and half-bar horizontal (`@ho`) rest placement.
+- `python3 -S scripts/review_server.py` serves local Review Workbench v3 pages over `localhost` with autosave and decision persistence.
 
-## Licenses & Citation
+## Editorial approach
 
-See [`LICENSE.md`](LICENSE.md) (CC BY 4.0 for MEI data and documentation; MIT for code and web viewer; BSB digital facsimile CC BY-NC-SA 4.0) and [`CITATION.cff`](CITATION.cff).
+This is a faithful digital edition based on DdT 1894 (`src.ddt1894`), preserving Gehrmann's 4- to 12-staff open-score vocal polyphony and original vocal clefs (`G2`, `C1`, `C2`, `C3`, `C4`, `F3`, `F4`, untransposed including *chiavette*). All 68 entries of Hermann Gehrmann's *Kritischer Commentar* (DdT pp. XI–XVI, BSB images `00015–00020`) are transcribed in [`validation/kritische_bemerkungen.json`](validation/kritische_bemerkungen.json) and attached as `<annot type="editorial" label="source-reading" source="#src.ddt1894">` notes on the corresponding passages. Because the raw OMR pages carry no text underlay, editorial work runs in two passes: Pass 1 repairs and verifies musical notation (and evaluates the pre-registered `H5` optical pitch-verification protocol on the first 20 music pages, BSB `00027–00046`), and Pass 2 adds Latin `<verse>`/`<syl>` text underlay in a dedicated pass.
+
+Following Gehrmann's *Vorwort* (pp. VII–X), cut time (`¢`) is encoded as `<meterSig count="4" unit="2" sym="cut"/>`, triple proportion (`¢3`/`3`) as `6/1` (encoding undotted 3-semibreve perfect breves and rests with `dots="1"` and an `encoding-note`), above-staff editorial *musica ficta* as `<accid accid="..." func="edit" place="above"/>`, historical *b rotundum* / *b cancellatum* cancellations as `<accid accid="n"/>`, merged final bars (*Schlussabschnitte*) with `metcon="false"` and an `encoding-note`, and full-measure silent voices as `<mRest/>`. Each measure is linked via `@facs` to a unique zone on its corresponding BSB IIIF facsimile surface. Detailed implementation rules are recorded in [`docs/editorial-policy.md`](docs/editorial-policy.md) and [`docs/mei-encoding-profile.md`](docs/mei-encoding-profile.md).
+
+## Contributors
+
+Each MEI header records responsibilities in `titleStmt/respStmt`. MEI encoding and validation pipeline: CAMAT; automated vision-assisted OMR repair: CAMAT AI Editorial Loop.
+
+| Contributor   | Role                                                                 |
+| ------------- | -------------------------------------------------------------------- |
+| Egor Polyakov | Editorial supervision, pipeline design, assembly, metadata, and review |
+
+## Funding
+
+Work on this corpus is funded by the German Research Foundation (DFG), programme Library and Information Services — E-Research Technologies (LIS), grant PF 669/18-1.
+
+## Citation
+
+Cite this repository as a work in progress, and cite the underlying 1894 source edition separately. The same metadata are in [`CITATION.cff`](CITATION.cff); the [changelog](CHANGELOG.md) lists notable changes.
+
+> Polyakov, Egor. *DdT 1, Vol. 2 — Hans Leo Hassler, Cantiones sacrae*. Work in progress. CAMAT Corpus Editions. https://github.com/egorpol/DdT_1_vol_2.
+
+> Hans Leo Hassler. *Hans Leo Hasslers Werke, Erster Band: Cantiones sacrae für 4 bis 12 Stimmen*. Edited by Hermann Gehrmann. *Denkmäler deutscher Tonkunst*, first series, vol. 2. Leipzig: Breitkopf & Härtel, 1894. Digitized by the Bayerische Staatsbibliothek as `bsb00023111`.
+
+## License
+
+Encodings, data, and documentation are licensed under [CC BY 4.0](LICENSES/CC-BY-4.0.txt); scripts, the viewer, and the validation rules under the [MIT License](LICENSES/MIT.txt). [`LICENSE.md`](LICENSE.md) lists which applies where and records third-party terms. The unchanged official MEI schema retains its upstream Educational Community License 2.0 notice. To cite the edition, use [`CITATION.cff`](CITATION.cff).
+
+The viewer's player loads third-party code and sounds from jsDelivr when Play is first pressed; this repository copies none of them. The viewer renders scores with [Verovio](https://github.com/rism-digital/verovio) (LGPL-3.0); the player uses [Tone.js](https://github.com/Tonejs/Tone.js), [@tonejs/midi](https://github.com/Tonejs/Midi) and [smplr](https://github.com/danigb/smplr) (MIT), and FluidR3_GM sounds by Frank Wen ([MIT](https://github.com/musescore/MuseScore/blob/main/share/sound/FluidR3Mono_License.md)), rendered as [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts) by Benjamin Gleitzman ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/us/)).
+
+Third-party facsimile images are separate from the edition's licenses. The [BSB source record](https://www.digitale-sammlungen.de/en/view/bsb00023111) offers its digitization of the 1894 print under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), as each MEI header records. The MEI files and web viewer link to these images on the BSB IIIF server; this repository does not copy them.
