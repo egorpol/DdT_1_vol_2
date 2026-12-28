@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="https://music-encoding.org/schema/5.1/mei-CMN.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?>
+<?xml-model href="https://music-encoding.org/schema/5.1/mei-CMN.rng" type="application/xml" schematypens="http://purl.oclc.org/dsdl/schematron"?>
+<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.1+CMN">
+   <meiHead xml:lang="en">
+      <altId type="repository-stem">WORK_KEY</altId>
+      <fileDesc>
+         <titleStmt>
+            <title>WORK_TITLE</title>
+            <composer>
+               <persName auth="GND" auth.uri="https://d-nb.info/gnd/118917447" codedval="118917447">Hans Leo Hassler</persName>
+            </composer>
+            <respStmt xml:id="resp.camat">
+               <resp>MEI encoding and validation pipeline</resp>
+               <corpName>CAMAT</corpName>
+            </respStmt>
+            <respStmt xml:id="resp.editor">
+               <resp>Editorial supervision and verification</resp>
+               <persName>Egor Polyakov</persName>
+            </respStmt>
+            <respStmt xml:id="resp.ai_loop">
+               <resp>Automated vision-assisted OMR repair</resp>
+               <corpName>CAMAT AI Editorial Loop</corpName>
+            </respStmt>
+         </titleStmt>
+         <editionStmt>
+            <edition>Working digital edition</edition>
+         </editionStmt>
+         <pubStmt>
+            <publisher>CAMAT Corpus Editions</publisher>
+            <date isodate="2026-12-28">2026-12-28</date>
+            <identifier type="URI">https://github.com/egorpol/DdT_1_vol_2/blob/main/02_hassler_cantiones_sacrae_final/WORK_KEY_corr.mei</identifier>
+            <availability>
+               <useRestrict>MEI data released under <ref target="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</ref>.</useRestrict>
+            </availability>
+         </pubStmt>
+         <sourceDesc>
+            <source xml:id="src.ddt1894" type="printed-edition">
+               <bibl>
+                  <title>Hans Leo Hasslers Werke, Erster Band: Cantiones sacrae für 4 bis 12 Stimmen</title>
+                  <title type="series">Denkmäler deutscher Tonkunst, first series, vol. 2</title>
+                  <composer>Hans Leo Hassler</composer>
+                  <editor>
+                     <persName auth="GND" auth.uri="https://d-nb.info/gnd/116494115" codedval="116494115">Hermann Gehrmann</persName>
+                  </editor>
+                  <imprint>
+                     <pubPlace>Leipzig</pubPlace>
+                     <publisher>Breitkopf &amp; Härtel</publisher>
+                     <date isodate="1894">1894</date>
+                  </imprint>
+                  <identifier type="URN">urn:nbn:de:bvb:12-bsb00023111-5</identifier>
+                  <physLoc>
+                     <repository>Bayerische Staatsbibliothek, München</repository>
+                     <identifier type="shelfmark">2 Mus.pr. 3951-2</identifier>
+                  </physLoc>
+                  <ref type="digital-facsimile" target="https://www.digitale-sammlungen.de/en/view/bsb00023111">BSB digital facsimile</ref>
+                  <biblScope unit="page" from="FROM_PAGE" to="TO_PAGE">pp. FROM_PAGE–TO_PAGE</biblScope>
+                  <availability>
+                     <useRestrict>Digital facsimile supplied by the Bayerische Staatsbibliothek under <ref target="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</ref>.</useRestrict>
+                  </availability>
+               </bibl>
+            </source>
+         </sourceDesc>
+      </fileDesc>
+      <encodingDesc>
+         <editorialDecl>
+            <p>Faithful digital encoding of DdT 1894 (ed. Hermann Gehrmann), with Gehrmann's Kritischer Commentar documented in editorial annotations. Cut time (¢) is encoded as 4/2 (sym="cut"); editorial musica ficta printed above staves uses func="edit" place="above"; full-measure silent voices use mRest; overfull merged final bars (Schlussabschnitte, Vorwort p. VIII) carry metcon="false" with an encoding-note where applicable. Music notation (Pass 1) precedes dedicated Latin text underlay (Pass 2).</p>
+         </editorialDecl>
+         <projectDesc>
+            <p>Prepared by CAMAT Corpus Editions (DFG grant PF 669/18-1) as an AI-assisted closed-loop editorial edition.</p>
+         </projectDesc>
+      </encodingDesc>
+      <workList>
+         <work xml:id="work.WORK_KEY">
+            <identifier type="catalogue">CATALOGUE_ID</identifier>
+            <title>WORK_TITLE</title>
+            <composer>
+               <persName auth="GND" auth.uri="https://d-nb.info/gnd/118917447" codedval="118917447">Hans Leo Hassler</persName>
+            </composer>
+            <perfMedium>
+               <perfResList>
+                  <perfRes>vocal ensemble</perfRes>
+               </perfResList>
+            </perfMedium>
+         </work>
+      </workList>
+      <revisionDesc>
+         <change isodate="2026-12-28" resp="#resp.camat">
+            <changeDesc>
+               <p>Initialized header from DdT 1 vol. 2 template.</p>
+            </changeDesc>
+         </change>
+      </revisionDesc>
+   </meiHead>
+   <music/>
+</mei>

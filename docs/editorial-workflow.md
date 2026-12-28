@@ -1,0 +1,18 @@
+# Editorial Workflow — AI-Assisted Closed Loop (DdT 1, Vol. 2)
+
+1. **Stage 0 (Deterministic pre-pass, `scripts/stage0_prepass.py`):**
+   - Reads `<facsimile><surface><zone>` boxes directly from `*_facs_zones.mei` (or `*_measure_annotations.xml` when present), stamps `<surface @corresp>` with the BSB IIIF Canvas URI (`https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb00023111/canvas/<n>`), and strips bogus raw OMR `<sb/>`, mid-page `<pb/>`, and generic OMR labels (`System 1..12`, `Prt1..12`, `Womens Voices`, `Mens Voices`, `Piano`, `Flute`) on both `<staffGrp>` and `<staffDef>`.
+   - Reconstructs exact printed systems from zone y-bands and aligns measure-count mismatches with the confidence-gated global DP aligner (`scripts/ai_editorial_loop/aligner.py`, inserting `<measure type="omr-placeholder">` on high-confidence `aligned_dp` pages and requiring explicit `validation/alignment_overrides.json` entries on `needs_review` pages).
+   - Applies cut-time (`¢` → `4/2 sym="cut"`) and `--meter-override PAGE:MEASURE=COUNT/UNIT[:SYM]` rules, generates BSB facsimile crops plus `R3` neutral staff-ruler crops (`staff_ruler = true` in `edition.toml`), and renders `LC_NUMERIC=C`-guarded Verovio crops.
+2. **Stage 1 (Context bundling, `scripts/ai_editorial_loop/context_bundle.py`):**
+   - Builds per-system bundles with incoming musical state (clefs `G2/C1/C2/C3/C4/F3/F4`, key, meter, cross-bar ties), compact DSL + `@xml:id` digests, CAMAT/lint diagnostics, crops, and matching entries from Hermann Gehrmann's *Kritischer Commentar* (`validation/kritische_bemerkungen.json`).
+3. **Stage 2 (Vision editing + deterministic gate loop):**
+   - Pass 1 focuses on pitches, rhythms, clefs, key/time signatures, ties, and written/editorial accidentals (while preserving any existing `<verse>`/`<syl>` tags). Pass 2 adds Latin `<verse>`/`<syl>` text underlay in a dedicated pass.
+   - Run whole-work Stage 2 via `scripts/workflows/stage2_work_repair.py` or single-page via `scripts/workflows/stage2_page_repair.py`.
+   - Every round passes through `scripts/stage2_apply_and_gate.py` / `scripts/gate_check.py` (RELAX NG, `saxonche` Schematron + `LC_NUMERIC=C` reset, CAMAT consistency, `@accid.ges`, vocal `musical_lint`, Verovio 6.4.1 render).
+4. **Stage 3 (Adversarial visual audit, isolated Stage 3b adjudication, and bundled publication):**
+   - **Stage 3a:** Independent half-page blind visual audits (`scripts/workflows/stage3_visual_audit.py`) using unruled facsimile crops emit `stage3_audit_findings.json`.
+   - **Stage 3b:** Read-only vision adjudicators inspect zoomed BSB/Verovio PNGs (`scripts/workflows/stage3_adjudicate_findings.py`) and emit `stage3_adjudications.json`, `stage3_patch_plan.json`, and per-unit `stage3_ops_<stem>.json` applied via `scripts/apply_system_edits.py --ledger …`.
+   - **Bundled Finalization (`scripts/finalize_work.py` / `scripts/publish_work.py`):** Verifies Stage 2 receipts and replays page-scoped ledger entries, assembles `02_hassler_cantiones_sacrae_final/<work_key>_corr.mei`, runs work-level rest placement and deterministic gate, updates `validation/{editorial-works,works,site-works,review_status}.json`, refreshes editorial reports and the GitHub Pages viewer (`scripts/build_site.py`), and renders Review Workbench v3 (`scripts/render_3pane_review.py`).
+5. **Human Review (`scripts/review_server.py` + `scripts/apply_review_exports.py`):**
+   - Serve locally with `python3 -S scripts/review_server.py` and review measures/systems side-by-side against the BSB facsimile; export JSON and apply transactionally with `apply_review_exports.py`.

@@ -1,0 +1,15 @@
+{
+  "kind": "corpus-review-status",
+  "schema_version": 1,
+  "tiers": {
+    "ai-audited": 0,
+    "human-proofread": 0,
+    "human-sampled": 0,
+    "position-checked": 0
+  },
+  "total_bars": 0,
+  "total_pages": 0,
+  "total_systems": 0,
+  "total_works": 0,
+  "works": []
+}

@@ -1,0 +1,61 @@
+schema_version = 1
+
+[edition]
+id = "DdT_1_vol_2"
+title = "Cantiones sacrae"
+display_name = "Hans Leo Hassler · Cantiones sacrae (DdT 1, vol. 2, BSB bsb00023111)"
+composer = "Hans Leo Hassler"
+source_label = "DdT Vol. 2, ed. Hermann Gehrmann, 1894, BSB bsb00023111"
+base_source_id = "src.ddt1894"
+base_source_urn = "urn:nbn:de:bvb:12-bsb00023111-5"
+
+[source]
+scan_prefix = "bsb00023111"
+page_digits = 5
+page_offset = 20
+iiif_canvas_prefix = "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb00023111/canvas/"
+iiif_image_prefix = "https://api.digitale-sammlungen.de/iiif/image/v2/"
+image_ext = ".jpg"
+
+[paths]
+corpus_dir = "02_hassler_werke_erster_band_cantiones_sacrae_bsb00023111"
+img_subdir = "img"
+final_dir = "02_hassler_cantiones_sacrae_final"
+zone_overrides = "validation/zone_overrides.json"
+alignment_overrides = "validation/alignment_overrides.json"
+kritische_bemerkungen = "validation/kritische_bemerkungen.json"
+works_manifest = "validation/works.json"
+editorial_works = "validation/editorial-works.json"
+site_works = "validation/site-works.json"
+profile = "validation/profile.json"
+
+[defaults]
+staff_roles = { "1" = "cantus", "2" = "altus", "3" = "tenor", "4" = "bassus" }
+
+[stage0]
+staff_ruler = true
+staff_ruler_scale = 2.0
+staff_ruler_pad_x = 36
+staff_ruler_pad_y = 56
+system_y_tolerance = 0.10
+header_filter_enabled = false
+header_filter_max_uly = 320
+header_filter_max_width = 900
+header_filter_min_width_ratio = 2.0
+strip_generic_labels = [
+  "piano", "pno.", "pno",
+  "womens voices", "wmn",
+  "mens voices", "men",
+  "flute", "flu",
+  "system 1", "system 2", "system 3", "system 4",
+  "system 5", "system 6", "system 7", "system 8",
+  "system 9", "system 10", "system 11", "system 12",
+  "prt1", "prt2", "prt3", "prt4",
+  "prt5", "prt6", "prt7", "prt8",
+  "prt9", "prt10", "prt11", "prt12",
+]
+strip_mid_keysigs = true
+strip_hairpins = true
+strip_metcon_false = true
+normalize_cut_time_2_2_to_4_2 = true
+normalize_internal_end_barlines = true

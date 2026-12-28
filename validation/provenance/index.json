@@ -1,0 +1,17 @@
+{
+  "artifacts": {
+    "works_manifest": {
+      "path": "validation/works.json",
+      "sha256": "91fa35c23b423109f55d9d8b49d01f5e966e0911c36770eccffc1abaf214c7a3",
+      "storage": "tracked"
+    }
+  },
+  "band1_a2_ops_count": 0,
+  "band1_a2_work_count": 0,
+  "corrected_work_count": 0,
+  "legacy_gap_counts": {},
+  "schema_version": 1,
+  "unit_count": 0,
+  "work_count": 0,
+  "works": []
+}

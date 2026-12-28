@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "protocol_id": "ddt_vol2_h5_v1",
+  "edition_id": "DdT_1_vol_2",
+  "registered_before_first_run": true,
+  "arms": {
+    "A3": {
+      "description": "Deterministic CV notehead_geometry position check, zero LLM cost.",
+      "kind": "audit"
+    },
+    "R0": {
+      "description": "Stage 2 reading on unruled facsimile crops.",
+      "kind": "reading"
+    },
+    "R3": {
+      "description": "Stage 2 reading with neutral staff-ruler facsimile crops (H4-accepted default).",
+      "kind": "reading"
+    }
+  },
+  "first_20_pages_band_2": {
+    "scan_prefix": "bsb00023111",
+    "pages": [27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46],
+    "printed_pages": {
+      "from": 7,
+      "to": 26
+    },
+    "expected": {
+      "pages": 20
+    },
+    "notes": "Pre-registered H5 evaluation cohort for Band 2 (Hans Leo Hassler, Cantiones sacrae, Motets I–X, 4-voice vocal polyphony)."
+  },
+  "hypotheses": {
+    "H5": {
+      "accept_if": "recall >= 0.65 on planted pitch errors AND flag_rate <= 0.035",
+      "comparison": "A3 position check",
+      "dataset": "first_20_pages_band_2",
+      "fallback": "re-tune position check before using it as a gate",
+      "max_flag_rate": 0.035,
+      "min_recall": 0.65
+    }
+  }
+}

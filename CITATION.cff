@@ -1,0 +1,46 @@
+cff-version: 1.2.0
+message: "If you use this edition, please cite it as below, and cite the 1894 source edition separately."
+type: dataset
+title: "DdT 1, Vol. 2 — Hans Leo Hassler, Cantiones sacrae"
+abstract: >-
+  An AI-assisted scholarly MEI 5.1 edition of volume 2 of the first series of
+  Denkmäler deutscher Tonkunst (1894): Hans Leo Hasslers Werke, Erster Band:
+  Cantiones sacrae für 4 bis 12 Stimmen, edited by Hermann Gehrmann. Built
+  around an automated vision-plus-deterministic-gate editorial loop grounded in
+  CAMAT validation, Verovio rendering, and human benchmark verification against
+  the Bayerische Staatsbibliothek facsimile.
+authors:
+  - family-names: Polyakov
+    given-names: Egor
+license: CC-BY-4.0
+repository-code: "https://github.com/egorpol/DdT_1_vol_2"
+url: "https://egorpol.github.io/DdT_1_vol_2/"
+keywords:
+  - MEI
+  - music encoding
+  - digital edition
+  - Denkmäler deutscher Tonkunst
+  - optical music recognition
+  - Hans Leo Hassler
+  - Cantiones sacrae
+  - vocal polyphony
+  - AI-assisted music editing
+references:
+  - type: music
+    title: "Hans Leo Hasslers Werke, Erster Band: Cantiones sacrae für 4 bis 12 Stimmen"
+    authors:
+      - family-names: Hassler
+        given-names: Hans Leo
+    editors:
+      - family-names: Gehrmann
+        given-names: Hermann
+    collection-title: "Denkmäler deutscher Tonkunst"
+    volume: "2"
+    publisher:
+      name: "Breitkopf & Härtel"
+      city: Leipzig
+    year: 1894
+    url: "https://www.digitale-sammlungen.de/en/view/bsb00023111"
+    identifiers:
+      - type: url
+        value: "https://mdz-nbn-resolving.de/urn:nbn:de:bvb:12-bsb00023111-5"
