@@ -8,7 +8,9 @@
 - **Notation conventions (*Vorwort* pp. VII–X):**
   - Cut time (`¢` with breve measures / *Abschnitte*) uses `<meterSig count="4" unit="2" sym="cut"/>` (never `form="sym"`).
   - Triple proportion (`¢3` or `3`) encodes the printed bar capacity (`3/1` or `6/1` / `6/2` per print, documented with an `encoding-note` where needed).
-  - Editorial *musica ficta* accidentals printed in small type above the staff apply for the entire bar (*Abschnitt*, *Vorwort* p. IX) and are encoded with `<accid accid="..." func="edit" place="above"/>`.
+  - Editorial *musica ficta* accidentals printed in small type above the staff apply for the entire bar (*Abschnitt*, *Vorwort* p. IX). Use Voice DSL `@edit` (e.g. `f#5:2@edit`) to encode `<accid accid="..." func="edit" place="above"/>`. Bare accidentals in Voice DSL represent glyphs printed inline before the notehead.
+  - Gehrmann's *Vorwort* p. IX describes ♭ (*b rotundum*) cancelling a prior sharp (F♯ → F♮, C♯ → C♮, G♯ → G♮), including cautionary cancellation across bars or voices. The ♯ (*b cancellatum*) cancels a prior flat (B♭ → B♮, E♭ → E♮), including B♭ from a `1f` key signature. Encode these cancellations as `<accid accid="n"/>` inline or `<accid accid="n" func="edit" place="above"/>` above the staff.
+  - `@accid.ges` is strictly derived from written notation by `scripts/regenerate_accid_ges.py`. Supply accidental semantics in the written encoding.
   - Merged final bars (*Schlussabschnitte*, *Vorwort* p. VIII) where a final longa is combined with preceding notes or barlines cease after the first voice reaches its final note carry `metcon="false"` and an `encoding-note` where duration differs from the governing meter.
   - Full-measure silent voices use `<mRest/>`.
   - Original vocal clefs (`G2`, `C1`, `C2`, `C3`, `C4`, `F3`, `F4`) are preserved without modern transposition (*Vorwort* p. XV explicitly notes *chiavette* in polychoral motets do not imply downward transposition).

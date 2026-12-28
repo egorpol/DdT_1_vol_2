@@ -230,7 +230,13 @@ def test_band_2_fixture_passes_review_with_real_consumers(tmp_path):
 
 @pytest.mark.parametrize("manifest", ["works.json", "editorial-works.json"])
 def test_band_2_manifest_metadata_and_fixture_schema_prologs(manifest):
-    assert json.loads((ROOT / "validation" / manifest).read_text())["works"] == []
+    works = json.loads((ROOT / "validation" / manifest).read_text())["works"]
+    for work in works:
+        assert "final_file" not in work
+        assert work["file"].startswith("02_hassler_cantiones_sacrae_final/")
+        assert (ROOT / work["file"]).is_file()
+        assert "src.ddt1894" in work["consulted_sources"]
+        assert work["primary_canvas_prefix"] == "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb00023111/canvas/"
     prolog = re.split(rb"<mei(?=[\s>])", FIXTURE.read_bytes(), maxsplit=1)[0]
     assert all(pi in re.findall(rb"<\?xml-model\s+.*?\?>", prolog, re.S) for pi in MEI_51_PIS)
     assert format_layout_label({"1": "cantus", "2": "altus", "3": "tenor", "4": "bassus"}) == "4 staves · open score"

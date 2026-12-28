@@ -1,4 +1,24 @@
 {
   "format_version": 1,
-  "works": []
+  "works": [
+    {
+      "catalogue": "DdT II No. 1",
+      "composer": "Hans Leo Hassler",
+      "id": "no01_beati_omnes",
+      "key": "no01_beati_omnes",
+      "label": "Motet I",
+      "pages": {
+        "from": "7",
+        "to": "8"
+      },
+      "readme_note": "4vv (G2/C2/C3/C4); Pass 1 music notation complete (58 bars, 15 editorial musica ficta, 1 cross-page tie)",
+      "staff_roles": {
+        "1": "cantus",
+        "2": "mezzosopran",
+        "3": "altus",
+        "4": "tenor"
+      },
+      "title": "Beati omnes qui timent Dominum (Prima pars)"
+    }
+  ]
 }

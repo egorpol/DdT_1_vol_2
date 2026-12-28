@@ -132,7 +132,8 @@ class EditionConfig:
         return """VOCAL OPEN SCORE (PASS 1)
 - Follow all printed staves (typically 4–12 voices, including separate choirs). Preserve original G2/C1/C2/C3/C4/F3/F4 clefs and chiavette untransposed. C2 has c4 on line 2. F3 has f3 on line 3.
 - Encode cut time ¢ as count="4" unit="2" sym="cut". For triple proportion ¢3 or 3, read the printed note values and bar lengths before choosing the meter. Preserve merged overfull final bars with metcon="false".
-- Record above-staff musica ficta as <accid accid="..." func="edit" place="above"/>. Use set_accid with editorial=true on an existing note. During independent Voice DSL transcription report these glyphs separately in the evidence; inline DSL accidentals represent glyphs immediately before noteheads.
+- In Stage 2, blind Stage 3a, and Stage 3b, transcribe Gehrmann's above-staff editorial musica ficta directly in Voice DSL with @edit (f#5:2@edit, fn5:4@edit, bb4:2@edit). This compiles to <accid accid="..." func="edit" place="above"/>. Reserve bare #, b, and n for inline accidentals printed before noteheads. For a surgical correction to an existing note, use set_accid with editorial=true.
+- Follow Gehrmann's Vorwort p. IX when reading natural cancellations. Hassler/Gehrmann use ♭ (b rotundum) to cancel a prior sharp (F♯ → F♮, C♯ → C♮, G♯ → G♮), including cautionary ♭ across bars or voices. They use ♯ (b cancellatum) to cancel a prior flat (B♭ → B♮, E♭ → E♮), including B♭ from a 1f key signature. Always encode these cancellations as n (fn5:4@edit, fn4:4, bn3:2). Never encode them as fb, cb, b#, or e#.
 - Preserve all existing <verse>/<syl> elements. Defer new Latin text underlay to Pass 2.
 """
 

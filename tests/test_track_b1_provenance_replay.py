@@ -287,13 +287,40 @@ def test_stage3_replay_positive_control_and_rest_idempotence(tmp_path):
 def test_tracked_provenance_offline_with_no_runs(tmp_path):
     from edition_pipeline.audit_trail import export_corpus_provenance
 
+    # Verify live tracked provenance offline in a clean checkout with no local validation/runs/.
+    live = tmp_path / "live_no_runs"
+    (live / "validation").mkdir(parents=True)
+    shutil.copyfile(ROOT / "edition.toml", live / "edition.toml")
+    shutil.copyfile(ROOT / "validation/works.json", live / "validation/works.json")
+    shutil.copytree(ROOT / "validation/provenance", live / "validation/provenance")
+    for pjson in (live / "validation/provenance").glob("*.json"):
+        data = json.loads(pjson.read_text(encoding="utf-8"))
+        stack = [data]
+        while stack:
+            cur = stack.pop()
+            if isinstance(cur, dict):
+                if cur.get("storage") == "tracked" and isinstance(cur.get("path"), str):
+                    src = ROOT / cur["path"]
+                    dst = live / cur["path"]
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    if not dst.exists():
+                        shutil.copyfile(src, dst)
+                stack.extend(cur.values())
+            elif isinstance(cur, list):
+                stack.extend(cur)
+    expected_works = len(json.loads((ROOT / "validation/works.json").read_text(encoding="utf-8"))["works"])
+    assert not (live / "validation/runs").exists()
+    live_check = verify_tracked_provenance_offline(root=live)
+    assert live_check["passed"] and live_check["work_count"] == expected_works
+
+    # Also verify empty corpus export & offline verification with zero works.
     root = tmp_path / "empty"
     (root / "validation").mkdir(parents=True)
     shutil.copyfile(ROOT / "edition.toml", root / "edition.toml")
-    shutil.copyfile(ROOT / "validation/works.json", root / "validation/works.json")
-    shutil.copytree(ROOT / "validation/provenance", root / "validation/provenance")
+    (root / "validation/works.json").write_text(json.dumps({"format_version": 1, "works": []}), encoding="utf-8")
+    empty_index = export_corpus_provenance(root=root)
+    assert set(empty_index["artifacts"]) == {"works_manifest"}
     assert verify_tracked_provenance_offline(root=root)["work_count"] == 0
-    assert set(export_corpus_provenance(root=root)["artifacts"]) == {"works_manifest"}
     assert not (root / "validation/runs").exists()
 
     assembled = tmp_path / "with-work"

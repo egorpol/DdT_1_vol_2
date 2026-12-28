@@ -105,7 +105,8 @@ DECISION RULES:
    - G2: lines e4,g4,b4,d5,f5; spaces f4,a4,c5,e5.
    - F4: lines g2,b2,d3,f3,a3; spaces a2,c3,e3,g3.
    - C1: lines c4,e4,g4,b4,d5; spaces d4,f4,a4,c5.
-   - C2: line 2 = c4. F3: line 3 = f3.
+   - C2: lines a3,c4,e4,g4,b4; spaces b3,d4,f4,a4.
+   - F3: lines b2,d3,f3,a3,c4; spaces c3,e3,g3,b3.
    - C3: lines f3,a3,c4,e4,g4; spaces g3,b3,d4,f4.
    - C4: lines d3,f3,a3,c4,e4; spaces e3,g3,b3,d4.
 5. Keep `evidence` concise (1–3 sentences citing exact staff/layer/beat/line-or-space seen in the zoomed BSB crop).
@@ -177,6 +178,11 @@ DECISION RULES:
 4. `editorial_note` is forbidden for pitch, octave, or accidental disputes.
 5. Verify layer duration arithmetic in `layer_duration_check` before choosing a replacement reading.
 6. Keep `evidence` concise (1–3 sentences citing the zoomed BSB crop).
+
+CLEF LANDMARKS (bottom to top):
+- C2 lines a3,c4,e4,g4,b4 and spaces b3,d4,f4,a4.
+- F3 lines b2,d3,f3,a3,c4 and spaces c3,e3,g3,b3.
+In readings and custom Voice DSL, `@edit` identifies an above-staff editorial accidental, as in `fn5:4@edit`.
 """
 
 _PACKET_SYS_RE = re.compile(r"^## System (\d+)\b", re.M)

@@ -1,8 +1,31 @@
 {
   "format_version": 1,
-  "scope": "Assembled works in progress (0 of 48 numbered motets assembled yet); this list does not declare the directory release-ready.",
+  "scope": "Assembled works in progress (1 of 48 numbered motets assembled yet); this list does not declare the directory release-ready.",
   "release_version": null,
   "release_date": null,
   "immutable_git_ref": null,
-  "works": []
+  "works": [
+    {
+      "key": "no01_beati_omnes",
+      "file": "02_hassler_cantiones_sacrae_final/no01_beati_omnes_corr.mei",
+      "catalogue": "DdT II No. 1",
+      "consulted_sources": [
+        "src.ddt1894"
+      ],
+      "printed_page_range": {
+        "from": "7",
+        "to": "8"
+      },
+      "primary_canvas_prefix": "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb00023111/canvas/",
+      "staff_roles": {
+        "1": "cantus",
+        "2": "mezzosopran",
+        "3": "altus",
+        "4": "tenor"
+      },
+      "editorial_status": "ai-audited-pending-human-review",
+      "review": null,
+      "annotation_reviews": {}
+    }
+  ]
 }

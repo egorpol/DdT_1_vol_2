@@ -22,7 +22,11 @@ def test_site_index_builds_with_keyboard_player_assets(tmp_path):
     out = tmp_path / '_site'
     index = module().build(out)
     works = index['works']
-    assert works == []
+    editorial = json.loads((ROOT / 'validation/editorial-works.json').read_text(encoding='utf-8'))['works']
+    assert [w['key'] for w in works] == [w['key'] for w in editorial]
+    for w in works:
+        assert w['mei'].startswith('mei/') and (out / w['mei']).is_file()
+        assert all(p['program'] == 52 for p in w['parts'])
     landing = (out / 'index.html').read_text()
     assert 'Hans Leo Hassler' in landing and 'bsb00023111' in landing
     assert 'Scheidt' not in landing and 'SSWV' not in landing

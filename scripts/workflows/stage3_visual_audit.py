@@ -233,8 +233,9 @@ STRICT AUDIT PROTOCOL:
    - Read EVERY individual Zoomed BSB PNG in your slice at full native resolution (and the Zoomed Stage-2 Verovio PNG whenever comparing dense passages, accidentals, ledger lines, chords, or polyphony).
 3. Audit EVERY SINGLE MEASURE, even when `stage2_edit_mode="none"`. Do NOT trust Stage 2!
 4. Check systematically:
-   - **Pitch & Octave**: Verify every notehead against the active clef (`G2`, `F4`, `C3`, `C4`), especially ledger lines, chords, voice crossings, mid-bar clef changes, and cross-staff notes (`@s1` / `@s2`).
-   - **Accidentals**: Verify every printed `#`, `b`, `n` in the configured BSB print is present in the DSL and no unprinted accidental was hallucinated.
+   - **Pitch & Octave**: Verify every notehead against the active clef (`G2`, `F3`, `F4`, `C1`, `C2`, `C3`, `C4`), especially ledger lines, chords, voice crossings, mid-bar clef changes, and cross-staff notes (`@s1` / `@s2`).
+   - **Clef landmarks**: `C2` lines `a3 c4 e4 g4 b4`, spaces `b3 d4 f4 a4`. `F3` lines `b2 d3 f3 a3 c4`, spaces `c3 e3 g3 b3`. Read each list from bottom to top.
+   - **Accidentals**: Verify every printed accidental and its placement in the DSL. Use bare accidentals for inline glyphs and `@edit` for above-staff editorial ficta per the edition guidance. Check for unprinted accidentals.
    - **Rhythm, Dots & Tuplets**: Verify every duration, augmentation dot, beam/flag count (8th vs 16th vs 32nd), and tuplet subdivision.
    - **Rests & Voices**: Verify active voice count matches the print (no dropped voices, no phantom voices, `<mRest/>` for full-bar silence, stacked `["mRest", "mRest"]` when two whole-bar rests are printed on one silent staff, no unprinted visible rests vs diplomatic `<space/>`).
    - **Ties & Slurs**: Verify intra-bar, cross-bar, cross-system, and page-edge ties. If your slice includes `m.1` of the page, record any incoming tie from the previous page in `page_edge_ties.m1_incoming`; if it includes the last bar of the page, record any outgoing tie to the next page in `page_edge_ties.last_bar_outgoing` (otherwise `[]`).
@@ -258,14 +259,19 @@ STRICT BLIND AUDIT PROTOCOL:
 7. Return one `measures[]` entry per bar in the slice, with `staff_dsl` mapping staff numbers to layer DSL lists, plus barlines, metcon, confidence, doubts, and non_dsl_notes.
 
 VOICE DSL & ENCODING CONVENTIONS (follow strictly so your reading compiles and compares cleanly):
-- Note token: `[~]<a-g>[#|b|n|##|bb]<0-8>:<dur>[.|..][~][@s1|@s2][@fermata]`
+- Note token: `[~]<a-g>[#|b|n|##|bb]<0-8>:<dur>[.|..][~][@edit][@s1|@s2][@fermata]`
 - Valid `<dur>` tokens ONLY: `long`, `breve`, `1`, `2`, `4`, `8`, `16`, `32`, `64` (NEVER abbreviate `breve` as `br`!).
 - Rests: `r:<dur>[.|..][@s1|@s2][@fermata]`. Full-measure silence MUST be `mRest` (NEVER `r:breve` or `r:br`!).
 - Beams, chords, tuplets, mid-bar clefs: `[c4:8 d4:8]`, `(d4 f#4):2`, `tuplet(3:2)[a4:8 bb4:8 c5:8]`, `clef(C3)`.
-- Written-only accidentals: include `#`, `b`, or `n` ONLY when an accidental glyph is visibly printed right before that notehead in the facsimile! Do NOT repeat bar-carried accidentals or key-signature accidentals on later notes.
+- Written accidentals: use bare `#`, `b`, or `n` for inline accidentals printed before the notehead. Use `@edit` for above-staff editorial ficta per the edition guidance, including on individual chord pitches as in `(d4 f#4@edit):2`. Leave carried or key-signature accidentals implicit on notes without a printed glyph.
 - Ties: intra-bar `g4:2~ g4:8`; outgoing cross-bar tie across right barline = trailing `~` (`d4:2~`); incoming cross-bar tie across left barline = leading `~` (`~d4:2`).
 - Barlines & metcon: emit `right_barline: null` for ordinary single barlines (use `"dbl"`, `"end"`, `"rptend"`, `"rptboth"`, or `"invis"` only when non-default); `left_barline: null` unless `"rptstart"`; `metcon: null` for normal metrical bars (`"false"` only for incomplete/split/`long` bars).
-- Clef landmarks: `G2` lines `e4 g4 b4 d5 f5`; `F4` lines `g2 b2 d3 f3 a3`; `C1` lines `c4 e4 g4 b4 d5`; `C3` (middle line = `c4`) lines `f3 a3 c4 e4 g4`, spaces `g3 b3 d4 f4`; `C4` lines `d3 f3 a3 c4 e4`.
+- Clef landmarks (bottom to top):
+  - `G2` lines `e4 g4 b4 d5 f5`. `F4` lines `g2 b2 d3 f3 a3`.
+  - `C1` lines `c4 e4 g4 b4 d5`. `C4` lines `d3 f3 a3 c4 e4`.
+  - `C3` lines `f3 a3 c4 e4 g4`, spaces `g3 b3 d4 f4`.
+  - `C2` lines `a3 c4 e4 g4 b4`, spaces `b3 d4 f4 a4`.
+  - `F3` lines `b2 d3 f3 a3 c4`, spaces `c3 e3 g3 b3`.
 """
 
 

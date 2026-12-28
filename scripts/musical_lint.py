@@ -5,7 +5,7 @@ Every row is a suspect, not an error: check it on the printed page before
 changing anything, and never change notation only to silence a row.
 
 Checks: duplicate pitches in a chord, unisons with a cross-staff note, notes
-outside generous role ranges, isolated octave leaps, same-letter notes with
+outside generous role ranges, out-of-gamut vocal accidentals, isolated octave leaps, same-letter notes with
 different accidentals struck together or overlapping (held vs. moving) in
 different voices, bass-line and tutti-doubling pitch mismatches, figure
 accidentals that no sounding note honours, figures over silence or with
@@ -35,7 +35,8 @@ from camat.verovio_backend import _extract_mei_note_effective_alters
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-from edition_pipeline.edition_config import base_staff_role
+from edition_pipeline.edition_config import VOCAL_ROLES, base_staff_role
+from ai_editorial_loop.dsl import written_accid_info
 from ai_editorial_loop.gate import _infer_staff_roles_from_mei
 from regenerate_accid_ges import check_work, format_expected, format_locations
 
@@ -304,8 +305,19 @@ def lint(work, *, page_mode=False):
                      'xml_ids': ' '.join(ids), 'detail': detail})
 
     by_measure = defaultdict(list)
+    vocal_staves = {staff for staff, role in work.roles.items() if base_staff_role(role) in VOCAL_ROLES}
     for note in work.notes:
         by_measure[id(note['measure'])].append(note)
+        if note['staff'] in vocal_staves:
+            accid, _ = written_accid_info(note['el'])
+            pname = note['pname']
+            if accid in {'ss', 'ff'} or (accid == 'f' and pname in {'f', 'c'}) or (accid == 's' and pname in {'b', 'e'}):
+                symbol = {'f': '♭', 's': '♯', 'ff': '♭♭', 'ss': '♯♯'}[accid]
+                add('vocal_out_of_gamut_accidental', note['measure'], note['staff'], [note['id']],
+                    f'Written {pname.upper()}{symbol}{note["oct"]} is outside the vocal gamut. '
+                    'In 16th-century vocal notation, as described by Gehrmann (1894, Vorwort p. IX), '
+                    '♭ (b rotundum) on F or C and ♯ (b cancellatum) on B or E normally cancel a prior '
+                    'accidental or key-signature alteration. Encode a natural cancellation as accid="n".')
     by_id = {note['id']: note for note in work.notes if note['id']}
 
     chords = defaultdict(list)

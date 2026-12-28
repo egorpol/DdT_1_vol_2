@@ -66,6 +66,8 @@ CLEF & STAFF LANDMARKS (double-check every single notehead against the ACTIVE cl
   lines bottom-to-top = e4, g4, b4, d5, f5; spaces = f4, a4, c5, e5.
   Below staff: space = d4, 1st ledger line = c4, space below 1st ledger = b3, 2nd ledger line = a3, space below 2nd ledger = g3.
   Above staff: space = g5, 1st ledger line = a5.
+- `F3` (baritone clef, line 3 = f3):
+  lines bottom-to-top = b2, d3, f3, a3, c4; spaces = c3, e3, g3, b3.
 - `F4` (bass clef):
   lines bottom-to-top = g2, b2, d3, f3, a3; spaces = a2, c3, e3, g3.
   Above staff: space = b3, 1st ledger line = c4, space above 1st ledger = d4, 2nd ledger line = e4.
@@ -100,7 +102,7 @@ METER & VOICE-LEADING CONVENTIONS:
 - Cross-staff engraving (diplomatic fidelity): When a low Alto passage (Staff 1 Layer 2) is printed on the lower/bass staff, keep it in Staff 1 Layer 2 for 4-voice continuity and tag those notes with `@s2:up` (and any cross-staff rest with `@s2`), e.g. `[g3:8@s2:up f3:8@s2:up] g3:4@s2:up` — and if Tenor simultaneously shares that beat on Staff 2 Layer 1, tag those Tenor notes `:down` to prevent stem collisions! Similarly, if high Tenor (Staff 2 Layer 1) is printed on the upper/treble staff, tag it `@s1:down`.
 - Mid-measure clef changes (e.g., Staff 2 switching `F4` ↔ `C3` or `F4` ↔ `G2`): preserve and verify every printed mid-measure clef using `clef(C3)` / `clef(F4)` / `clef(G2)` / `clef(C4)` inside Layer 1 of that staff at the exact beat where the clef appears (do NOT duplicate it into Layer 2), and read all subsequent pitches on BOTH layers of that staff in the NEW clef! Check `incoming_state.clefs` carefully at the start of every system.
 - {commentary}: Encode the printed score faithfully. Document variant readings separately with source {base_source}.
-- Accidentals & Key Signature: Check `incoming_state.key_sig` carefully (e.g. `1f` = B-flat in the key signature). Include `#`, `b`, or `n` in DSL ONLY when an accidental glyph is visibly printed right before that notehead in the facsimile! Under `1f`, an ordinary un-accidentalized B-flat is written `b4` (NOT `bb4`), a printed natural is `bn4`, a printed cautionary flat on B is `bb4`, and a printed E-flat is `eb4`. Unprinted key-signature and bar-carried accidentals are computed automatically into `@accid.ges` by the gate.
+- Accidentals & Key Signature: Check `incoming_state.key_sig` carefully (e.g. `1f` = B-flat in the key signature). Use bare `#`, `b`, or `n` for inline accidentals visibly printed before the notehead. Follow the edition guidance for above-staff accidentals and natural cancellations. Under `1f`, an ordinary un-accidentalized B-flat is written `b4`, a printed B-natural is `bn4`, a printed cautionary B-flat is `bb4`, and a printed E-flat is `eb4`. Unprinted key-signature and bar-carried accidentals are computed automatically into `@accid.ges` by the gate.
 - Beams: Beam notes with `[ ... ]` matching the printed beam groupings in the facsimile (e.g., `[b3:8 a3:8]`, `[d4:8 c4:8 bb3:8]`). Unbeamed flagged eighths stay outside brackets (e.g., `r:8 f3:8 [g3:8 a3:8]` or `e3:8 d3:8`).
 - Ties:
   * Intra-bar tie: `g4:2~ g4:8` or `g4:2~ [g4:8 f4:8 e4:8 d4:8]`
@@ -119,14 +121,14 @@ Use surgical typed ops ONLY when the bar already has clean layers, zero `<space>
 """ + render_ops_prompt_reference(stage="stage2") + """
 
 DSL TOKEN SYNTAX QUICK REFERENCE:
-- Note: `[~]<a-g>[#|b|n|##|bb]<0-8>:<dur>[.|..][~][@s1|@s2][@fermata][:up|:down]`
+- Note: `[~]<a-g>[#|b|n|##|bb]<0-8>:<dur>[.|..][~][@edit][@s1|@s2][@fermata][:up|:down]`
   Valid `<dur>`: `long`, `breve`, `1`, `2`, `4`, `8`, `16`, `32`, `64`.
 - Rest: `r:<dur>[.|..][@s1|@s2][@fermata]` or `mRest[@fermata]`
 - Beam: `[c4:8 d4:8 e4:8 f4:8]`; secondary beam break `|` / `|N` between beamed notes; cross-staff beam `[a3:8 b3:8]@s2`
 
 - Tuplet: `[tuplet(3:2)[a4:8 bb4:8 c5:8]]` (beamed triplet = 1 quarter), `[tuplet(6:4)[d5:16 c5:16 d5:16 c5:16 b4:16 c5:16]]` (beamed sextuplet = 1 quarter), or unbeamed sesquialtera/quarter-note triplets where each half-bar (= 2.0 quarters) holds 3 triplet quarters: `tuplet(3:2)[r:4 c4:4 d4:4]`, `tuplet(3:2)[a4:2 d4:4]`, or a single dotted half occupying a triplet half-bar `tuplet(3:2)[d3:2.]` (note: a resting half-bar uses normal `r:2`, while a sounding dotted half against triplets uses `tuplet(3:2)[d3:2.]` so the bar sums to exact 4.0 quarters). When a bar prints `3` on beat 1 and continues in triplets/sextuplets, encode EVERY triplet group with `tuplet(3:2)` or `tuplet(6:4)` so the bar sums to exact 4.0 quarters!
-- Chord: `(d4 f#4):2`
-- Mid-bar clef: `clef(G2)`, `clef(F4)`, `clef(C3)`, `clef(C4)`
+- Chord: `(d4 f#4):2`. Attach `@edit` to an individual pitch, as in `(d4 f#4@edit):2`.
+- Mid-bar clef: `clef(G2)`, `clef(F3)`, `clef(F4)`, `clef(C1)`, `clef(C2)`, `clef(C3)`, `clef(C4)`
 
 DOUBLE-CHECK ARITHMETIC BEFORE CALLING `finish`:
 Before emitting any `replace_measure_dsl` or `replace_layer_dsl`, mentally sum the quarter-note duration of EVERY layer in EVERY measure and confirm each equals 8.0 (in `4/2`), 4.0 (in `4/4`), 6.0 (in `6/4`), or 3.0 (in `3/4`; except explicit `@metcon="false"` incomplete anacrusis/closing bars, split bars, or final `dur="long"` bars)!

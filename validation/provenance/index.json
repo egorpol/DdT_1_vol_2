@@ -2,7 +2,7 @@
   "artifacts": {
     "works_manifest": {
       "path": "validation/works.json",
-      "sha256": "91fa35c23b423109f55d9d8b49d01f5e966e0911c36770eccffc1abaf214c7a3",
+      "sha256": "0adbfc67273765ddacff4bab557fe30f8f5e20260770081f8b462c44ab3e7971",
       "storage": "tracked"
     }
   },
@@ -11,7 +11,18 @@
   "corrected_work_count": 0,
   "legacy_gap_counts": {},
   "schema_version": 1,
-  "unit_count": 0,
-  "work_count": 0,
-  "works": []
+  "unit_count": 2,
+  "work_count": 1,
+  "works": [
+    {
+      "editorial_status": "ai-audited-pending-human-review",
+      "file": "no01_beati_omnes.json",
+      "ledger_head_sha256": "df976a13095d5acfaaa955c4be34a53ba6465da1cef0c3e30fd0030c08a165a8",
+      "provenance_tier": "verified_replayable",
+      "sha256": "02392c164808f07a925e5e6d716c2ec5527f985abad8182b1217534f2fb50f3a",
+      "storage": "tracked",
+      "unit_count": 2,
+      "work_key": "no01_beati_omnes"
+    }
+  ]
 }

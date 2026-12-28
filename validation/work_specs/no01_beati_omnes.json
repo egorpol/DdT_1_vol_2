@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "work_key": "no01_beati_omnes",
+  "work_id": "no01_beati_omnes",
+  "label": "Motet I",
+  "composer": "Hans Leo Hassler",
+  "title": "Beati omnes qui timent Dominum (Prima pars)",
+  "catalogue": "DdT II No. 1",
+  "pages": [27, 28],
+  "printed_from": "7",
+  "printed_to": "8",
+  "stage2_dir": "validation/runs/no01_beati_omnes/stage2",
+  "stage3_dir": "validation/runs/no01_beati_omnes/stage3",
+  "staffgrp_symbol": "brace",
+  "staff_roles": {
+    "1": "cantus",
+    "2": "mezzosopran",
+    "3": "altus",
+    "4": "tenor"
+  },
+  "consulted_sources": [
+    "src.ddt1894"
+  ],
+  "versus_headings": {
+    "27:1": "Prima pars."
+  },
+  "work_level_ops": [
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "l12poadj",
+      "label": "encoding-note",
+      "plist": [
+        "l12poadj"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining the cadential breve with the terminal longa (6/2 total duration under cut-time 4/2 meter); marked metcon=\"false\"."
+    },
+    {
+      "op": "add_slur",
+      "measure_id": "l12poadj",
+      "startid": "l12poadj_s3_l1_n1",
+      "endid": "l12poadj_s3_l1_n2",
+      "staff_n": "3",
+      "curvedir": "above"
+    }
+  ],
+  "readme_note": "4vv (G2/C2/C3/C4); Pass 1 music notation complete (58 bars, 15 editorial musica ficta, 1 cross-page tie)"
+}

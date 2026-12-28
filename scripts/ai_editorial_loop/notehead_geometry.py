@@ -2790,7 +2790,7 @@ def render_staff_ruler_overlay(
     pad_y: int = 56,
 ) -> Image.Image:
     """Render a zoomed measure crop with measured warped staff-line ruler and pitch labels."""
-    from PIL import ImageDraw
+    from PIL import ImageDraw, ImageFont
 
     sys_geom, zone = page.system_for_measure(measure_id)
     if sys_geom is None or zone is None:
@@ -2815,7 +2815,6 @@ def render_staff_ruler_overlay(
     # Draw the five measured staff lines, with optional pitch labels.
     xm_rel = 0.5 * ((zone["ulx"] - sys_geom.crop_ulx) + (zone["lrx"] - sys_geom.crop_ulx))
     for st in sys_geom.staves:
-        clef_shape, clef_line = (clefs_by_staff or {}).get(st.staff_n, ("G", 2) if st.staff_n == 1 else ("F", 4))
         for k in range(5):
             pts = []
             for x_abs in (*range(ulx, lrx - 1, 16), lrx - 1):
@@ -2824,11 +2823,29 @@ def render_staff_ruler_overlay(
                 pts.append(((x_abs - ulx) * scale, (y_abs - uly) * scale))
             if len(pts) >= 2:
                 draw.line(pts, fill=(37, 99, 235, 110), width=max(1, int(round(scale * 0.75))))
-            if not neutral and st.staff_n not in (pitchless_staves or ()):
+
+        if not neutral and st.staff_n not in (pitchless_staves or ()):
+            clef_shape, clef_line = (clefs_by_staff or {}).get(st.staff_n, ("G", 2) if st.staff_n == 1 else ("F", 4))
+            first_x = max(0, min(len(st.spacing) - 1, ulx - sys_geom.crop_ulx))
+            last_x = max(first_x + 1, min(len(st.spacing), lrx - sys_geom.crop_ulx))
+            spacing_px = float(np.median(st.spacing[first_x:last_x])) * scale
+            font_size = max(12, min(28, int(round(spacing_px * 0.62))))
+            try:
+                font = ImageFont.load_default(size=font_size)
+            except TypeError:
+                font = ImageFont.load_default()
+            for k in range(5):
                 pos = 8 - 2 * k
                 lbl = staff_pos_to_pitch_label(pos, clef_shape, clef_line)
                 y_lbl = (sys_geom.crop_uly + st.pos_to_y(float(pos), xm_rel) - uly) * scale
-                draw.text((4, y_lbl - 6), lbl, fill=(37, 99, 235, 220))
+                left, top, right, bottom = draw.textbbox((0, 0), lbl, font=font)
+                x = 5 - left
+                y = round(y_lbl - (top + bottom) / 2)
+                draw.rounded_rectangle(
+                    (x + left - 3, y + top - 2, x + right + 3, y + bottom + 2),
+                    radius=4, fill=(255, 255, 255, 225),
+                )
+                draw.text((x, y), lbl, font=font, fill=(37, 99, 235, 220))
 
         # Highlight flagged notes if MeasureScore provided
         if measure_score is not None:

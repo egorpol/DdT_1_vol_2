@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -250,8 +250,8 @@ def test_pitchless_overlay_keeps_warped_lines_and_page_fallback(tmp_path, monkey
         neutral = np.asarray(geometry.render_staff_ruler_overlay(scan, page, "m1", neutral=True))
     np.testing.assert_array_equal(pitchless, neutral)
     assert (pitchless[:, :, 2] > pitchless[:, :, 0]).any()
-    assert np.any(ruled[:, :35] != pitchless[:, :35])
-    np.testing.assert_array_equal(ruled[:, 35:], pitchless[:, 35:])
+    assert np.any(ruled[:, :40] != pitchless[:, :40])
+    np.testing.assert_array_equal(ruled[:, 40:], pitchless[:, 40:])
     rendered = geometry.render_page_staff_ruler_crops(image, mei, systems, tmp_path / "ruler")
     assert rendered["rendered_count"] == 2
     assert rendered["mixed_clef_measures"] == {"m1": [1]}
@@ -268,6 +268,37 @@ def test_pitchless_overlay_keeps_warped_lines_and_page_fallback(tmp_path, monkey
     assert crops["ruler_measure_pngs"] == {}
     assert crops["staff_ruler"]["error"] == "unusable geometry"
     assert crops["staff_ruler"]["fallback_measure_ids"] == ["m1", "m2", "m3"]
+
+
+def test_ruler_labels_scale_and_backing_separates_adjacent_lines(tmp_path, monkeypatch):
+    _, _, systems = _make_score([[200, 200]])
+    image = tmp_path / "ruler_scan.png"
+    _write_scan(image, _annotation(systems), systems)
+    with Image.open(image) as scan:
+        page = geometry.load_page(scan, systems)
+        dark_scan = Image.new("RGB", scan.size, (45, 45, 45))
+
+    def label_rows(scale):
+        ruled = np.asarray(geometry.render_staff_ruler_overlay(dark_scan, page, "m1", scale=scale))[:, :35]
+        neutral = np.asarray(geometry.render_staff_ruler_overlay(dark_scan, page, "m1", scale=scale, neutral=True))[:, :35]
+        backing = (ruled[:, :, 0] > 200) & (neutral[:, :, 0] < 100)
+        blue_text = (ruled[:, :, 2].astype(int) - ruled[:, :, 0] > 110) & (ruled != neutral).any(axis=2)
+        rows = np.flatnonzero(backing.any(axis=1))
+        groups = np.split(rows, np.flatnonzero(np.diff(rows) > 1) + 1)
+        assert len(groups) == 5
+        assert all(blue_text[group].any() for group in groups)
+        return groups
+
+    normal = label_rows(1.0)
+    zoomed = label_rows(2.0)
+    assert min(map(len, zoomed)) > max(map(len, normal))
+    for base, large in zip(normal, zoomed, strict=True):
+        assert abs(2 * base.mean() - large.mean()) <= 2
+
+    # Older Pillow releases accept no size keyword.
+    load_default = ImageFont.load_default
+    monkeypatch.setattr(ImageFont, "load_default", lambda: load_default())
+    label_rows(2.0)
 
 
 def test_real_stage0_default_ruler_retry_and_blind_audit(tmp_path, monkeypatch):
@@ -539,17 +570,36 @@ def test_stage3_visual_audit_build_slices_uses_edition_page_offset(tmp_path):
 
 
 def test_audit_hardening_overrides_malformed_tuplet_and_edition_prompts():
+    import ast
+
     from ai_editorial_loop import notehead_geometry as ng
     from ai_editorial_loop import stage2_workflow_common as s2c
     from ai_editorial_loop import stage3_adjudication_common as s3c
 
     cfg = load_edition_config(ROOT)
     expected_hdr = "Hans Leo Hassler's Cantiones sacrae (DdT Vol. 2, ed. Hermann Gehrmann, 1894, BSB bsb00023111)"
-    for prompt in (s2c.STANDING_INSTRUCTIONS, s3c.adjudicator_instructions(cfg, blind=False),
-                   s3c.adjudicator_instructions(cfg, blind=True)):
-        assert all(term in prompt for term in ("chiavette", "C2", "F3", "func=\"edit\"", "<verse>/<syl>"))
+    guidance = cfg.vocal_reading_guidance()
+    required = ("chiavette", "C2", "F3", "fn5:4@edit", "func=\"edit\"", "<verse>/<syl>",
+                "Vorwort p. IX", "b rotundum", "b cancellatum", "G♯ → G♮", "B♭ → B♮", "1f", "bn3:2")
+    assert all(term in guidance for term in required)
+
+    source = (ROOT / "scripts/workflows/stage3_visual_audit.py").read_text(encoding="utf-8")
+    names = {"AUDITOR_PROTOCOL", "BLIND_AUDITOR_PROTOCOL"}
+    audit_protocols = {
+        node.targets[0].id: ast.literal_eval(node.value)
+        for node in ast.parse(source).body
+        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name) and node.targets[0].id in names
+    }
+    assert audit_protocols.keys() == names
+    for protocol in audit_protocols.values():
+        assert all(term in protocol for term in ("a3 c4 e4 g4 b4", "b3 d4 f4 a4", "b2 d3 f3 a3 c4", "c3 e3 g3 b3", "@edit"))
+
+    for prompt in (s2c.standing_instructions(cfg), s2c.STANDING_INSTRUCTIONS,
+                   s3c.adjudicator_instructions(cfg, blind=False), s3c.adjudicator_instructions(cfg, blind=True)):
+        assert all(term in prompt for term in required)
         assert expected_hdr in prompt
         assert "@COMPOSER@" not in prompt and "{source_label}" not in prompt
+    assert all(term in s2c.STANDING_INSTRUCTIONS for term in ("[@edit]", "clef(C2)", "clef(F3)", "b2, d3, f3, a3, c4"))
 
     # Non-boolean flags, non-string notes, and blank drop_scoredefs_before entries fail loudly.
     for bad in (

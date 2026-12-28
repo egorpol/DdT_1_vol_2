@@ -330,8 +330,11 @@ def test_calibration_refuses_protected_out_dir(tmp_path: Path):
 
 def test_live_corpus_review_status_counts(tmp_path):
     status = brs.build_corpus_review_status(ROOT)
-    assert status["total_works"] == status["total_bars"] == 0
-    assert not any(status["tiers"].values())
+    editorial = json.loads((ROOT / "validation" / "editorial-works.json").read_text(encoding="utf-8"))["works"]
+    tracked = json.loads((ROOT / "validation" / "review_status.json").read_text(encoding="utf-8"))
+    assert status["total_works"] == len(editorial)
+    assert sum(status["tiers"].values()) == status["total_works"]
+    assert status == tracked
     score_repo(tmp_path)
     sample = brs.build_corpus_review_status(tmp_path)
     assert [sample[key] for key in ("total_works", "total_pages", "total_systems", "total_bars")] == [1, 2, 2, 3]

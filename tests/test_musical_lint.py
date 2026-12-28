@@ -117,6 +117,42 @@ def test_organ_staff_ranges_and_lint_mei_path(lint, tmp_path):
     assert any(r['check'] == 'work_end_barline' for r in work_rows)
 
 
+def test_vocal_out_of_gamut_written_accidentals(lint, tmp_path):
+    body = '''<section><measure n="1" xml:id="m1" right="end">
+<staff n="1"><layer n="1">
+  <note xml:id="fb" dur="4" oct="4" pname="f" accid="f"/>
+  <note xml:id="cb" dur="4" oct="4" pname="c"><accid accid="f" func="edit" place="above"/></note>
+  <note xml:id="b_sharp" dur="4" oct="4" pname="b" accid="s"/>
+  <note xml:id="e_sharp" dur="4" oct="4" pname="e"><accid accid="s"/></note>
+  <note xml:id="double_sharp" dur="4" oct="4" pname="g"><accid accid="ss"/></note>
+  <note xml:id="double_flat" dur="4" oct="4" pname="a" accid="ff"/>
+  <note xml:id="fn" dur="4" oct="4" pname="f"><accid accid="n" func="edit" place="above"/></note>
+  <note xml:id="cn" dur="4" oct="4" pname="c" accid="n"/>
+  <note xml:id="bn" dur="4" oct="4" pname="b" accid="n"/>
+  <note xml:id="en" dur="4" oct="4" pname="e" accid="n"/>
+  <note xml:id="f_sharp" dur="4" oct="4" pname="f" accid="s"/>
+  <note xml:id="c_sharp" dur="4" oct="4" pname="c" accid="s"/>
+  <note xml:id="g_sharp" dur="4" oct="4" pname="g" accid="s"/>
+  <note xml:id="bb" dur="4" oct="4" pname="b" accid="f"/>
+  <note xml:id="eb" dur="4" oct="4" pname="e" accid="f"/>
+  <note xml:id="ab" dur="4" oct="4" pname="a" accid="f"/>
+  <note xml:id="ges_only" dur="4" oct="4" pname="f" accid.ges="f"/>
+</layer></staff>
+</measure></section>'''
+    mei = prepare(tmp_path, F_MAJOR, body)
+    check = 'vocal_out_of_gamut_accidental'
+    vocal_rows = lint.lint_mei_path(mei, staff_roles={'1': 'chor2_cantus_3'}, page_mode=True)
+    warnings = [row for row in vocal_rows if row['check'] == check]
+    assert {row['xml_ids'] for row in warnings} == {'fb', 'cb', 'b_sharp', 'e_sharp', 'double_sharp', 'double_flat'}
+    assert all(
+        all(term in row['detail'] for term in ('b rotundum', 'b cancellatum', 'Vorwort p. IX', 'accid="n"'))
+        for row in warnings
+    )
+    for role in ('organ_upper', 'organ_lower', 'violin'):
+        instrumental = lint.lint_mei_path(mei, staff_roles={'1': role}, page_mode=True)
+        assert not any(row['check'] == check for row in instrumental)
+
+
 def test_tie_chain_reports_every_stale_note(lint, tmp_path):
     body = '''<section>
 <measure n="1" xml:id="m1">

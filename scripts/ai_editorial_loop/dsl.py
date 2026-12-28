@@ -3,12 +3,13 @@
 Designed for vision-assisted OMR repair of scrambled or dropped bars.
 
 Syntax summary (one string per layer, or layers separated by ``//``):
-  Note:       ``<pitch>:<dur>[dots][~][@fermata][:up|:down]``
+  Note:       ``<pitch>:<dur>[dots][~][@edit][@fermata][@s<n>][:up|:down]``
               Pitch: ``[a-g](#|##|x|b|bb|n)?[0-8]`` (e.g. ``c#4:4``, ``bb3:2.``, ``a3:breve``)
+              ``@edit`` marks an explicit accidental as editorial and above the staff.
               Optional leading ``~`` marks an incoming cross-bar tie (e.g. ``~d4:2``).
               Optional trailing ``~`` marks an outgoing tie (linked automatically if a
               matching same-pitch note follows in the same layer, else returned as open).
-  Chord:      ``(<pitch>[~] <pitch>[~] ...):<dur>[dots][~][@fermata][:up|:down]``
+  Chord:      ``(<pitch>[~][@edit] ...):<dur>[dots][~][@fermata][:up|:down]``
               Example: ``(d4 f#4 a4):2.`` or ``(d4~ a4):2 (d4 g4):2``
   Rest:       ``r:<dur>[dots][@fermata]`` (e.g. ``r:breve``, ``r:4``, ``r:8.``)
   Whole rest: ``mRest[@fermata]``
@@ -17,7 +18,7 @@ Syntax summary (one string per layer, or layers separated by ``//``):
               Optional secondary beam break: ``|`` (breaksec=1) or ``|N`` between beamed notes/chords.
               Optional trailing modifiers after ``]``: ``@s<n>``, ``~``, ``@fermata`` in any order.
   Tuplet:     ``tuplet(3:2)[ <item> ... ]``
-  Mid-bar clef: ``clef(G2)``, ``clef(F4)``, ``clef(C3)``, ``clef(C4)``, ``clef(C1)``
+  Mid-bar clef: ``clef(G2)``, ``clef(F3)``, ``clef(F4)``, ``clef(C1)`` through ``clef(C4)``
 """
 from __future__ import annotations
 
@@ -63,7 +64,7 @@ MEI_TO_ACCID = {
     "n": "n",
 }
 
-_PITCH_RE = re.compile(r"^(~)?([a-gA-G])(##|x|bb|#|b|n)?([0-8])(~)?$")
+_PITCH_RE = re.compile(r"^(~)?([a-gA-G])(##|x|bb|#|b|n)?([0-8])((?:~|@edit)*)$")
 _NOTE_HEAD_RE = re.compile(
     r"^(~)?([a-gA-G])(##|x|bb|#|b|n)?([0-8]):(long|breve|64|32|16|8|4|2|1)(\.{0,2})(.*)$"
 )
@@ -81,12 +82,15 @@ _BREAKSEC_RE = re.compile(r"^\|([1-9]\d*)?$")
 _GROUP_MOD_TOKEN_RE = re.compile(r"^(?:@s[1-9]\d*|~|@fermata)+$")
 
 
-def _parse_event_modifiers(tail: str, tok: str) -> tuple[bool, bool, str | None, str | None]:
-    """Parse trailing modifiers (~, @fermata, @s<n>, :up/:down) in any order without duplicates."""
+def _parse_event_modifiers(
+    tail: str, tok: str, *, pitch_accid: str | None = None,
+) -> tuple[bool, bool, str | None, str | None, bool]:
+    """Parse trailing modifiers in any order without duplicates."""
     tie_out = False
     fermata = False
     stem_dir: str | None = None
     cross_staff: str | None = None
+    accid_edit = False
     rem = tail
     while rem:
         if rem.startswith("~"):
@@ -99,6 +103,13 @@ def _parse_event_modifiers(tail: str, tok: str) -> tuple[bool, bool, str | None,
                 raise DSLSyntaxError(f"Duplicate '@fermata' modifier in DSL token: {tok!r}")
             fermata = True
             rem = rem[len("@fermata"):]
+        elif rem.startswith("@edit"):
+            if not pitch_accid:
+                raise DSLSyntaxError(f"'@edit' requires an explicit accidental on the pitch: {tok!r}")
+            if accid_edit:
+                raise DSLSyntaxError(f"Duplicate '@edit' modifier in DSL token: {tok!r}")
+            accid_edit = True
+            rem = rem[len("@edit"):]
         elif (cs_m := _CROSS_STAFF_PREFIX_RE.match(rem)) is not None:
             if cross_staff is not None:
                 raise DSLSyntaxError(f"Duplicate cross-staff modifier in DSL token: {tok!r}")
@@ -116,7 +127,7 @@ def _parse_event_modifiers(tail: str, tok: str) -> tuple[bool, bool, str | None,
             rem = rem[5:]
         else:
             raise DSLSyntaxError(f"Unrecognized DSL token: {tok!r}")
-    return tie_out, fermata, stem_dir, cross_staff
+    return tie_out, fermata, stem_dir, cross_staff, accid_edit
 
 
 def _parse_rest_modifiers(tail: str, tok: str) -> tuple[bool, str | None]:
@@ -170,6 +181,7 @@ class NoteSpec:
     stem_dir: str | None = None
     cross_staff: str | None = None
     breaksec: int | None = None
+    accid_edit: bool = False
 
 
 @dataclass
@@ -283,18 +295,20 @@ def _parse_single_token(tok: str) -> Any:
         if not sm:
             raise DSLSyntaxError(f"Chord requires duration suffix ':dur': {tok!r}")
         dur, dots_s, mod_tail = sm.groups()
-        chord_tie_out, fermata, stem_dir, cross_staff = _parse_event_modifiers(mod_tail, tok)
+        chord_tie_out, fermata, stem_dir, cross_staff, _ = _parse_event_modifiers(mod_tail, tok)
         notes: list[NoteSpec] = []
         for ptok in inner.split():
             pm = _PITCH_RE.fullmatch(ptok)
             if not pm:
                 raise DSLSyntaxError(f"Invalid pitch {ptok!r} in chord {tok!r}")
-            t_in, letter, acc, oct_s, t_out = pm.groups()
+            t_in, letter, acc, oct_s, member_tail = pm.groups()
+            t_out, _, _, _, accid_edit = _parse_event_modifiers(member_tail, ptok, pitch_accid=acc)
             notes.append(
                 NoteSpec(
                     pname=letter.lower(),
                     oct=int(oct_s),
                     accid=ACCID_TO_MEI[acc] if acc else None,
+                    accid_edit=accid_edit,
                     tie_in=bool(t_in or chord_tie_in),
                     tie_out=bool(t_out or chord_tie_out),
                 )
@@ -332,11 +346,12 @@ def _parse_single_token(tok: str) -> Any:
     nm = _NOTE_HEAD_RE.fullmatch(tok)
     if nm:
         t_in, letter, acc, oct_s, dur, dots_s, mod_tail = nm.groups()
-        t_out, fermata, stem_dir, cross_staff = _parse_event_modifiers(mod_tail, tok)
+        t_out, fermata, stem_dir, cross_staff, accid_edit = _parse_event_modifiers(mod_tail, tok, pitch_accid=acc)
         return NoteSpec(
             pname=letter.lower(),
             oct=int(oct_s),
             accid=ACCID_TO_MEI[acc] if acc else None,
+            accid_edit=accid_edit,
             dur=dur,
             dots=len(dots_s),
             tie_in=bool(t_in),
@@ -641,6 +656,14 @@ class _IdAllocator:
             idx += 1
 
 
+def _emit_accid(note_el: ET.Element, note: NoteSpec, alloc: _IdAllocator) -> None:
+    if note.accid:
+        attrs = {XML_ID: alloc.next_id("a"), "accid": note.accid}
+        if note.accid_edit:
+            attrs.update(func="edit", place="above")
+        ET.SubElement(note_el, f"{MEI}accid", attrs)
+
+
 def _emit_items(
     parent: ET.Element,
     items: list[Any],
@@ -725,8 +748,7 @@ def _emit_items(
             if item.breaksec is not None:
                 attrs["breaksec"] = str(item.breaksec)
             note_el = ET.SubElement(parent, f"{MEI}note", attrs)
-            if item.accid:
-                ET.SubElement(note_el, f"{MEI}accid", {XML_ID: alloc.next_id("a"), "accid": item.accid})
+            _emit_accid(note_el, item, alloc)
             pitch_key = (item.pname, item.oct)
             if pitch_key in pending_ties:
                 prev_id = pending_ties.pop(pitch_key)
@@ -773,8 +795,7 @@ def _emit_items(
                     f"{MEI}note",
                     {XML_ID: nid, "oct": str(member.oct), "pname": member.pname},
                 )
-                if member.accid:
-                    ET.SubElement(note_el, f"{MEI}accid", {XML_ID: alloc.next_id("a"), "accid": member.accid})
+                _emit_accid(note_el, member, alloc)
                 pitch_key = (member.pname, member.oct)
                 if pitch_key in pending_ties:
                     prev_id = pending_ties.pop(pitch_key)
@@ -1145,24 +1166,31 @@ def compile_measure_dsl(
     )
 
 
+def written_accid_info(note_el: ET.Element) -> tuple[str | None, bool]:
+    """Read the written accidental and whether it is editorial."""
+    acc = note_el.get("accid")
+    for child in note_el:
+        if child.tag.rsplit("}", 1)[-1] == "accid" and (written := child.get("accid")):
+            if child.get("func") == "edit":
+                return written, True
+            acc = acc or written
+    return acc, False
+
+
 def _format_note_pitch(note_el: ET.Element, *, include_dur: bool, tie_starts: set[str], tie_ends: set[str]) -> str:
     pname = (note_el.get("pname") or "?").lower()
     oct_s = note_el.get("oct") or "?"
-    acc = note_el.get("accid")
-    if not acc:
-        for ch in note_el:
-            if ch.tag.rsplit("}", 1)[-1] == "accid" and ch.get("accid"):
-                acc = ch.get("accid")
-                break
+    acc, accid_edit = written_accid_info(note_el)
     acc_sym = MEI_TO_ACCID.get(acc or "", "")
     nid = note_el.get(XML_ID, "")
     prefix = "~" if nid in tie_ends else ""
     suffix_tie = "~" if nid in tie_starts else ""
+    suffix_edit = "@edit" if accid_edit and acc_sym else ""
     if not include_dur:
-        return f"{prefix}{pname}{acc_sym}{oct_s}{suffix_tie}"
+        return f"{prefix}{pname}{acc_sym}{oct_s}{suffix_tie}{suffix_edit}"
     dur = note_el.get("dur") or "?"
     dots_n = int(note_el.get("dots")) if (note_el.get("dots") or "").isdigit() else 0
-    return f"{prefix}{pname}{acc_sym}{oct_s}:{dur}{'.' * dots_n}{suffix_tie}"
+    return f"{prefix}{pname}{acc_sym}{oct_s}:{dur}{'.' * dots_n}{suffix_tie}{suffix_edit}"
 
 
 def _timed_events_in(container: ET.Element) -> list[ET.Element]:
@@ -1303,3 +1331,6 @@ def mei_measure_to_dsl(
             layers_out.append(" ".join(toks))
         result[sn] = layers_out
     return result
+
+
+serialize_measure_dsl = mei_measure_to_dsl

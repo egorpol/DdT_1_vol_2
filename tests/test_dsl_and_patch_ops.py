@@ -13,15 +13,19 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
+import compare_readings as cr
+from ai_editorial_loop import stage3_adjudication_common as s3c
 from ai_editorial_loop.dsl import (
     DSLSyntaxError,
     MEI,
     MEI_NS,
     XML_ID,
+    compile_layer_dsl,
     compile_measure_dsl,
     layer_duration_quarters,
     mei_measure_to_dsl,
     parse_layer_dsl,
+    serialize_measure_dsl,
 )
 from ai_editorial_loop.patch_ops import PatchError, apply_patch_file, apply_patch_ops
 
@@ -132,6 +136,106 @@ def test_dsl_compiles_polyphony_breves_chords_beams_clefs_ties_fermatas_valid_rn
 def test_dsl_rejects_malformed_syntax(bad_dsl):
     with pytest.raises(DSLSyntaxError):
         parse_layer_dsl(bad_dsl)
+
+
+@pytest.mark.parametrize(
+    ("source", "canonical", "written"),
+    [
+        ("f#5:2@edit", "f#5:2@edit", [("s", True)]),
+        ("fn5:4@edit", "fn5:4@edit", [("n", True)]),
+        ("bb4:2.@edit~ b4:4", "bb4:2.~@edit ~b4:4", [("f", True)]),
+        ("c#4:4~ ~c#4:2:down@s2@fermata@edit",
+         "c#4:4~ ~c#4:2@edit@s2:down@fermata", [("s", False), ("s", True)]),
+        ("(d4 f#4@edit):2", "(d4 f#4@edit):2", [("s", True)]),
+        ("(d4 f#4~@edit):2 (d4 f4):2", "(d4 f#4~@edit):2 (d4 ~f4):2", [("s", True)]),
+        ("(d4 f#4@edit~):2 (d4 f4):2", "(d4 f#4~@edit):2 (d4 ~f4):2", [("s", True)]),
+    ],
+)
+def test_dsl_editorial_accidentals_roundtrip(source, canonical, written):
+    ast = parse_layer_dsl(source)
+    pitches = [pitch for item in ast for pitch in getattr(item, "notes", [item])]
+    assert [(pitch.accid, pitch.accid_edit) for pitch in pitches if pitch.accid] == written
+
+    res = compile_measure_dsl({"1": source}, measure_id="m1", measure_n="1")
+    layer, controls, *_ = compile_layer_dsl(source, measure_id="m1", staff_n="1", layer_n="1")
+    assert ET.tostring(layer) == ET.tostring(res.measure.find(f".//{MEI}layer"))
+    assert [ET.tostring(el) for el in controls] == [ET.tostring(el) for el in res.measure if el.tag != f"{MEI}staff"]
+    accids = res.measure.findall(f".//{MEI}accid")
+    for element, (value, editorial) in zip(accids, written, strict=True):
+        assert element.get(XML_ID)
+        attrs = {XML_ID: element.get(XML_ID), "accid": value}
+        if editorial:
+            attrs.update(func="edit", place="above")
+        assert element.attrib == attrs
+    assert RNG.validate(etree.fromstring(ET.tostring(_wrap_measures_in_mei(res.measure)))), str(RNG.error_log)
+    serialized = mei_measure_to_dsl(res.measure)
+    assert serialized == serialize_measure_dsl(res.measure) == {"1": [canonical]}
+    recompiled = compile_measure_dsl(serialized, measure_id="m1", measure_n="1")
+    assert ET.tostring(recompiled.measure) == ET.tostring(res.measure)
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "f5:2@edit", "(d4 f4@edit):2", "f#5:2@edit@edit", "(d4 f#4@edit~@edit):2",
+        "r:2@edit", "s:2@edit", "mRest@edit", "mSpace@edit", "[c#4:8 d4:8]@edit",
+        "tuplet(3:2)@edit[c#4:8 d4:8 e4:8]", "tuplet(3:2)[c#4:8 d4:8 e4:8]@edit",
+        "clef(C2)@edit", "(d4 f#4):2@edit",
+    ],
+)
+def test_dsl_rejects_misplaced_or_duplicate_editorial_modifier(source):
+    with pytest.raises(DSLSyntaxError):
+        parse_layer_dsl(source)
+
+
+def test_blind_comparison_and_adjudication_of_editorial_accidentals(tmp_path):
+    source = {"1": ["f#5:2@edit (f#4@edit d4):2"], "2": ["mRest"]}
+    measure = compile_measure_dsl(source, measure_id="m1", measure_n="1").measure
+    root = _wrap_measures_in_mei(measure, count="4", unit="4", sym="common")
+    mei = tmp_path / "unit_stage2.mei"
+    ET.ElementTree(root).write(mei, encoding="utf-8")
+    canonical = {"1": ["f#5:2@edit (d4 f#4@edit):2"], "2": ["mRest"]}
+    measure_ref = {"measure_id": "m1", "measure_n": "1", "system": 1}
+    exact = cr.compare_unit_readings(mei, [{**measure_ref, "staff_dsl": canonical}], stem="unit")
+    assert exact["exact_matches"] == 1
+    assert exact["findings"] == []
+
+    for disputed in ("f#5:2 (d4 f#4@edit):2", "f#5:2@edit (d4 f4):2"):
+        staff_dsl = {"1": [disputed], "2": ["mRest"]}
+        comparison = cr.compare_unit_readings(mei, [{**measure_ref, "staff_dsl": staff_dsl}], stem="unit")
+        assert comparison["exact_matches"] == 0
+        finding, = comparison["findings"]
+        assert finding["dispute_categories"] == ["accidental"]
+        assert finding["stage2_reading"]["staff_dsl"] == canonical
+        assert finding["stage3a_reading"]["staff_dsl"] == staff_dsl
+        assert s3c._pitch_dispute(finding, {"chosen_reading": "editorial_note"})
+
+    meta = {**measure_ref, "meter": {"count": "4", "unit": "4"}, "facs_measure_png": "facs.png"}
+    index = {"unit": {"by_mid": {"m1": meta}}}
+    batches, total = s3c.build_adjudication_batches([comparison], index)
+    batch, = batches
+    prompt = s3c.build_adjudication_prompt(batch, "Band 2")
+    assert "Reading A" in prompt and "Reading B" in prompt and canonical["1"][0] in prompt
+
+    decision = {**measure_ref, "confidence": "high", "chosen_reading": "editorial_note"}
+    rejected = s3c.aggregate_adjudications(
+        [{"stem": "unit", "decisions": [decision]}],
+        batches=batches, total_input_findings=total, stage3_dir=tmp_path / "rejected", root=tmp_path,
+    )
+    assert rejected["decisions"][0]["policy_violation"] == "editorial_note_forbidden_for_pitch_dispute"
+
+    custom = {"1": ["fn5:2@edit (d4 f#4@edit):2"], "2": ["mRest"]}
+    accepted = s3c.aggregate_adjudications(
+        [{"stem": "unit", "decisions": [{**decision, "chosen_reading": "custom", "custom_staff_dsl": custom}]}],
+        batches=batches, total_input_findings=total, stage3_dir=tmp_path / "accepted", root=tmp_path,
+    )
+    ops = accepted["ops_by_unit"]["unit"]
+    assert ops[0]["op"] == "replace_measure_dsl"
+    updated, _ = apply_patch_ops(root, ops)
+    assert mei_measure_to_dsl(updated.find(f".//{MEI}measure")) == custom
+    assert [(el.get("accid"), el.get("place")) for el in updated.iter(f"{MEI}accid") if el.get("func") == "edit"] == [
+        ("n", "above"), ("s", "above"),
+    ]
 
 
 def test_patch_ops_full_suite_and_transactional_rollback(tmp_path):

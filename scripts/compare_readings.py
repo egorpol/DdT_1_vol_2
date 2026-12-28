@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import xml.etree.ElementTree as ET
-from collections import Counter
+from collections import Counter, defaultdict
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
@@ -18,6 +18,7 @@ from ai_editorial_loop.dsl import (
     DSLSyntaxError,
     compile_measure_dsl,
     mei_measure_to_dsl,
+    written_accid_info,
 )
 from edition_pipeline.receipts import atomic_write_json
 
@@ -48,14 +49,9 @@ def _norm_accid(raw: str | None) -> str:
     return _ACCID_NORM.get(str(raw), str(raw))
 
 
-def _written_accid(note: ET.Element) -> str:
-    acc = note.get("accid")
-    if not acc:
-        for child in note:
-            if _local(child.tag) == "accid" and child.get("accid"):
-                acc = child.get("accid")
-                break
-    return _norm_accid(acc)
+def _written_accid_info(note: ET.Element) -> tuple[str, bool]:
+    acc, accid_edit = written_accid_info(note)
+    return _norm_accid(acc), accid_edit
 
 
 def _dots(el: ET.Element) -> int:
@@ -335,6 +331,7 @@ def _note_event(
         (note.get("fermata") not in (None, "", "false"))
         or (nid and fermata_ids and nid in fermata_ids)
     )
+    accid, accid_edit = ("", False) if is_rest else _written_accid_info(note)
     return {
         "visual_staff": str(visual),
         "staff_explicit": str(explicit),
@@ -342,7 +339,8 @@ def _note_event(
         "onset": onset,
         "pname": (note.get("pname") or "").lower() if not is_rest else "",
         "oct": note.get("oct") or "" if not is_rest else "",
-        "accid": _written_accid(note) if not is_rest else "",
+        "accid": accid,
+        "accid_edit": accid_edit,
         "dur": dur or "",
         "dots": dots,
         "tuplet": tuplet,
@@ -387,6 +385,7 @@ def extract_measure_events(
                             "pname": "",
                             "oct": "",
                             "accid": "",
+                            "accid_edit": False,
                             "dur": "",
                             "dots": 0,
                             "tuplet": None,
@@ -477,6 +476,10 @@ def _tuplet_key(ev: dict[str, Any]) -> tuple:
     return tuple(raw) if raw else ()
 
 
+def _accid_key(ev: dict[str, Any]) -> tuple[str, bool]:
+    return ev.get("accid") or "", bool(ev.get("accid_edit"))
+
+
 def _event_key(ev: dict[str, Any], *, drop_ties: bool = False) -> tuple:
     return (
         ev.get("visual_staff"),
@@ -484,7 +487,7 @@ def _event_key(ev: dict[str, Any], *, drop_ties: bool = False) -> tuple:
         str(ev.get("onset")),
         ev.get("pname"),
         ev.get("oct"),
-        ev.get("accid"),
+        *_accid_key(ev),
         ev.get("dur"),
         int(ev.get("dots") or 0),
         _tuplet_key(ev),
@@ -500,7 +503,7 @@ def _staff_multiset(events: list[dict[str, Any]], home: str) -> list[tuple]:
     keys = [
         (
             str(ev.get("onset")),
-            ev.get("pname"), ev.get("oct"), ev.get("accid"), ev.get("dur"),
+            ev.get("pname"), ev.get("oct"), *_accid_key(ev), ev.get("dur"),
             int(ev.get("dots") or 0), ev.get("rest") or "",
             bool(ev.get("tie_in")), bool(ev.get("tie_out")), ev.get("clef") or "",
             ev.get("visual_staff"), _tuplet_key(ev), bool(ev.get("fermata")),
@@ -527,8 +530,10 @@ def _canonical_token(ev: dict[str, Any]) -> str:
     if ev.get("rest"):
         kind = "r" if ev.get("rest") == "rest" else "s"
         return f"{kind}:{ev.get('dur') or '?'}{dots}{cs}{ferm}"
-    acc = _ACCID_DSL.get(ev.get("accid") or "", ev.get("accid") or "")
-    return f"{prefix}{ev.get('pname')}{acc}{ev.get('oct')}:{ev.get('dur') or '?'}{dots}{suffix}{cs}{ferm}"
+    accid, accid_edit = _accid_key(ev)
+    acc = _ACCID_DSL.get(accid, accid)
+    edit = "@edit" if accid_edit else ""
+    return f"{prefix}{ev.get('pname')}{acc}{ev.get('oct')}:{ev.get('dur') or '?'}{dots}{suffix}{edit}{cs}{ferm}"
 
 
 def _wrap_tuplet(tokens: list[str], sample: dict[str, Any]) -> str:
@@ -574,13 +579,17 @@ def canonical_reading_from_events(
                         ):
                             chord_group.append(layer_events[k])
                             k += 1
-                        chord_group.sort(key=lambda e: (_PITCH_ORDER.get(e.get("pname") or "c", 9), int(e.get("oct") or 0), e.get("accid") or ""))
+                        chord_group.sort(key=lambda e: (
+                            _PITCH_ORDER.get(e.get("pname") or "c", 9), int(e.get("oct") or 0), *_accid_key(e),
+                        ))
                         members = []
                         for item in chord_group:
                             prefix = "~" if item.get("tie_in") else ""
                             suffix = "~" if item.get("tie_out") else ""
-                            acc = _ACCID_DSL.get(item.get("accid") or "", item.get("accid") or "")
-                            members.append(f"{prefix}{item.get('pname')}{acc}{item.get('oct')}{suffix}")
+                            accid, accid_edit = _accid_key(item)
+                            acc = _ACCID_DSL.get(accid, accid)
+                            edit = "@edit" if accid_edit else ""
+                            members.append(f"{prefix}{item.get('pname')}{acc}{item.get('oct')}{suffix}{edit}")
                         dots = "." * int(cur.get("dots") or 0)
                         cs = ""
                         if cur.get("visual_staff") and cur.get("visual_staff") != cur.get("home_staff"):
@@ -629,6 +638,21 @@ def _strip_page_edge_ties(
     return out
 
 
+def _accidental_counts(events: list[dict[str, Any]]) -> tuple[Counter, dict[tuple, Counter]]:
+    by_staff: Counter = Counter()
+    by_pitch: dict[tuple, Counter] = defaultdict(Counter)
+    for event in events:
+        if event.get("pname"):
+            position = (event.get("home_staff"), str(event.get("onset")))
+            pitch = (*position, event.get("pname"), event.get("oct"))
+            counts = by_pitch[pitch]
+            accidental = _accid_key(event)
+            if accidental[0]:
+                by_staff[(*position, *accidental)] += 1
+                counts[accidental] += 1
+    return by_staff, by_pitch
+
+
 def _dispute_categories(s2: list[dict[str, Any]], s3: list[dict[str, Any]]) -> list[str]:
     cats: list[str] = []
     k2 = [_event_key(ev) for ev in s2]
@@ -647,16 +671,9 @@ def _dispute_categories(s2: list[dict[str, Any]], s3: list[dict[str, Any]]) -> l
     elif pitches2 != pitches3:
         cats.append("pitch")
 
-    acc_staff2 = Counter((e.get("home_staff"), str(e.get("onset")), e.get("accid")) for e in s2 if e.get("accid"))
-    acc_staff3 = Counter((e.get("home_staff"), str(e.get("onset")), e.get("accid")) for e in s3 if e.get("accid"))
-    matched2 = {(e.get("home_staff"), str(e.get("onset")), e.get("pname"), e.get("oct")): e.get("accid") for e in s2 if e.get("pname")}
-    matched3 = {(e.get("home_staff"), str(e.get("onset")), e.get("pname"), e.get("oct")): e.get("accid") for e in s3 if e.get("pname")}
-    pitch_acc_diff = any(
-        matched2[key] != matched3[key]
-        for key in set(matched2) & set(matched3)
-        if (matched2[key] or matched3[key])
-    )
-    if acc_staff2 != acc_staff3 or pitch_acc_diff:
+    acc_staff2, matched2 = _accidental_counts(s2)
+    acc_staff3, matched3 = _accidental_counts(s3)
+    if acc_staff2 != acc_staff3 or any(matched2[key] != matched3[key] for key in matched2.keys() & matched3.keys()):
         cats.append("accidental")
 
     rhy2 = sorted((str(e.get("onset")), e.get("dur"), e.get("dots"), _tuplet_key(e), e.get("rest"), e.get("home_staff")) for e in s2 if not e.get("clef"))

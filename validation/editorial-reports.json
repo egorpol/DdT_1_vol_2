@@ -1,0 +1,124 @@
+{
+  "format_version": 1,
+  "completed_utc": "2026-12-28T18:20:16.014821+00:00",
+  "purpose": "Shared editorial findings for all assembled works; not publication sign-off.",
+  "camat": {
+    "module_version": "0.2.14",
+    "distribution_version": "0.2.14",
+    "git_branch": null,
+    "git_commit": null,
+    "source_tree_sha256": "1e69d8d8399a5c33f2d76bc695689b20b69155f4d45f5b09dd2ba1775abfd9fb",
+    "working_tree_dirty": false
+  },
+  "dependency_versions": {
+    "lxml": "6.1.2",
+    "Pillow": "12.3.0",
+    "saxonche": "13.0.0",
+    "verovio": "6.4.1",
+    "music21": "10.5.0",
+    "partitura": "1.9.1"
+  },
+  "schema": {
+    "file": "schemas/mei-CMN-5.1.rng",
+    "sha256": "f6440d5eb59c3e903f2a7a64ea26518646186f8449b86096106846a269eb354b"
+  },
+  "sources": {
+    "validation/editorial-works.json": "5320964f90201df30b29d484549e9d8801c526d61f131f7d756975ff69f6d190",
+    "validation/profile.json": "a89eff653a7e57dbc8694a3d9542a6d10415e649852ee8c817608f89a73192f5",
+    "validation/rules.py": "eaaf3cd6cbb997a2854403707db98e81f998397d0905db06622dc017d4131ef1",
+    "scripts/validate_corpus.py": "4167c087089d7fcb0afca1cdaaf5e93636b0b3a28ff4935aa89f8b02f7c4b22c",
+    "scripts/refresh_editorial_reports.py": "d2dc5f105c313b8dfd23b1077d49ead3f517a7260fdc8af223a7c7d2fb664af5"
+  },
+  "options": {
+    "mode": "review",
+    "check_network": false,
+    "check_verovio": true,
+    "check_camat_parse": true,
+    "check_editorial_diagnostics": true,
+    "check_group_diagnostics": true,
+    "check_ppq": true,
+    "check_schematron": true,
+    "parsing_backend": "verovio"
+  },
+  "works": [
+    {
+      "work_key": "no01_beati_omnes",
+      "input_file": "02_hassler_cantiones_sacrae_final/no01_beati_omnes_corr.mei",
+      "input_sha256": "54271685d01e0a640e36c44cd04d021360e87e76669164c88bfd0f6cd056319c",
+      "report_file": "02_hassler_cantiones_sacrae_final/no01_beati_omnes_corr_consistency_report.csv",
+      "report_sha256": "6f8823b1ceb1109533a09a623ba00f72cb3306efe540543a7fa88728ad0bd0be",
+      "work_fingerprint": "1a9b5f399d9ae49a46ee5d991bf9f7e234214c9473c65eb1b743860e0f7818bf",
+      "completion_status": "completed",
+      "mei_conformance": "passed",
+      "consumer_diagnostics": "passed",
+      "ddt_publication_acceptance": "review-clean",
+      "input_unchanged": true,
+      "findings": {
+        "warning": 6
+      },
+      "checks": {
+        "xml_references": {
+          "requested": true,
+          "required": true,
+          "status": "passed",
+          "findings_count": 0
+        },
+        "musical_diagnostics": {
+          "requested": true,
+          "required": false,
+          "status": "passed",
+          "findings_count": 4
+        },
+        "relaxng": {
+          "requested": true,
+          "required": true,
+          "status": "passed",
+          "findings_count": 0
+        },
+        "schematron": {
+          "requested": true,
+          "required": true,
+          "status": "passed",
+          "findings_count": 2
+        },
+        "resources": {
+          "requested": true,
+          "required": true,
+          "status": "passed",
+          "findings_count": 0
+        },
+        "image_network": {
+          "requested": false,
+          "required": false,
+          "status": "skipped",
+          "reason": "Not requested."
+        },
+        "verovio": {
+          "requested": true,
+          "required": false,
+          "status": "passed",
+          "findings_count": 0
+        },
+        "camat_parse": {
+          "requested": true,
+          "required": false,
+          "status": "passed",
+          "findings_count": 0
+        },
+        "input_hashes": {
+          "requested": true,
+          "required": true,
+          "status": "passed",
+          "findings_count": 0
+        }
+      }
+    }
+  ],
+  "cache_version": 1,
+  "toolchain_fingerprint": "ab1a3b58a2750b0334eec2c2f2c3ef66074bd77cc67041213fedefe5ea720d78",
+  "cache_stats": {
+    "reused": 0,
+    "validated": 1,
+    "full": false
+  }
+}
