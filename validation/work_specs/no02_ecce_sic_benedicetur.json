@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "work_key": "no02_ecce_sic_benedicetur",
+  "work_id": "no02_ecce_sic_benedicetur",
+  "label": "Motet II",
+  "composer": "Hans Leo Hassler",
+  "title": "Ecce sic benedicetur (Secunda pars)",
+  "catalogue": "DdT II No. 2",
+  "pages": [29, 30],
+  "page_slices": {
+    "30": {
+      "unit_id": "bsb00023111_00030_s1-2",
+      "systems": [1, 2],
+      "from_measure": 1,
+      "to_measure": 13
+    }
+  },
+  "printed_from": "9",
+  "printed_to": "10",
+  "stage2_dir": "validation/runs/no02_ecce_sic_benedicetur/stage2",
+  "stage3_dir": "validation/runs/no02_ecce_sic_benedicetur/stage3",
+  "staffgrp_symbol": "brace",
+  "staff_roles": {
+    "1": "cantus",
+    "2": "mezzosopran",
+    "3": "altus",
+    "4": "tenor"
+  },
+  "consulted_sources": [
+    "src.ddt1894"
+  ],
+  "versus_headings": {
+    "29:1": "Secunda pars."
+  },
+  "work_level_ops": [
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "l8rehqt",
+      "label": "encoding-note",
+      "plist": [
+        "l8rehqt"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Triple proportion (¢3, Gehrmann Vorwort p. VIII: 6 semibreves = 3 imperfect breves = 2 perfect breves, encoded as 6/1). The undotted perfect breve rest in Tenor (Staff 4) occupying 3 semibreves is encoded with dots=\"1\" in MEI CMN."
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "e15f231y",
+      "label": "encoding-note",
+      "plist": [
+        "e15f231y"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Triple proportion (¢3 = 6/1, Gehrmann Vorwort p. VIII): the terminal undotted perfect breves in all four voices (3 semibreves each) are encoded with dots=\"1\" in MEI CMN; Gehrmann's printed vertical hemiola accent strokes (|) before the imperfect breves in mm. 35 and 42 replace Renaissance coloration."
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "v1flsa4y",
+      "label": "encoding-note",
+      "plist": [
+        "v1flsa4y"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining the cadential breve (4/2) with the terminal fermata longa (dur=\"long\"); marked metcon=\"false\"."
+    }
+  ],
+  "readme_note": "4vv (G2/C2/C3/C4); Pass 1 music notation complete (45 bars, ¢3 = 6/1 triple proportion, 6 editorial musica ficta, kb_01 critical remark, shared p. 10 slice s1-2)"
+}

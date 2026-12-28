@@ -1,0 +1,474 @@
+{
+  "artifacts": {
+    "ledger": {
+      "path": "validation/runs/no02_ecce_sic_benedicetur/stage3/editorial_ledger.jsonl",
+      "sha256": "cf3983b6196ad9ca1db2f780b34eb9105de0f7fec7181b62fc65270f5aa9ccf2",
+      "storage": "local_only"
+    },
+    "published_mei": {
+      "path": "02_hassler_cantiones_sacrae_final/no02_ecce_sic_benedicetur_corr.mei",
+      "sha256": "a7ccffe1eb2deb5ea2b2306b0a66e12ff3ad3e932f502aeec41f2a0a9ea412ba",
+      "storage": "tracked"
+    },
+    "stage0_manifest": {
+      "path": "validation/runs/no02_ecce_sic_benedicetur/stage0/stage0_manifest.json",
+      "sha256": "b7e55a3b422afb79b6b08650b8a375ce7067824ad6a4841958967936a0a19f11",
+      "storage": "local_only"
+    },
+    "stage3_adjudications": {
+      "path": "validation/runs/no02_ecce_sic_benedicetur/stage3/stage3_adjudications.json",
+      "sha256": "29a01a0ef1f9b86004904f06d347c07c067a20032c6e63b1a299391a8c06a752",
+      "storage": "local_only"
+    },
+    "stage3_blind_readings": {
+      "path": "validation/runs/no02_ecce_sic_benedicetur/stage3/stage3_blind_readings.json",
+      "sha256": "95a8d30cdc363c5d1ee1dcdefb755c41bb0525ec08c8bb6a51a89d72e77b2c06",
+      "storage": "local_only"
+    },
+    "stage3_comparison_findings": {
+      "path": "validation/runs/no02_ecce_sic_benedicetur/stage3/stage3_comparison_findings.json",
+      "sha256": "a59d0b2edd998560c57d1ef1f7a731067062a68c92d090d3d46b217b31e46876",
+      "storage": "local_only"
+    },
+    "stage3_findings": {
+      "path": "validation/runs/no02_ecce_sic_benedicetur/stage3/stage3_comparison_findings.json",
+      "sha256": "a59d0b2edd998560c57d1ef1f7a731067062a68c92d090d3d46b217b31e46876",
+      "storage": "local_only"
+    },
+    "stage3_patch_plan": {
+      "path": "validation/runs/no02_ecce_sic_benedicetur/stage3/stage3_patch_plan.json",
+      "sha256": "7a3a0f8723572b11b6d01243a36c2c243e2eb2bd0d1cf0f2217f4debb6de496a",
+      "storage": "local_only"
+    },
+    "stage3a_receipt": {
+      "path": "validation/runs/no02_ecce_sic_benedicetur/stage3/stage3a_audit_receipt.json",
+      "sha256": "6bd4bdbde8194f531cb0d5f4c759693dfc81c010f3e22686480af3501880669a",
+      "storage": "local_only"
+    },
+    "stage3b_receipt": {
+      "path": "validation/runs/no02_ecce_sic_benedicetur/stage3/stage3b_adjudication_receipt.json",
+      "sha256": "a4255e3ca2e41668d46b844164aa1eddfb5791a4a9fd98de8f5fbe502b3e39c1",
+      "storage": "local_only"
+    }
+  },
+  "band1_a2": null,
+  "catalogue": "DdT II No. 2",
+  "editorial_status": "ai-audited-pending-human-review",
+  "ledger_entries": [
+    {
+      "author": "ai_stage3b_coordinator",
+      "classification": "editorial",
+      "entry_id": "24b2d4c3-b34f-4d04-aeab-e7b5f663b06a",
+      "measure_ids": [
+        "hjdo9xx"
+      ],
+      "model_revision": null,
+      "ops": [
+        {
+          "event_id": "ed2_annot1",
+          "op": "delete_event"
+        },
+        {
+          "label": "source-reading",
+          "measure_id": "hjdo9xx",
+          "op": "add_editorial_annot",
+          "plist": [
+            "hjdo9xx_s4_l1_n1"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Kritischer Commentar (DdT 1894, II. Seite 10, Syst. 2, Abschn. 1): Die 1. Note im Tenor ist in beiden Ausgaben von 1597 und 1607 ein d; es muss natürlich ein c sein (in DdT 1894 als c3 gedruckt)."
+        }
+      ],
+      "recorded_utc": "2026-12-28T21:09:05.739962Z",
+      "seq": 1,
+      "stage": "stage3b",
+      "supersedes": [],
+      "target_scope": "page",
+      "unit_id": "bsb00023111_00030_s1-2"
+    },
+    {
+      "author": "finalize_work",
+      "classification": "work_level_ops",
+      "entry_id": "73f63de2-dab9-46d7-9ac7-227a1c7b9e7a",
+      "measure_ids": [
+        "e15f231y",
+        "l8rehqt",
+        "v1flsa4y"
+      ],
+      "model_revision": null,
+      "ops": [
+        {
+          "label": "encoding-note",
+          "measure_id": "l8rehqt",
+          "op": "add_editorial_annot",
+          "plist": [
+            "l8rehqt"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Triple proportion (¢3, Gehrmann Vorwort p. VIII: 6 semibreves = 3 imperfect breves = 2 perfect breves, encoded as 6/1). The undotted perfect breve rest in Tenor (Staff 4) occupying 3 semibreves is encoded with dots=\"1\" in MEI CMN."
+        },
+        {
+          "label": "encoding-note",
+          "measure_id": "e15f231y",
+          "op": "add_editorial_annot",
+          "plist": [
+            "e15f231y"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Triple proportion (¢3 = 6/1, Gehrmann Vorwort p. VIII): the terminal undotted perfect breves in all four voices (3 semibreves each) are encoded with dots=\"1\" in MEI CMN; Gehrmann's printed vertical hemiola accent strokes (|) before the imperfect breves in mm. 35 and 42 replace Renaissance coloration."
+        },
+        {
+          "label": "encoding-note",
+          "measure_id": "v1flsa4y",
+          "op": "add_editorial_annot",
+          "plist": [
+            "v1flsa4y"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining the cadential breve (4/2) with the terminal fermata longa (dur=\"long\"); marked metcon=\"false\"."
+        }
+      ],
+      "recorded_utc": "2026-12-28T21:10:25.007737Z",
+      "seq": 2,
+      "stage": "finalize",
+      "supersedes": [],
+      "target_scope": "work",
+      "unit_id": "no02_ecce_sic_benedicetur"
+    },
+    {
+      "author": "finalize_work",
+      "classification": "work_rest_fix",
+      "entry_id": "934d3541-a206-45a3-a78c-736104e29e8a",
+      "measure_ids": [],
+      "model_revision": null,
+      "ops": [],
+      "recorded_utc": "2026-12-28T21:10:25.012780Z",
+      "seq": 3,
+      "stage": "finalize",
+      "supersedes": [
+        "73f63de2-dab9-46d7-9ac7-227a1c7b9e7a"
+      ],
+      "target_scope": "work",
+      "unit_id": "no02_ecce_sic_benedicetur"
+    }
+  ],
+  "ledger_head_sha256": "a8e522d20cf4460194f34b71bd3f3c7cb804e8380a414eb64bde280c5ba0f69e",
+  "legacy_gaps": [],
+  "provenance_tier": "verified_replayable",
+  "review": null,
+  "schema_version": 1,
+  "unit_count": 2,
+  "units": [
+    {
+      "artifacts": {
+        "stage0_annotations_xml": {
+          "path": "02_hassler_werke_erster_band_cantiones_sacrae_bsb00023111/bsb00023111_00029_facs_zones.mei",
+          "sha256": "8e66457acbfb466bc05bfb462b75417ce1a6229c219907fe856a68eff8af27dd",
+          "storage": "tracked"
+        },
+        "stage0_bundles_json": {
+          "path": "validation/runs/no02_ecce_sic_benedicetur/stage0/bundles/bsb00023111_00029_bundles.json",
+          "sha256": "f6e53527d3686a78e2b2bfefb480e2ad7ed3389f1eefea7ec6ebae3f35eae962",
+          "storage": "local_only"
+        },
+        "stage0_mei": {
+          "path": "validation/runs/no02_ecce_sic_benedicetur/stage0/mei/bsb00023111_00029_stage0.mei",
+          "sha256": "0079dec69dcb752fe588d5d2b2474b8a08d01d2519e900b6d585636e76972866",
+          "storage": "local_only"
+        },
+        "stage0_raw_mei": {
+          "path": "02_hassler_werke_erster_band_cantiones_sacrae_bsb00023111/bsb00023111_00029_facs_zones.mei",
+          "sha256": "8e66457acbfb466bc05bfb462b75417ce1a6229c219907fe856a68eff8af27dd",
+          "storage": "tracked"
+        },
+        "stage0_receipt": {
+          "path": "validation/runs/no02_ecce_sic_benedicetur/stage0/receipts/bsb00023111_00029_stage0_receipt.json",
+          "sha256": "718933d1ebc452929f3f27cd3626079a77dd1183e1aee795e4127aea6b54ff16",
+          "storage": "local_only"
+        },
+        "stage2_mei": {
+          "path": "validation/runs/no02_ecce_sic_benedicetur/stage2/bsb00023111_00029_stage2.mei",
+          "sha256": "88d4b2179258b34d539bf7006b6672ba316b16570d7ac98469f30c01cefcc143",
+          "storage": "local_only"
+        },
+        "stage2_receipt": {
+          "path": "validation/runs/no02_ecce_sic_benedicetur/stage2/bsb00023111_00029_stage2_receipt.json",
+          "sha256": "6b1349b869324c5953b9c8584e018a792a0345a0320ce4435da2b74329e6d393",
+          "storage": "local_only"
+        },
+        "stage2_report": {
+          "path": "validation/runs/no02_ecce_sic_benedicetur/stage2/bsb00023111_00029_stage2_report.json",
+          "sha256": "ba66a097f4f5ba2f7ef52a0f5d7c371c12a6c6650650d2482124aa937f84c9a3",
+          "storage": "local_only"
+        },
+        "stage3_mei": {
+          "path": "validation/runs/no02_ecce_sic_benedicetur/stage3/bsb00023111_00029_stage3.mei",
+          "sha256": "88d4b2179258b34d539bf7006b6672ba316b16570d7ac98469f30c01cefcc143",
+          "storage": "local_only"
+        }
+      },
+      "bsb_image_number": 29,
+      "bsb_stem": "bsb00023111_00029",
+      "legacy_gaps": [],
+      "stage2_rounds": [
+        {
+          "artifacts": {
+            "accepted_ops": {
+              "path": "validation/runs/no02_ecce_sic_benedicetur/stage2/bsb00023111_00029_iter1_accepted_ops.json",
+              "sha256": "dc9ed6fe4ef13b80a26914a7b1c0100b7d22977812c8ea9e409c00752d8533c0",
+              "storage": "local_only"
+            },
+            "edits": {
+              "path": "validation/runs/no02_ecce_sic_benedicetur/stage2/bsb00023111_00029_iter1_edits.json",
+              "sha256": "933798f05b68ee6c82b1f57a0fec6f056f1aa8c0cf5064ee8bf2fd19d26412a2",
+              "storage": "local_only"
+            },
+            "gate": {
+              "path": "validation/runs/no02_ecce_sic_benedicetur/stage2/bsb00023111_00029_iter1_gate.json",
+              "sha256": "94545e6e5e2177826f14ee5414d944328a2b5369da868efb8614f8ed4abb7a63",
+              "storage": "local_only"
+            },
+            "output": {
+              "path": "validation/runs/no02_ecce_sic_benedicetur/stage2/bsb00023111_00029_iter1.mei",
+              "sha256": "88d4b2179258b34d539bf7006b6672ba316b16570d7ac98469f30c01cefcc143",
+              "storage": "local_only"
+            },
+            "receipt": {
+              "path": "validation/runs/no02_ecce_sic_benedicetur/stage2/bsb00023111_00029_iter1_receipt.json",
+              "sha256": "4f28feb3ec89aa6018b511330654d8bdaf86caba0a22c0ce3739743e97beecc5",
+              "storage": "local_only"
+            },
+            "summary": {
+              "path": "validation/runs/no02_ecce_sic_benedicetur/stage2/bsb00023111_00029_iter1_summary.json",
+              "sha256": "1bd8a62ba0914da7734f1dff36e5966208c4eb6cf3cf86e1314908bbf8b052dc",
+              "storage": "local_only"
+            }
+          },
+          "label": "iter1",
+          "ops_applied": 31,
+          "proposed_ops_count": 31
+        }
+      ],
+      "stage3_adjudications": [
+        {
+          "confidence": "high",
+          "measure_id": "uc55364",
+          "measure_n": "14",
+          "system": 2,
+          "verdict": "false_positive"
+        },
+        {
+          "confidence": "high",
+          "measure_id": "k1euprga",
+          "measure_n": "15",
+          "system": 2,
+          "verdict": "false_positive"
+        },
+        {
+          "confidence": "high",
+          "measure_id": "a1b7w89f",
+          "measure_n": "21",
+          "system": 3,
+          "verdict": "false_positive"
+        },
+        {
+          "confidence": "high",
+          "measure_id": "v1a1jban",
+          "measure_n": "24",
+          "system": 3,
+          "verdict": "false_positive"
+        },
+        {
+          "confidence": "high",
+          "measure_id": "h108bw6x",
+          "measure_n": "30",
+          "system": 4,
+          "verdict": "false_positive"
+        },
+        {
+          "confidence": "high",
+          "measure_id": "l8rehqt",
+          "measure_n": "32",
+          "system": 4,
+          "verdict": "false_positive"
+        }
+      ],
+      "stage3_findings_by_severity": {
+        "major": 6
+      },
+      "stage3_ops": {
+        "planned": []
+      },
+      "stage3_replay": {
+        "mode": "ledger",
+        "passed": true
+      },
+      "unit_id": "bsb00023111_00029"
+    },
+    {
+      "artifacts": {
+        "stage0_annotations_xml": {
+          "path": "02_hassler_werke_erster_band_cantiones_sacrae_bsb00023111/bsb00023111_00030_facs_zones.mei",
+          "sha256": "3eb0f42686960f6aec2b5458275a3268093e36355a1ef4017ea491ddad454074",
+          "storage": "tracked"
+        },
+        "stage0_bundles_json": {
+          "path": "validation/runs/no02_ecce_sic_benedicetur/stage0/bundles/bsb00023111_00030_s1-2_bundles.json",
+          "sha256": "fd4020716da59f8ab3113d8a99d8fd82acbe2abd2ed9acb408bf7856c5269e60",
+          "storage": "local_only"
+        },
+        "stage0_mei": {
+          "path": "validation/runs/no02_ecce_sic_benedicetur/stage0/mei/bsb00023111_00030_s1-2_stage0.mei",
+          "sha256": "2a4e9860b91a9b9f8b7b554031fb726665eedb3d0e31dec72c387c276bcf0469",
+          "storage": "local_only"
+        },
+        "stage0_raw_mei": {
+          "path": "02_hassler_werke_erster_band_cantiones_sacrae_bsb00023111/bsb00023111_00030_facs_zones.mei",
+          "sha256": "3eb0f42686960f6aec2b5458275a3268093e36355a1ef4017ea491ddad454074",
+          "storage": "tracked"
+        },
+        "stage0_receipt": {
+          "path": "validation/runs/no02_ecce_sic_benedicetur/stage0/receipts/bsb00023111_00030_s1-2_stage0_receipt.json",
+          "sha256": "51030661643108c07ebc975723829423ba7a00732d389c9c57446881b5a86fe9",
+          "storage": "local_only"
+        },
+        "stage2_mei": {
+          "path": "validation/runs/no02_ecce_sic_benedicetur/stage2/bsb00023111_00030_s1-2_stage2.mei",
+          "sha256": "9585e63809d42743c12bff2bffbac6dcb342277b92f622f477058361a8f2ac93",
+          "storage": "local_only"
+        },
+        "stage2_receipt": {
+          "path": "validation/runs/no02_ecce_sic_benedicetur/stage2/bsb00023111_00030_s1-2_stage2_receipt.json",
+          "sha256": "aca11eb1affe2b740a7937495ae28b82fc3553d6c12a52e58c800ab94ffd0be4",
+          "storage": "local_only"
+        },
+        "stage2_report": {
+          "path": "validation/runs/no02_ecce_sic_benedicetur/stage2/bsb00023111_00030_s1-2_stage2_report.json",
+          "sha256": "4ed3e2e79bbb31a81439f555ff26bdfd23602c4ddcd57241ca477c3404e317bb",
+          "storage": "local_only"
+        },
+        "stage3_mei": {
+          "path": "validation/runs/no02_ecce_sic_benedicetur/stage3/bsb00023111_00030_s1-2_stage3.mei",
+          "sha256": "081394f43132dbe73a5b897e4c79d551b6559689cc01d24e0746f15fbe547ac3",
+          "storage": "local_only"
+        },
+        "stage3_ops": {
+          "path": "validation/runs/no02_ecce_sic_benedicetur/stage3/stage3_ops_bsb00023111_00030_s1-2.json",
+          "sha256": "55d7290fc31bda5f4ae6939a395882c67e38796a87a74c6907b7974f306c4c48",
+          "storage": "local_only"
+        }
+      },
+      "bsb_image_number": 30,
+      "bsb_stem": "bsb00023111_00030",
+      "legacy_gaps": [],
+      "stage2_rounds": [
+        {
+          "artifacts": {
+            "accepted_ops": {
+              "path": "validation/runs/no02_ecce_sic_benedicetur/stage2/bsb00023111_00030_s1-2_iter1_accepted_ops.json",
+              "sha256": "9b744daaf52569213b7c49bd80d889cbe1f740f02445040b99396348046462df",
+              "storage": "local_only"
+            },
+            "edits": {
+              "path": "validation/runs/no02_ecce_sic_benedicetur/stage2/bsb00023111_00030_s1-2_iter1_edits.json",
+              "sha256": "21619415d7e583455caacec483e74c1bcad14c4f8529eab6aa82fa5fc1131a17",
+              "storage": "local_only"
+            },
+            "gate": {
+              "path": "validation/runs/no02_ecce_sic_benedicetur/stage2/bsb00023111_00030_s1-2_iter1_gate.json",
+              "sha256": "5645aba58d0c549fd4cecc6998d1b4d0459e945f753016a816ffc744fd832658",
+              "storage": "local_only"
+            },
+            "output": {
+              "path": "validation/runs/no02_ecce_sic_benedicetur/stage2/bsb00023111_00030_s1-2_iter1.mei",
+              "sha256": "02a9435904fb3a7bdb8e350f4cca1ea5834cb51be716214f307a62e61460a372",
+              "storage": "local_only"
+            },
+            "receipt": {
+              "path": "validation/runs/no02_ecce_sic_benedicetur/stage2/bsb00023111_00030_s1-2_iter1_receipt.json",
+              "sha256": "5739d0f3326ebb198d7bcb1a297952b056adbb51877c243c521c0d59409ad553",
+              "storage": "local_only"
+            },
+            "summary": {
+              "path": "validation/runs/no02_ecce_sic_benedicetur/stage2/bsb00023111_00030_s1-2_iter1_summary.json",
+              "sha256": "559cf8f61e323b34dcf9398b0cbe65778a6e91090676bd128be2c89c9b3bf951",
+              "storage": "local_only"
+            }
+          },
+          "label": "iter1",
+          "ops_applied": 23,
+          "proposed_ops_count": 23
+        },
+        {
+          "artifacts": {
+            "accepted_ops": {
+              "path": "validation/runs/no02_ecce_sic_benedicetur/stage2/bsb00023111_00030_s1-2_iter2_accepted_ops.json",
+              "sha256": "f944266116322a12a341359d66a5c9eb6044ac256fd46c8725ee27d7d9ebc548",
+              "storage": "local_only"
+            },
+            "edits": {
+              "path": "validation/runs/no02_ecce_sic_benedicetur/stage2/bsb00023111_00030_s1-2_iter2_edits.json",
+              "sha256": "189bae8eae31fbbaf8737c0c7d32ab2cb3b1766f8823b7577dbae468a56b9000",
+              "storage": "local_only"
+            },
+            "gate": {
+              "path": "validation/runs/no02_ecce_sic_benedicetur/stage2/bsb00023111_00030_s1-2_iter2_gate.json",
+              "sha256": "bcea4474df332868845bfd3a9dc37a1567d0bdc68bc111aff4fe55c488815602",
+              "storage": "local_only"
+            },
+            "output": {
+              "path": "validation/runs/no02_ecce_sic_benedicetur/stage2/bsb00023111_00030_s1-2_iter2.mei",
+              "sha256": "9585e63809d42743c12bff2bffbac6dcb342277b92f622f477058361a8f2ac93",
+              "storage": "local_only"
+            },
+            "receipt": {
+              "path": "validation/runs/no02_ecce_sic_benedicetur/stage2/bsb00023111_00030_s1-2_iter2_receipt.json",
+              "sha256": "5fe1fd687e0783ff99ad8684c1f8b8455ff181590618f17d71aa39d644ad3d1e",
+              "storage": "local_only"
+            },
+            "summary": {
+              "path": "validation/runs/no02_ecce_sic_benedicetur/stage2/bsb00023111_00030_s1-2_iter2_summary.json",
+              "sha256": "9caef203e6ef766a417cde54cc5f3bf018dcc1dd6bb21a86d02d9c628b96e56d",
+              "storage": "local_only"
+            }
+          },
+          "label": "iter2",
+          "ops_applied": 2,
+          "proposed_ops_count": 2
+        }
+      ],
+      "stage3_adjudications": [],
+      "stage3_findings_by_severity": {},
+      "stage3_ops": {
+        "planned": [],
+        "standalone": [
+          {
+            "event_id": "ed2_annot1",
+            "op": "delete_event"
+          },
+          {
+            "label": "source-reading",
+            "measure_id": "hjdo9xx",
+            "op": "add_editorial_annot",
+            "plist": [
+              "hjdo9xx_s4_l1_n1"
+            ],
+            "resp": "#resp.ai_loop",
+            "source": "#src.ddt1894",
+            "text": "Kritischer Commentar (DdT 1894, II. Seite 10, Syst. 2, Abschn. 1): Die 1. Note im Tenor ist in beiden Ausgaben von 1597 und 1607 ein d; es muss natürlich ein c sein (in DdT 1894 als c3 gedruckt)."
+          }
+        ]
+      },
+      "stage3_replay": {
+        "mode": "ledger",
+        "passed": true
+      },
+      "unit_id": "bsb00023111_00030_s1-2"
+    }
+  ],
+  "work_key": "no02_ecce_sic_benedicetur"
+}

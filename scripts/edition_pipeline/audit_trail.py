@@ -22,7 +22,7 @@ PROVENANCE_DIR = Path("validation/provenance")
 RUNS_DIR = Path("validation/runs")
 _CANON_PREFIX = "part1_14_canon_"
 _HEX = re.compile(r"[0-9a-f]{64}")
-_KEY = re.compile(r"[a-z0-9_]+")
+_KEY = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
 
 
 def _json(path: Path):

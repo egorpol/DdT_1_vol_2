@@ -19,6 +19,25 @@
         "4": "tenor"
       },
       "title": "Beati omnes qui timent Dominum (Prima pars)"
+    },
+    {
+      "catalogue": "DdT II No. 2",
+      "composer": "Hans Leo Hassler",
+      "id": "no02_ecce_sic_benedicetur",
+      "key": "no02_ecce_sic_benedicetur",
+      "label": "Motet II",
+      "pages": {
+        "from": "9",
+        "to": "10"
+      },
+      "readme_note": "4vv (G2/C2/C3/C4); Pass 1 music notation complete (45 bars, ¢3 = 6/1 triple proportion, 6 editorial musica ficta, kb_01 critical remark, shared p. 10 slice s1-2)",
+      "staff_roles": {
+        "1": "cantus",
+        "2": "mezzosopran",
+        "3": "altus",
+        "4": "tenor"
+      },
+      "title": "Ecce sic benedicetur (Secunda pars)"
     }
   ]
 }

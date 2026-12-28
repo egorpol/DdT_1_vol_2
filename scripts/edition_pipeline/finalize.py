@@ -756,6 +756,13 @@ def finalize_work(
     title = str(spec["title"])
     catalogue = str(spec["catalogue"])
     pages = list(spec["pages"])
+    page_slices = spec.get("page_slices", {})
+    unit_by_page = {
+        page: page_slices.get(str(page), {}).get("unit_id", cfg.page_stem(page))
+        for page in pages
+    }
+    if len(set(unit_by_page.values())) != len(pages):
+        raise ValueError("Work pages must resolve to distinct Stage 3 units")
     printed_from = str(spec["printed_from"])
     printed_to = str(spec["printed_to"])
     page_offset = spec["page_offset"]
@@ -787,7 +794,7 @@ def finalize_work(
     if input_meis_raw:
         input_meis = [_lexical(_resolve_path(p, root) or Path(p), root) for p in input_meis_raw]
     elif stage3_dir is not None:
-        input_meis = [_lexical(stage3_dir / f"{cfg.page_stem(p)}_stage3.mei", root) for p in pages]
+        input_meis = [_lexical(stage3_dir / f"{unit_by_page[p]}_stage3.mei", root) for p in pages]
     else:
         input_meis = []
 
@@ -1004,7 +1011,7 @@ def finalize_work(
     from ai_editorial_loop.notehead_geometry import check_unresolved_position_flags
 
     unit_stems = {p.name.removesuffix("_stage3.mei") for p in input_meis} if input_meis else {
-        cfg.page_stem(p) for p in pages
+        unit_by_page[p] for p in pages
     }
     gate_stage3_dirs = _infer_stage3_dirs(stage3_dir, input_meis)
     if skip_position_gate:

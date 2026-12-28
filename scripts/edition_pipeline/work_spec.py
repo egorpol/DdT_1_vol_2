@@ -198,6 +198,54 @@ def _load_ops_file(path: Path) -> tuple[list[dict[str, Any]], str]:
     return validate_work_level_ops(ops, label=str(path)), digest
 
 
+_UNIT_ID_RE = re.compile(r"[A-Za-z0-9_.-]+")
+_NCNAME_START = (
+    r"A-Z_a-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02FF\u0370-\u037D"
+    r"\u037F-\u1FFF\u200C-\u200D\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF"
+    r"\uF900-\uFDCF\uFDF0-\uFFFD\U00010000-\U000EFFFF"
+)
+_SLICE_ID_RE = re.compile(rf"[{_NCNAME_START}][{_NCNAME_START}.0-9\-\u00B7\u0300-\u036F\u203F-\u2040]*")
+
+
+def _validate_page_slices(value: Any, pages: list[int]) -> dict[str, dict[str, Any]]:
+    if not isinstance(value, dict):
+        raise ValueError("page_slices must be an object")
+    page_keys = {str(page) for page in pages}
+    allowed = {"unit_id", "systems", "measure_ids", "from_measure", "to_measure"}
+    result: dict[str, dict[str, Any]] = {}
+    for page, page_slice in value.items():
+        label = f"page_slices[{page!r}]"
+        if page not in page_keys:
+            raise ValueError(f"{label} must identify a page in pages")
+        if not isinstance(page_slice, dict) or not page_slice or page_slice.keys() - allowed:
+            raise ValueError(f"{label} must be a nonempty object containing only {sorted(allowed)}")
+        record = dict(page_slice)
+        if "unit_id" in record:
+            unit = record["unit_id"]
+            if not isinstance(unit, str) or not _UNIT_ID_RE.fullmatch(unit):
+                raise ValueError(f"{label}.unit_id must be a safe unit key")
+        if "systems" in record:
+            systems = record["systems"]
+            if (not isinstance(systems, list) or not systems
+                    or any(type(n) is not int or n < 1 for n in systems)
+                    or systems != sorted(set(systems))):
+                raise ValueError(f"{label}.systems must contain strictly ascending positive integers")
+            record["systems"] = list(systems)
+        if "measure_ids" in record:
+            ids = record["measure_ids"]
+            if (not isinstance(ids, list) or not ids
+                    or any(not isinstance(mid, str) or not _SLICE_ID_RE.fullmatch(mid) for mid in ids)):
+                raise ValueError(f"{label}.measure_ids must contain XML NCNames")
+            record["measure_ids"] = list(ids)
+        for key in ("from_measure", "to_measure"):
+            if key in record and require_int(record[key], f"{label}.{key}") < 1:
+                raise ValueError(f"{label}.{key} must be positive")
+        if record.get("to_measure", float("inf")) < record.get("from_measure", 1):
+            raise ValueError(f"{label}.to_measure precedes from_measure")
+        result[page] = record
+    return result
+
+
 def validate_work_spec(
     spec: dict[str, Any], *, skip_assemble: bool = False, edition_config: EditionConfig | None = None,
 ) -> dict[str, Any]:
@@ -234,6 +282,8 @@ def validate_work_spec(
     if spec.get("work_level_ops") is not None and spec.get("work_ops_file"):
         raise ValueError("Supply either inline work_level_ops or work_ops_file, not both")
     resolved = dict(spec)
+    if "page_slices" in spec:
+        resolved["page_slices"] = _validate_page_slices(spec["page_slices"], pages)
     if spec.get("cross_page_ties") is not None:
         resolved["cross_page_ties"] = validate_cross_page_ties(spec["cross_page_ties"], pages=pages)
     if spec.get("work_level_ops") is not None:

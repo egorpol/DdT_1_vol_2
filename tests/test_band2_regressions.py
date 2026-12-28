@@ -281,3 +281,79 @@ def test_band1_keyboard_open_score_retains_organ_program_and_explicit_vocal_role
         "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb00023111/canvas/27"
     )
 
+
+def test_shared_page_slicing_stage0_work_spec_and_finalize(tmp_path):
+    from edition_pipeline.work_spec import validate_work_spec
+
+    # Page 30 (p. 10) is shared: Systems 1-2 finish Motet II (mm. 1-13, right="end" on m. 13),
+    # Systems 3-4 begin Motet III (mm. 14-25).
+    corpus = local_or_synthetic_scan(tmp_path, 30)
+    top_manifest = stage0_prepass.run_stage0_on_pages(
+        [30],
+        corpus_dir=corpus,
+        out_dir=tmp_path / "stage0_top",
+        root=stage0_prepass.ROOT,
+        page_slices=stage0_prepass.parse_page_slices(["30=1-2"]),
+        render_crops=False,
+        run_gate=False,
+    )
+    top_rec, = top_manifest["pages"]
+    assert top_rec["unit_id"] == "bsb00023111_00030_s1-2"
+    assert top_rec["bsb_stem"] == "bsb00023111_00030"
+    assert top_rec["system_offset"] == 0
+    assert top_rec["measure_count"] == 13 and top_rec["zone_system_count"] == 2
+    assert top_rec["outgoing_meter_for_next_page"] is None
+    top_root = ET.parse(top_rec["stage0_mei"]).getroot()
+    top_measures = top_root.findall(f".//{MEI}measure")
+    assert [m.get("n") for m in top_measures] == [str(i) for i in range(1, 14)]
+    assert top_measures[-1].get("right") == "end"
+    assert len(top_root.findall(f".//{MEI}zone[@type='measure']")) == 13
+    # Verify kb_01 (p. 10, Syst. 2, Abschn. 1) attaches to System 2 bar 1 (m. 8).
+    import json
+    bundles = json.loads(Path(top_rec["bundles_json"]).read_text(encoding="utf-8"))
+    assert len(bundles) == 2
+    assert any(entry["id"] == "kb_01" for entry in bundles[1]["measures"][0]["kritische_bemerkungen"])
+
+    bot_manifest = stage0_prepass.run_stage0_on_pages(
+        [30],
+        corpus_dir=corpus,
+        out_dir=tmp_path / "stage0_bot",
+        root=stage0_prepass.ROOT,
+        page_slices=stage0_prepass.parse_page_slices(["30=3-4"]),
+        render_crops=False,
+        run_gate=False,
+    )
+    bot_rec, = bot_manifest["pages"]
+    assert bot_rec["unit_id"] == "bsb00023111_00030_s3-4"
+    assert bot_rec["system_offset"] == 2
+    assert bot_rec["measure_count"] == 12 and bot_rec["zone_system_count"] == 2
+    bot_root = ET.parse(bot_rec["stage0_mei"]).getroot()
+    assert [m.get("n") for m in bot_root.findall(f".//{MEI}measure")] == [str(i) for i in range(14, 26)]
+    assert len(bot_root.findall(f".//{MEI}zone[@type='measure']")) == 12
+
+    spec = validate_work_spec({
+        "work_key": "no02_ecce_sic_benedicetur",
+        "work_id": "no02_ecce_sic_benedicetur",
+        "label": "Motet II",
+        "title": "Ecce sic benedicetur (Secunda pars)",
+        "catalogue": "DdT II No. 2",
+        "pages": [29, 30],
+        "stage3_dir": "validation/runs/no02_ecce_sic_benedicetur/stage3",
+        "page_slices": {
+            "30": {"unit_id": "bsb00023111_00030_s1-2", "systems": [1, 2], "from_measure": 1, "to_measure": 13},
+        },
+    })
+    assert spec["page_slices"]["30"]["unit_id"] == "bsb00023111_00030_s1-2"
+    with pytest.raises(ValueError, match="must identify a page in pages"):
+        validate_work_spec({
+            "work_key": "no02_ecce_sic_benedicetur",
+            "work_id": "no02_ecce_sic_benedicetur",
+            "label": "Motet II",
+            "title": "Ecce sic benedicetur",
+            "catalogue": "DdT II No. 2",
+            "pages": [29, 30],
+            "stage3_dir": "x",
+            "page_slices": {"31": {"systems": [1, 2]}},
+        })
+
+

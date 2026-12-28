@@ -113,6 +113,172 @@ def parse_meter_overrides(specs: list[str] | None) -> dict[int, dict[str, dict[s
     return out
 
 
+def parse_page_slices(specs: list[str] | None) -> dict[int, dict[str, Any]]:
+    """Parse repeatable CLI page slices: 'PAGE[:UNIT_ID]=SYSTEMS', e.g. '30=1-2' or '30:bsb00023111_00030_s1-2=1-2'."""
+    out: dict[int, dict[str, Any]] = {}
+    for raw in specs or []:
+        if "=" not in raw:
+            raise ValueError(f"Invalid --page-slice {raw!r}; expected PAGE[:UNIT_ID]=SYSTEMS")
+        lhs, rhs = raw.split("=", 1)
+        if ":" in lhs:
+            page_s, unit_id = lhs.split(":", 1)
+            unit_id = unit_id.strip() or None
+        else:
+            page_s, unit_id = lhs, None
+        page_num = int(page_s.strip())
+        if page_num in out:
+            raise ValueError(f"Duplicate --page-slice for page {page_num}")
+        systems = parse_page_spec(rhs.strip())
+        if not systems or any(s < 1 for s in systems):
+            raise ValueError(f"Invalid system range in --page-slice {raw!r}")
+        entry: dict[str, Any] = {"systems": systems}
+        if unit_id:
+            entry["unit_id"] = unit_id
+        out[page_num] = entry
+    return out
+
+
+def default_slice_unit_id(stem: str, systems: list[int]) -> str:
+    contiguous = systems == list(range(systems[0], systems[-1] + 1))
+    if contiguous:
+        return f"{stem}_s{systems[0]}-{systems[-1]}"
+    return f"{stem}_s{'_'.join(str(s) for s in systems)}"
+
+
+def _slice_page_to_systems(
+    root: ET.Element,
+    sec: ET.Element,
+    zone_systems: list[list[dict[str, Any]]],
+    slice_systems: list[int],
+    *,
+    unit_stem: str,
+) -> tuple[list[list[dict[str, Any]]], int, int]:
+    """Restrict an aligned page MEI in-place to the requested 1-based printed systems."""
+    if not slice_systems or any(type(s) is not int or s < 1 for s in slice_systems) or slice_systems != sorted(set(slice_systems)):
+        raise ValueError(f"{unit_stem}: slice_systems must be strictly ascending positive integers, got {slice_systems!r}")
+    if slice_systems[-1] > len(zone_systems):
+        raise ValueError(
+            f"{unit_stem}: slice_systems {slice_systems} exceed page system count {len(zone_systems)}"
+        )
+
+    kept_systems = [zone_systems[s - 1] for s in slice_systems]
+    kept_measure_ids = {z["measure_id"] for sys_zones in kept_systems for z in sys_zones if z.get("measure_id")}
+    if not kept_measure_ids:
+        raise ValueError(f"{unit_stem}: slice_systems {slice_systems} contain no aligned measures")
+    first_kept_id = next(z["measure_id"] for sys_zones in kept_systems for z in sys_zones if z.get("measure_id"))
+    system_offset = slice_systems[0] - 1
+
+    # Propagate clefs, key signature, and meter active immediately before the slice start into top scoreDef.
+    top_sd = root.find(f".//{MEI}score/{MEI}scoreDef")
+    if system_offset > 0 and top_sd is not None:
+        running_clefs: dict[str, tuple[str, str]] = {}
+        running_key_sig: str | None = None
+        running_meter: dict[str, str | None] | None = None
+        for sd in top_sd.findall(f".//{MEI}staffDef"):
+            sn = sd.get("n")
+            if not sn:
+                continue
+            cl = sd.find(f"{MEI}clef")
+            sh = (cl.get("shape") if cl is not None else None) or sd.get("clef.shape")
+            ln = (cl.get("line") if cl is not None else None) or sd.get("clef.line")
+            if sh and ln:
+                running_clefs[sn] = (sh, ln)
+        top_ks = top_sd.find(f".//{MEI}keySig")
+        if top_ks is not None and top_ks.get("sig") is not None:
+            running_key_sig = top_ks.get("sig")
+        top_ms = top_sd.find(f".//{MEI}meterSig")
+        if top_ms is not None and top_ms.get("count") and top_ms.get("unit"):
+            running_meter = {"count": top_ms.get("count"), "unit": top_ms.get("unit"), "sym": top_ms.get("sym")}
+
+        for child in list(sec):
+            if child.tag == f"{MEI}measure" and child.get(XML_ID) == first_kept_id:
+                break
+            if child.tag == f"{MEI}scoreDef":
+                ks = child.find(f".//{MEI}keySig")
+                if ks is not None and ks.get("sig") is not None:
+                    running_key_sig = ks.get("sig")
+                ms = child.find(f".//{MEI}meterSig")
+                if ms is not None and ms.get("count") and ms.get("unit"):
+                    running_meter = {"count": ms.get("count"), "unit": ms.get("unit"), "sym": ms.get("sym")}
+                for sd in child.findall(f".//{MEI}staffDef"):
+                    sn = sd.get("n")
+                    if not sn:
+                        continue
+                    cl = sd.find(f"{MEI}clef")
+                    sh = (cl.get("shape") if cl is not None else None) or sd.get("clef.shape")
+                    ln = (cl.get("line") if cl is not None else None) or sd.get("clef.line")
+                    if sh and ln:
+                        running_clefs[sn] = (sh, ln)
+            elif child.tag == f"{MEI}measure":
+                for st in child.findall(f"{MEI}staff"):
+                    sn = st.get("n")
+                    if not sn:
+                        continue
+                    for cl in st.findall(f".//{MEI}clef"):
+                        if cl.get("shape") and cl.get("line"):
+                            running_clefs[sn] = (cl.get("shape"), cl.get("line"))
+
+        for sd in top_sd.findall(f".//{MEI}staffDef"):
+            sn = sd.get("n")
+            if sn and sn in running_clefs:
+                sh, ln = running_clefs[sn]
+                if "clef.shape" in sd.attrib or "clef.line" in sd.attrib:
+                    sd.set("clef.shape", sh)
+                    sd.set("clef.line", ln)
+                cl = sd.find(f"{MEI}clef")
+                if cl is not None:
+                    cl.set("shape", sh)
+                    cl.set("line", ln)
+        if running_key_sig is not None:
+            for ks in top_sd.findall(f".//{MEI}keySig"):
+                ks.set("sig", running_key_sig)
+        if running_meter is not None:
+            for ms in top_sd.findall(f".//{MEI}meterSig"):
+                _set_meter_sig(ms, running_meter["count"], running_meter["unit"], running_meter.get("sym"))
+
+    # Filter section children: keep leading <pb>, kept <measure>s, and mid-slice <scoreDef>s immediately
+    # preceding a kept measure (other than first_kept_id when system_offset > 0, already absorbed above).
+    orig_children = list(sec)
+    first_pb = next((ch for ch in orig_children if ch.tag == f"{MEI}pb"), None)
+    new_children: list[ET.Element] = []
+    if first_pb is not None:
+        new_children.append(first_pb)
+    for idx, ch in enumerate(orig_children):
+        if ch.tag == f"{MEI}measure":
+            if ch.get(XML_ID) in kept_measure_ids:
+                new_children.append(ch)
+        elif ch.tag == f"{MEI}scoreDef":
+            nxt_mid = next((c.get(XML_ID) for c in orig_children[idx + 1:] if c.tag == f"{MEI}measure"), None)
+            if nxt_mid in kept_measure_ids and not (system_offset > 0 and nxt_mid == first_kept_id):
+                new_children.append(ch)
+    sec[:] = new_children
+
+    # Rebuild <sb/> between consecutive kept systems.
+    rebuilt_sbs = 0
+    measures_by_id = {m.get(XML_ID): m for m in sec.findall(f"{MEI}measure")}
+    for idx, (previous, system) in enumerate(zip(kept_systems, kept_systems[1:]), start=2):
+        children = list(sec)
+        end = children.index(measures_by_id[system[0]["measure_id"]])
+        start = children.index(measures_by_id[previous[-1]["measure_id"]]) + 1
+        target_pos = next((i for i in range(start, end) if children[i].tag == f"{MEI}scoreDef"), end)
+        sec.insert(target_pos, ET.Element(f"{MEI}sb", {XML_ID: f"sb_{unit_stem}_s{idx:02d}"}))
+        rebuilt_sbs += 1
+
+    # Prune unreferenced measure zones from <surface>.
+    used_zone_ids = {
+        tok.removeprefix("#")
+        for m in sec.findall(f"{MEI}measure")
+        for tok in (m.get("facs") or "").split()
+    }
+    surf = root.find(f".//{MEI}surface")
+    if surf is not None:
+        for z in list(surf.findall(f"{MEI}zone")):
+            if z.get("type") == "measure" and z.get(XML_ID) not in used_zone_ids:
+                surf.remove(z)
+
+    return kept_systems, rebuilt_sbs, system_offset
+
+
 def _load_override_pages(path: Path | None, default: Path, label: str) -> dict:
     target = Path(path) if path is not None else default
     try:
@@ -583,6 +749,8 @@ def preprocess_page_mei(
     alignment_review_dir: Path | None = None,
     margin_threshold: float = DEFAULT_MARGIN_THRESHOLD,
     zone_overrides: dict[str, dict[str, Any]] | None = None,
+    slice_systems: list[int] | None = None,
+    unit_id: str | None = None,
     edition_config: EditionConfig | None = None,
 ) -> dict[str, Any]:
     """Run all deterministic Stage 0 transforms on one page MEI and write the cleaned file."""
@@ -685,6 +853,17 @@ def preprocess_page_mei(
             target_pos = next((i for i in range(start, end) if children[i].tag == f"{MEI}scoreDef"), end)
             sec.insert(target_pos, ET.Element(f"{MEI}sb", {XML_ID: f"sb_{bsb_stem}_s{idx:02d}"}))
             rebuilt_sbs += 1
+
+    system_offset = 0
+    resolved_unit_id = unit_id
+    if slice_systems is not None:
+        if needs_review:
+            raise ValueError(f"{bsb_stem}: cannot slice unaligned page (alignment_status='needs_review')")
+        resolved_unit_id = unit_id or default_slice_unit_id(bsb_stem, slice_systems)
+        zone_systems, rebuilt_sbs, system_offset = _slice_page_to_systems(
+            root, sec, zone_systems, slice_systems, unit_stem=resolved_unit_id,
+        )
+        total_zones = sum(len(s) for s in zone_systems)
 
     measures = sec.findall(f"{MEI}measure")
     best = alignment.candidates[0] if alignment.candidates else None
@@ -855,6 +1034,8 @@ def preprocess_page_mei(
 
     return {
         "bsb_stem": bsb_stem,
+        **({"unit_id": resolved_unit_id} if resolved_unit_id else {}),
+        **({"source_systems": list(slice_systems), "system_offset": system_offset} if slice_systems is not None else {}),
         "bsb_image_number": page_num,
         "printed_page": cfg.printed_page(page_num),
         "raw_mei": str(raw_mei_path.resolve()),
@@ -947,6 +1128,7 @@ def run_stage0_on_pages(
     alignment_overrides: dict[str, Any] | None = None,
     margin_threshold: float = DEFAULT_MARGIN_THRESHOLD,
     zone_overrides: dict[str, dict[str, dict[str, Any]]] | None = None,
+    page_slices: dict[int, dict[str, Any]] | None = None,
     staff_ruler: bool | None = None,
     root: Path | None = None,
     edition_config: EditionConfig | None = None,
@@ -974,7 +1156,11 @@ def run_stage0_on_pages(
 
     for page_num in pages:
         stem = cfg.page_stem(page_num)
-        (out_dir / "receipts" / f"{stem}_stage0_receipt.json").unlink(missing_ok=True)
+        slice_cfg = (page_slices or {}).get(page_num)
+        slice_systems = list(slice_cfg["systems"]) if slice_cfg else None
+        unit_id = (slice_cfg.get("unit_id") or default_slice_unit_id(stem, slice_systems)) if slice_cfg else None
+        unit_stem = unit_id or stem
+        (out_dir / "receipts" / f"{unit_stem}_stage0_receipt.json").unlink(missing_ok=True)
         facs_mei = corpus_dir / f"{stem}_facs_zones.mei"
         raw_mei = facs_mei if facs_mei.is_file() else (corpus_dir / f"{stem}.mei")
         ann_path = page_zone_source(corpus_dir, stem)
@@ -988,7 +1174,7 @@ def run_stage0_on_pages(
         # Only propagate meter across consecutive pages.
         effective_incoming = carry_meter if (prev_page_num is None or page_num == prev_page_num + 1) else None
         force_first = initial_meter is not None and prev_page_num is None
-        out_mei = out_dir / "mei" / f"{stem}_stage0.mei"
+        out_mei = out_dir / "mei" / f"{unit_stem}_stage0.mei"
 
         info = preprocess_page_mei(
             raw_mei,
@@ -1004,6 +1190,8 @@ def run_stage0_on_pages(
             alignment_review_dir=out_dir / "alignment_review",
             margin_threshold=margin_threshold,
             zone_overrides=resolved_zone_overrides.get(stem, {}),
+            slice_systems=slice_systems,
+            unit_id=unit_id,
             edition_config=cfg,
         )
         carry_meter = info["outgoing_meter_for_next_page"]
@@ -1017,12 +1205,12 @@ def run_stage0_on_pages(
                 facs_crops = crop_facsimile_systems_and_measures(
                     img_path,
                     info["zone_systems"],
-                    out_dir / "crops" / "facs" / stem,
-                    prefix=f"{stem}_facs",
+                    out_dir / "crops" / "facs" / unit_stem,
+                    prefix=f"{unit_stem}_facs",
                 )
                 add_staff_ruler_crops(
-                    facs_crops, img_path, out_mei, info["zone_systems"], out_dir / "crops" / "facs_ruler" / stem,
-                    prefix=f"{stem}_ruler", stage0=cfg.stage0, enabled=bool(use_ruler and info["facs_systems_aligned"]),
+                    facs_crops, img_path, out_mei, info["zone_systems"], out_dir / "crops" / "facs_ruler" / unit_stem,
+                    prefix=f"{unit_stem}_ruler", stage0=cfg.stage0, enabled=bool(use_ruler and info["facs_systems_aligned"]),
                 )
             if info["facs_systems_aligned"]:
                 sys_mids = [
@@ -1033,14 +1221,14 @@ def run_stage0_on_pages(
                 raw_crops = render_raw_omr_system_strips(
                     raw_mei,
                     sys_mids,
-                    out_dir / "crops" / "raw" / stem,
-                    prefix=f"{stem}_raw",
+                    out_dir / "crops" / "raw" / unit_stem,
+                    prefix=f"{unit_stem}_raw",
                     render_measures=True,
                 )
             stage0_crops = render_mei_page_and_crops(
                 out_mei,
-                out_dir / "crops" / "stage0" / stem,
-                prefix=f"{stem}_stage0",
+                out_dir / "crops" / "stage0" / unit_stem,
+                prefix=f"{unit_stem}_stage0",
                 render_measures=True,
             )
 
@@ -1056,7 +1244,7 @@ def run_stage0_on_pages(
                 expected_systems=info["zone_system_count"] if info["facs_systems_aligned"] else None,
                 render_dir=None,  # Already rendered stage0_crops above.
             )
-            gate_path = out_dir / "gates" / f"{stem}_stage0_gate.json"
+            gate_path = out_dir / "gates" / f"{unit_stem}_stage0_gate.json"
             gate_path.parent.mkdir(parents=True, exist_ok=True)
             gate_path.write_text(json.dumps(gate_report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
@@ -1069,9 +1257,10 @@ def run_stage0_on_pages(
             verovio_crops=stage0_crops,
             gate_report=gate_report,
             kb_entries=kb_entries,
+            system_offset=int(info.get("system_offset", 0)),
             edition_config=cfg,
         )
-        bundle_path = out_dir / "bundles" / f"{stem}_bundles.json"
+        bundle_path = out_dir / "bundles" / f"{unit_stem}_bundles.json"
         bundle_path.parent.mkdir(parents=True, exist_ok=True)
         bundle_path.write_text(json.dumps(bundles, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
@@ -1135,6 +1324,12 @@ def main(argv: list[str] | None = None) -> int:
         default=[],
         help="Repeatable mid-page/page meter override: PAGE:MEASURE=COUNT/UNIT[:SYM], e.g. '36:22=4/2:cut'",
     )
+    parser.add_argument(
+        "--page-slice",
+        action="append",
+        default=[],
+        help="Repeatable shared-page system slice: PAGE[:UNIT_ID]=SYSTEMS, e.g. '30=1-2' or '30:bsb00023111_00030_s1-2=1-2'",
+    )
     parser.add_argument("--skip-renders", action="store_true", help="Skip BSB/Verovio PNG cropping")
     parser.add_argument("--skip-gate", action="store_true", help="Skip Stage 0 deterministic gate baseline")
     parser.add_argument("--alignment-override", type=Path, help="JSON with explicit page alignments keyed by BSB stem")
@@ -1165,6 +1360,7 @@ def main(argv: list[str] | None = None) -> int:
         run_gate=not args.skip_gate,
         alignment_overrides=overrides,
         zone_overrides=zone_ov,
+        page_slices=parse_page_slices(args.page_slice),
     )
     print(
         f"Stage 0 complete: {manifest['page_count']} pages, "
@@ -1178,7 +1374,7 @@ def main(argv: list[str] | None = None) -> int:
         g = p["gate_summary"]
         g_str = f"gate={'PASS' if g['passed'] else 'FAIL'}({g['blocking_error_count']}E/{g['warning_count']}W)" if g else "no-gate"
         print(
-            f"  {p['bsb_stem']} (p.{p['printed_page']}): {p['measure_count']}m / "
+            f"  {p.get('unit_id') or p['bsb_stem']} (p.{p['printed_page']}): {p['measure_count']}m / "
             f"{p['zone_system_count']}sys (raw_sb={p['raw_sb_count']}->{p['rebuilt_sb_count']}) "
             f"meter={p['opening_meter']['count']}/{p['opening_meter']['unit']}:{p['opening_meter'].get('sym')} "
             f"norm_layers={p['normalized_layers']} {p['alignment_status']} {v_str} {g_str}"

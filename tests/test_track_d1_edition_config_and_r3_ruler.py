@@ -410,10 +410,13 @@ def test_zone_override_validation_and_review_export_preservation(tmp_path):
     assert composed["pages"]["scan"]["another"] == {"action": "delete"}
 
 
-def test_empty_tracked_alignment_overrides_and_structural_overrides(tmp_path):
+def test_tracked_alignment_overrides_and_structural_overrides(tmp_path):
     from corpus_fixtures import stage0_pages
 
-    assert s0.load_alignment_overrides() == {}
+    tracked = s0.load_alignment_overrides()
+    assert isinstance(tracked, dict)
+    for stem_key, override in tracked.items():
+        assert stem_key.startswith("bsb00023111_") and override.get("note")
     path = tmp_path / "override.json"
     for entry in ({"typo": 1}, {"drop_raw_measures": []}, {"zone_alignments": []}):
         path.write_text(json.dumps({"scan": entry}), encoding="utf-8")

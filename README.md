@@ -4,7 +4,7 @@ An AI-assisted scholarly **MEI 5.1+CMN** digital edition of **Denkmäler deutsch
 
 - **Volume config:** [`edition.toml`](edition.toml) (`page_offset = 20`: printed page = BSB image number minus 20; music spans BSB `00027`–`00202`, printed pp. 7–182).
 - **Raw OMR baseline:** `02_hassler_werke_erster_band_cantiones_sacrae_bsb00023111/` (`176` contiguous `*_facs_zones.mei` pages; `3,307` measures, `3,336` zones; `3–12` vocal staves/page; `59%` C-clefs; `0` OMR `<syl>`/`<verse>` tags).
-- **Assembled editions:** `02_hassler_cantiones_sacrae_final/` (`1 / 48` numbered motets assembled so far — Motet I *Beati omnes* Pass 1 verified).
+- **Assembled editions:** `02_hassler_cantiones_sacrae_final/` (`2 / 48` numbered motets assembled so far — Motets I–II *Beati omnes* / *Ecce sic benedicetur* Pass 1 verified).
 - **Critical apparatus:** [`validation/kritische_bemerkungen.json`](validation/kritische_bemerkungen.json) (`68` entries transcribed from Gehrmann's *Kritischer Commentar*, pp. XI–XVI, `bsb00023111_00015`–`00020`).
 - **Editorial policy & profile:** [`docs/editorial-policy.md`](docs/editorial-policy.md), [`docs/mei-encoding-profile.md`](docs/mei-encoding-profile.md), [`docs/editorial-workflow.md`](docs/editorial-workflow.md), [`validation/README.md`](validation/README.md).
 - **Lyrics workflow (two-pass):** Pass 1 repairs pitches, rhythms, clefs, and accidentals (and evaluates pre-registered `H5` optical pitch verification on the first 20 music pages `00027`–`00046`); Pass 2 adds Latin `<verse>`/`<syl>` text underlay in a dedicated pass.
@@ -38,7 +38,7 @@ LC_NUMERIC=C .venv/bin/python scripts/validate_corpus.py --manifest validation/e
 | No. | Title | Voices | Printed pp. | BSB Scans | Status |
 |---|---|---:|---|---|---|
 | I | *Beati omnes qui timent Dominum* (Prima pars) | 4 | 7–8 | `00027–00028` | assembled (Pass 1) |
-| II | *Ecce sic benedicetur* (Secunda pars) | 4 | 9–10 | `00029–00030` | queued |
+| II | *Ecce sic benedicetur* (Secunda pars) | 4 | 9–10 | `00029–00030` | assembled (Pass 1) |
 | III | *Beatus vir qui non abiit* (Prima pars) | 4 | 10–12 | `00030–00032` | queued |
 | IV | *Et erit tanquam lignum* (Secunda pars) | 4 | 13–14 | `00033–00034` | queued |
 | V | *Beata es, virgo Maria* | 4 | 15–16 | `00035–00036` | queued |

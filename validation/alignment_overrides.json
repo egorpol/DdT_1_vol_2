@@ -1,4 +1,136 @@
 {
   "format_version": 1,
-  "pages": {}
+  "pages": {
+    "bsb00023111_00030": {
+      "note": "Verified 1:1 exact alignment against bsb00023111_00030.jpg (Systems 1-2 Motet II mm. 1-13 with alternating 6/1 and 4/2 bars tripping exact_width_density_offset; Systems 3-4 Motet III mm. 14-25).",
+      "drop_raw_measures": [],
+      "zone_alignments": [
+        {
+          "zone_id": "zone_3ac72b9ab3854fa0b1",
+          "op": "match",
+          "raw_measure_n": "1"
+        },
+        {
+          "zone_id": "zone_38acc577355f471784",
+          "op": "match",
+          "raw_measure_n": "2"
+        },
+        {
+          "zone_id": "zone_ea8c8f9eb45f439c95",
+          "op": "match",
+          "raw_measure_n": "3"
+        },
+        {
+          "zone_id": "zone_25107f50a8a643cca3",
+          "op": "match",
+          "raw_measure_n": "4"
+        },
+        {
+          "zone_id": "zone_69de8b3c8cc94eb2b1",
+          "op": "match",
+          "raw_measure_n": "5"
+        },
+        {
+          "zone_id": "zone_77028c18a57b47c198",
+          "op": "match",
+          "raw_measure_n": "6"
+        },
+        {
+          "zone_id": "zone_b1db1e7f6d3f442f97",
+          "op": "match",
+          "raw_measure_n": "7"
+        },
+        {
+          "zone_id": "zone_c2908bd1bf8c46449a",
+          "op": "match",
+          "raw_measure_n": "8"
+        },
+        {
+          "zone_id": "zone_cf5fa41e2b7244df99",
+          "op": "match",
+          "raw_measure_n": "9"
+        },
+        {
+          "zone_id": "zone_617680b2949c488d97",
+          "op": "match",
+          "raw_measure_n": "10"
+        },
+        {
+          "zone_id": "zone_18d04a2a33664ee8ae",
+          "op": "match",
+          "raw_measure_n": "11"
+        },
+        {
+          "zone_id": "zone_7405efc3226d407b94",
+          "op": "match",
+          "raw_measure_n": "12"
+        },
+        {
+          "zone_id": "zone_59994778ba084ac88f",
+          "op": "match",
+          "raw_measure_n": "13"
+        },
+        {
+          "zone_id": "zone_d1457fa03c00424993",
+          "op": "match",
+          "raw_measure_n": "14"
+        },
+        {
+          "zone_id": "zone_440d4ebaa0f24fc987",
+          "op": "match",
+          "raw_measure_n": "15"
+        },
+        {
+          "zone_id": "zone_e7ec780c4d4b425383",
+          "op": "match",
+          "raw_measure_n": "16"
+        },
+        {
+          "zone_id": "zone_b5cb4d2c94414c549b",
+          "op": "match",
+          "raw_measure_n": "17"
+        },
+        {
+          "zone_id": "zone_91f7553b36fb45a79c",
+          "op": "match",
+          "raw_measure_n": "18"
+        },
+        {
+          "zone_id": "zone_25f4a72269164979a5",
+          "op": "match",
+          "raw_measure_n": "19"
+        },
+        {
+          "zone_id": "zone_d952efdb46084213b5",
+          "op": "match",
+          "raw_measure_n": "20"
+        },
+        {
+          "zone_id": "zone_0e33de990b4e4d6aa3",
+          "op": "match",
+          "raw_measure_n": "21"
+        },
+        {
+          "zone_id": "zone_632ecf18ab7c495c92",
+          "op": "match",
+          "raw_measure_n": "22"
+        },
+        {
+          "zone_id": "zone_f946ad1d4074449281",
+          "op": "match",
+          "raw_measure_n": "23"
+        },
+        {
+          "zone_id": "zone_746e596dec0e45f586",
+          "op": "match",
+          "raw_measure_n": "24"
+        },
+        {
+          "zone_id": "zone_abf837d034f4416793",
+          "op": "match",
+          "raw_measure_n": "25"
+        }
+      ]
+    }
+  }
 }
