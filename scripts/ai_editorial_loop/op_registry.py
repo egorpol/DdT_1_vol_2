@@ -39,6 +39,11 @@ CONSERVATION_CATEGORIES = frozenset({
 ALL_STAGES = frozenset({"stage2", "stage3b", "work", "cli"})
 PAGE_STAGES = ALL_STAGES
 CROSS_PAGE_STAGES = frozenset({"stage3b", "work", "cli"})
+PASS2_STAGES = frozenset({"pass2", "work", "cli"})
+LYRIC_WORDPOS = frozenset({"i", "m", "t", "s"})
+LYRIC_OPEN_WORDPOS = frozenset({"i", "m"})
+LYRIC_JOINERS = frozenset({"d", "b", "t", "c", "v"})
+LYRIC_CONNECTORS = LYRIC_JOINERS | {"u", "s"}
 
 
 class OpValidationError(ValueError):
@@ -682,7 +687,31 @@ def _op_add_cross_page_tie(op: dict[str, Any]) -> None:
         _err("add_cross_page_tie.note must be a string")
 
 
+def _op_clear_syl(op: dict[str, Any]) -> None:
+    _check_keys(op, "clear_syl", {"note_id", "verse_n"})
+    _require_id(op.get("note_id"), "clear_syl.note_id", allow_hash=True)
+    _optional_layer(op, "verse_n", "clear_syl")
+
+
+def _op_set_syl(op: dict[str, Any]) -> None:
+    _check_keys(op, "set_syl", {"note_id", "text", "wordpos", "verse_n", "con", "fontstyle"})
+    _require_id(op.get("note_id"), "set_syl.note_id", allow_hash=True)
+    _optional_layer(op, "verse_n", "set_syl")
+    text = _require_nonempty_str(op.get("text"), "set_syl.text")
+    if text != text.strip() or any(char in text for char in "-\n\r\t"):
+        _err("set_syl.text must be trimmed and contain no ASCII hyphens, tabs or line breaks")
+    wordpos, con = op.get("wordpos"), op.get("con")
+    _enum_member(wordpos, LYRIC_WORDPOS, "set_syl.wordpos")
+    _enum_member(con, LYRIC_CONNECTORS | {None, ""}, "set_syl.con")
+    if (wordpos in LYRIC_OPEN_WORDPOS and con not in LYRIC_JOINERS
+            or wordpos not in LYRIC_OPEN_WORDPOS and con == "d"):
+        _err(f"set_syl.con {con!r} is incompatible with wordpos {wordpos!r}")
+    _enum_member(op.get("fontstyle"), {None, "", "italic", "normal"}, "set_syl.fontstyle")
+
+
 _VALIDATORS = {
+    "set_syl": _op_set_syl,
+    "clear_syl": _op_clear_syl,
     "set_pitch": _op_set_pitch,
     "set_dur": _op_set_dur,
     "set_accid": _op_set_accid,
@@ -770,6 +799,18 @@ OPS: dict[str, dict[str, Any]] = {
     "add_beam_span": _meta("add_beam_span", scope="both", stages=PAGE_STAGES, canonical=("startid", "endid", "measure_id", "plist", "staff_n", "layer_n", "beam_span_id"), required=("startid", "endid"), optional=("measure_id", "plist", "staff_n", "layer_n", "beam_span_id"), description="Add a cross-staff beamSpan control.", example={"op": "add_beam_span", "startid": "n1", "endid": "n2"}),
     "remove_beam_span": _meta("remove_beam_span", scope="both", stages=PAGE_STAGES, canonical=("beam_span_id",), aliases=(("beam_span_id",), ("startid", "endid")), required=(), optional=("beam_span_id", "startid", "endid"), description="Remove a beamSpan by id or endpoints.", example={"op": "remove_beam_span", "beam_span_id": "bs1"}),
     "add_cross_page_tie": _meta("add_cross_page_tie", scope="cross_page", stages=CROSS_PAGE_STAGES, canonical=("from_page", "to_page", "startid", "endid", "staff", "curvedir", "id", "from_measure_local", "to_measure_local", "note"), required=("from_page", "to_page", "startid", "endid"), optional=("staff", "curvedir", "id", "from_measure_local", "to_measure_local", "note"), description="Record or apply a tie across a page boundary.", example={"op": "add_cross_page_tie", "from_page": 41, "to_page": 42, "startid": "n_end", "endid": "n_start"}),
+    "set_syl": _meta(
+        "set_syl", scope="both", stages=PASS2_STAGES,
+        canonical=("note_id", "text", "wordpos", "verse_n", "con", "fontstyle"),
+        required=("note_id", "text", "wordpos"), optional=("verse_n", "con", "fontstyle"),
+        description="Set a syllable on a note. Use con=d for a printed hyphen and verse_n=1 by default.",
+        example={"op": "set_syl", "note_id": "n1", "text": "Be", "wordpos": "i", "con": "d"},
+    ),
+    "clear_syl": _meta(
+        "clear_syl", scope="both", stages=PASS2_STAGES, canonical=("note_id", "verse_n"),
+        required=("note_id",), optional=("verse_n",), description="Remove a note's specified verse (default 1).",
+        example={"op": "clear_syl", "note_id": "n1"},
+    ),
 }
 
 CANONICAL_OPS = tuple(OPS)
@@ -826,6 +867,8 @@ def validate_ops(ops: Any, *, stage: str | None = None, scope: str | None = None
 
 
 _NULLABLE_FIELDS = {
+    "set_syl": {"con", "fontstyle"},
+    "clear_syl": set(),
     "set_pitch": {"accid"},
     "set_accid": {"accid", "accid_ges"},
     "set_dur": {"dots"},
@@ -847,7 +890,19 @@ _PNAME_ENUM = sorted(VALID_PNAMES)
 def _json_type_for_field(field: str, *, op_name: str | None = None, allow_null: bool = False) -> dict[str, Any]:
     nullable = allow_null or (op_name is not None and field in _NULLABLE_FIELDS.get(op_name, set()))
     schema: dict[str, Any]
-    if field == "pname":
+    if field == "verse_n":
+        schema = {"type": "string", "pattern": LAYER_KEY_RE.pattern}
+    elif field == "note_id" and op_name in {"set_syl", "clear_syl"}:
+        schema = {"type": "string", "pattern": r"^\s*#?[A-Za-z_][\w.\-]*\s*$"}
+    elif field == "text" and op_name == "set_syl":
+        schema = {"type": "string", "pattern": r"^[^\s-](?:[^\r\n\t-]*[^\s-])?$"}
+    elif field == "wordpos":
+        schema = {"type": "string", "enum": sorted(LYRIC_WORDPOS)}
+    elif field == "con":
+        schema = {"type": "string", "enum": [*sorted(LYRIC_CONNECTORS), ""]}
+    elif field == "fontstyle":
+        schema = {"type": "string", "enum": ["italic", "normal", ""]}
+    elif field == "pname":
         schema = {"type": "string", "enum": _PNAME_ENUM + [p.upper() for p in _PNAME_ENUM]}
     elif field == "dur":
         schema = {"type": "string", "enum": _DUR_ENUM}
@@ -974,6 +1029,12 @@ def build_ops_json_schema(*, stage: str | None = None, scope: str | None = None,
                 {"required": ["ploc", "oloc"]},
             ]})
             extra.append({"dependentRequired": {"ploc": ["oloc"], "oloc": ["ploc"]}})
+        if name == "set_syl":
+            extra.append({
+                "if": {"properties": {"wordpos": {"enum": sorted(LYRIC_OPEN_WORDPOS)}}},
+                "then": {"required": ["con"], "properties": {"con": {"enum": sorted(LYRIC_JOINERS)}}},
+                "else": {"properties": {"con": {"not": {"const": "d"}}}},
+            })
         if extra:
             branch["allOf"] = extra
         branches.append(branch)

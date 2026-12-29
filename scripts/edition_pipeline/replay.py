@@ -36,6 +36,7 @@ def apply_and_record_ledger_ops(
     supersedes: list[str] | None = None,
     strip_ppq: bool = True,
     regen_accid_ges: bool = True,
+    expected_input_sha256: str | None = None,
     **patch_options,
 ) -> dict:
     """Stage an edit and record only the ops applied to the committed MEI."""
@@ -62,6 +63,8 @@ def apply_and_record_ledger_ops(
     with _lock_ledger_directory(ledger_path):
         before = mei_in.read_bytes()
         expected_hash = sha256_bytes(before)
+        if expected_input_sha256 is not None and expected_hash != expected_input_sha256:
+            raise LedgerIntegrityError(f"MEI input differs from the gated input for {unit_id}: {mei_in}")
         target.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix=".editorial-", dir=target.parent) as tmp:
             staged = Path(tmp) / target.name
@@ -112,6 +115,12 @@ def apply_and_record_ledger_ops(
                 staged.chmod(stat.S_IMODE(target.stat().st_mode))
             with staged.open("rb") as stream:
                 os.fsync(stream.fileno())
+
+            def replace_output():
+                if expected_input_sha256 is not None and mei_in.read_bytes() != before:
+                    raise LedgerIntegrityError(f"MEI input changed before committing edits: {mei_in}")
+                os.replace(staged, target)
+
             entry = _append_locked(ledger_path, {
                 "work_key": work_key, "unit_id": unit_id, "target_scope": target_scope,
                 "stage": stage, "classification": classification, "author": author,
@@ -127,7 +136,7 @@ def apply_and_record_ledger_ops(
                     "position_decision": position.get("decision"),
                 },
                 "supersedes": [] if supersedes is None else supersedes,
-            }, replace_output=lambda: os.replace(staged, target))
+            }, replace_output=replace_output)
 
             if staged_holds.is_file():
                 from ai_editorial_loop.notehead_geometry import append_position_holds

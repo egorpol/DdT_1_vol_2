@@ -265,6 +265,21 @@ def verify_stage3b_receipt(path: Path, *, root: Path = REPO_ROOT) -> dict:
     return receipt
 
 
+def build_pass2_receipt(
+    *, work_key: str, artifacts: dict, root: Path = REPO_ROOT, status: str = "verified", **metadata
+) -> dict:
+    return _build("pass2_lyrics", root=root, status=status, artifacts=artifacts, work_key=work_key, **metadata)
+
+
+def verify_pass2_receipt(path: Path, *, root: Path = REPO_ROOT, require_completed: bool = True) -> dict:
+    receipt, files = _verify(path, "pass2_lyrics", root)
+    _require(isinstance(receipt.get("work_key"), str) and receipt["work_key"].strip(), "Missing Pass 2 work key")
+    _require({"manifest", "stitched_report", "telemetry"} <= files.keys(), "Missing Pass 2 payloads")
+    if require_completed:
+        _require(receipt["status"] in COMPLETED, "Pass 2 receipt is not completed")
+    return receipt
+
+
 def build_finalization_receipt(
     *,
     root: Path,

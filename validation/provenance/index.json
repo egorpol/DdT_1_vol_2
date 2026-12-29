@@ -17,9 +17,9 @@
     {
       "editorial_status": "ai-audited-pending-human-review",
       "file": "no01_beati_omnes.json",
-      "ledger_head_sha256": "df976a13095d5acfaaa955c4be34a53ba6465da1cef0c3e30fd0030c08a165a8",
+      "ledger_head_sha256": "decca32285971b51bfaf784342d442a0ac1eef6b78440cd8b263dabdf49e09c2",
       "provenance_tier": "verified_replayable",
-      "sha256": "02392c164808f07a925e5e6d716c2ec5527f985abad8182b1217534f2fb50f3a",
+      "sha256": "24faddc79033882423fa74eae877a23c1e1be23fedb04269c407a049da541e0e",
       "storage": "tracked",
       "unit_count": 2,
       "work_key": "no01_beati_omnes"
@@ -27,9 +27,9 @@
     {
       "editorial_status": "ai-audited-pending-human-review",
       "file": "no02_ecce_sic_benedicetur.json",
-      "ledger_head_sha256": "a8e522d20cf4460194f34b71bd3f3c7cb804e8380a414eb64bde280c5ba0f69e",
+      "ledger_head_sha256": "5e663c65ed0777b04b7ab80208ca806d2d6a5efb4ae34573f889a5cae6250213",
       "provenance_tier": "verified_replayable",
-      "sha256": "2071bb2e8418da14375eb7e9c69342018e6bcba2d85e198eb9d0be6938d28a50",
+      "sha256": "616d6606097f6ca126d348b9d4807c9456c659503c1fc2a533bff38eb7023de7",
       "storage": "tracked",
       "unit_count": 2,
       "work_key": "no02_ecce_sic_benedicetur"
@@ -37,9 +37,9 @@
     {
       "editorial_status": "ai-audited-pending-human-review",
       "file": "no03_beatus_vir.json",
-      "ledger_head_sha256": "e2c69411374a82110a0bb9281cc6098fdb6c94a1154b47d2df59be04610cd94e",
+      "ledger_head_sha256": "b6a247f718a405b118a24e4613dfaafc2ca83148ad0fdd6c377444726bc595d5",
       "provenance_tier": "verified_replayable",
-      "sha256": "8d40dff4c816b81c1b9daa49d2e6c4ced32b9613cada2f35b308066118942319",
+      "sha256": "682f7e823251d1f4e7b5d3f386a1bbed4b2f002065a6e1329b1ccdd9cb055ba0",
       "storage": "tracked",
       "unit_count": 3,
       "work_key": "no03_beatus_vir"

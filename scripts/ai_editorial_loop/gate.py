@@ -7,10 +7,12 @@ Runs:
   4. CAMAT consistency checks (check_mei_files: written durations, meter, IDs, pointers)
   5. @accid.ges conformance check (regenerate_accid_ges; optional --fix-accid-ges)
   6. Role-aware musical_lint (keyboard/organ ranges, clashes, ties, octave leaps)
-  7. Verovio 6.4.1 render verification under LC_NUMERIC=C (+ optional PNG crops)
+  7. Lyric underlay checks
+  8. Verovio 6.4.1 render verification under LC_NUMERIC=C (+ optional PNG crops)
 """
 from __future__ import annotations
 
+import errno
 import fcntl
 import os
 import shutil
@@ -27,11 +29,14 @@ from lxml import etree
 from edition_pipeline.edition_config import EditionConfig, edition_root_for, load_edition_config, opening_staff_clefs
 
 from .locale_guard import c_locale_guard, ensure_c_locale
+from .lyric_lint import lint_lyrics_mei
 from .render import render_mei_page_and_crops, render_mei_to_svg_pages
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_SCHEMA = ROOT / "schemas" / "mei-CMN-5.1.rng"
 DEFAULT_SCHEMATRON_CACHE = ROOT / "validation" / "runs" / ".schematron_cache"
+
+
 def _infer_staff_roles_from_mei(mei_path: Path, edition_config: EditionConfig | None = None) -> dict[str, str]:
     """Infer voice roles from the opening score definition."""
     cfg = edition_config or load_edition_config(edition_root_for(mei_path))
@@ -44,6 +49,18 @@ def _infer_staff_roles_from_mei(mei_path: Path, edition_config: EditionConfig | 
 
 MEI_NS = "http://www.music-encoding.org/ns/mei"
 XML_ID = "{http://www.w3.org/XML/1998/namespace}id"
+
+
+def _legacy_band1_underlay(root: etree._Element) -> bool:
+    """Recognize the older Scheidt lyric fragments outside the Hassler pass."""
+    namespace = f"{{{MEI_NS}}}"
+    surfaces = list(root.iter(f"{namespace}surface"))
+    return bool(surfaces) and all(
+        "bsb00023110" in surface.get("corresp", "") or any(
+            "bsb00023110" in graphic.get("target", "") for graphic in surface.findall(f"{namespace}graphic")
+        )
+        for surface in surfaces
+    ) and all(syl.get("wordpos") is None for syl in root.iter(f"{namespace}syl"))
 
 
 def _ensure_scripts_on_path() -> None:
@@ -116,6 +133,18 @@ def _run_relaxng(mei_path: Path, schema_path: Path) -> dict[str, Any]:
     return {"status": "failed", "errors": errors}
 
 
+_READ_ONLY_CACHE_ERRORS = {errno.EACCES, errno.EPERM, errno.EROFS}
+
+
+def _schematron_cache_lock(path: Path):
+    try:
+        return path.open("a+b")
+    except OSError as exc:
+        if exc.errno not in _READ_ONLY_CACHE_ERRORS:
+            raise
+        return None
+
+
 def _run_schematron_concurrency_safe(
     mei_path: Path,
     *,
@@ -127,17 +156,24 @@ def _run_schematron_concurrency_safe(
 
     with tempfile.TemporaryDirectory(prefix="sch-run-") as run_tmp:
         run_out = Path(run_tmp)
+        cache_root = None
         if cache_dir is not None:
             cache_root = Path(cache_dir).resolve()
-            cache_root.mkdir(parents=True, exist_ok=True)
+            try:
+                cache_root.mkdir(parents=True, exist_ok=True)
+            except OSError as exc:
+                if exc.errno not in _READ_ONLY_CACHE_ERRORS:
+                    raise
+                cache_root = None
+        if cache_root is not None:
             lock_path = cache_root / ".schematron_compile.lock"
             shared_cache = cache_root / "cache"
 
             # Seed per-call temp dir with read-only symlinks to any pre-compiled validator.xsl.
             # If none exist yet, compile once under an exclusive file lock.
             existing_xsls = list(shared_cache.glob("*/validator.xsl")) if shared_cache.is_dir() else []
-            if not existing_xsls:
-                with lock_path.open("w", encoding="utf-8") as lf:
+            if not existing_xsls and (lock := _schematron_cache_lock(lock_path)) is not None:
+                with lock as lf:
                     fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
                     try:
                         existing_xsls = list(shared_cache.glob("*/validator.xsl")) if shared_cache.is_dir() else []
@@ -165,14 +201,14 @@ def _run_schematron_concurrency_safe(
         ensure_c_locale()
 
         # If schema/processor hash changed, persist the newly compiled validator.xsl safely.
-        if cache_dir is not None and (run_out / "cache").is_dir():
+        if cache_root is not None and (run_out / "cache").is_dir():
             cache_root = Path(cache_dir).resolve()
             shared_cache = cache_root / "cache"
             for compiled in (run_out / "cache").glob("*/validator.xsl"):
                 if not compiled.is_symlink():
                     dest_dir = shared_cache / compiled.parent.name
-                    if not (dest_dir / "validator.xsl").is_file():
-                        with (cache_root / ".schematron_compile.lock").open("w", encoding="utf-8") as lf:
+                    if not (dest_dir / "validator.xsl").is_file() and (lock := _schematron_cache_lock(lock_path)) is not None:
+                        with lock as lf:
                             fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
                             try:
                                 if not (dest_dir / "validator.xsl").is_file():
@@ -201,6 +237,8 @@ def run_deterministic_gate(
     render_prefix: str = "edited",
     render_measures: bool = True,
     allow_placeholders: bool = False,
+    require_lyrics: bool = False,
+    extra_tie_endids: set[str] | list[str] | tuple[str, ...] | None = None,
 ) -> dict[str, Any]:
     """Run all deterministic editorial checks on an MEI file and return a structured JSON report."""
     ensure_c_locale()
@@ -241,6 +279,7 @@ def run_deterministic_gate(
             "stages": stages,
         }
 
+    mei_root = etree.parse(str(mei_path)).getroot()
     placeholder_findings = [
         {
             "stage": "placeholders",
@@ -250,7 +289,7 @@ def run_deterministic_gate(
             "measure_n": m.get("n", ""),
             "message": f"Measure {m.get('n', '')} needs transcription from the printed bar.",
         }
-        for m in etree.parse(str(mei_path)).iter(f"{{{MEI_NS}}}measure")
+        for m in mei_root.iter(f"{{{MEI_NS}}}measure")
         if m.get("type") == "omr-placeholder"
     ]
     stages["omr_placeholders"] = {
@@ -371,7 +410,20 @@ def run_deterministic_gate(
             "message": row.get("detail", ""),
         })
 
-    # 7. Verovio 6.4.1 render check under LC_NUMERIC=C (+ optional PNG crops)
+    lyric_report = lint_lyrics_mei(mei_path, page_mode=page_mode, require_lyrics=require_lyrics,
+                                   extra_tie_endids=extra_tie_endids, staff_roles=roles)
+    lyric_errors = lyric_report.pop("blocking_errors")
+    lyric_warnings = lyric_report.pop("warnings")
+    if lyric_report["total_syls"] and not require_lyrics and _legacy_band1_underlay(mei_root):
+        allowed = {"lyric_wordpos_invalid", "lyric_untexted_active_staff"}
+        lyric_errors = [finding for finding in lyric_errors if finding["check"] not in allowed]
+        status = "failed" if lyric_errors else "warnings" if lyric_warnings else "skipped"
+        lyric_report.update(status=status, reason="legacy_band1_underlay")
+    blocking_errors.extend(lyric_errors)
+    warnings.extend(lyric_warnings)
+    stages["lyric_lint"] = dict(lyric_report, error_count=len(lyric_errors), warning_count=len(lyric_warnings))
+
+    # 8. Verovio 6.4.1 render check under LC_NUMERIC=C (+ optional PNG crops)
     verovio_info: dict[str, Any] = {}
     try:
         if render_dir is not None:

@@ -5,6 +5,8 @@
 - **Two-pass Latin lyrics policy:** Raw OMR pages contain `0` `<syl>`/`<verse>` tags.
   - **Pass 1 (Music notation & `H5` validation):** Correct pitches, rhythms, clefs (`G2`, `C1`, `C2`, `C3`, `C4`, `F3`, `F4`), key signatures, time signatures, ties, and written/editorial accidentals, preserving any existing `<verse>`/`<syl>` tags.
   - **Pass 2 (Latin text underlay):** Encode Latin `<verse>`/`<syl>` underlay faithfully against Gehrmann's 1894 edition (following his Zarlino rules summarized in *Vorwort* pp. IX–X) in a dedicated pass.
+  - Use a single verse (`n="1"`). Set `wordpos="i|m|t|s"` and record Breitkopf's tight baseline hyphens with `con="d"` across melismas, measures, systems and pages. Keep attached punctuation and printed italics. Gehrmann uses hyphens through melismas without underscore extenders.
+  - Leave tied continuations untexted. Check each renewed vocal entry after a rest against Zarlino's Rule 7. The lyric gate blocks structural underlay errors and flags suspect readings for visual review.
 - **Notation conventions (*Vorwort* pp. VII–X):**
   - Cut time (`¢` with breve measures / *Abschnitte*) uses `<meterSig count="4" unit="2" sym="cut"/>` (never `form="sym"`).
   - Triple proportion (`¢3` or `3`, *Vorwort* p. VIII: *6 Semibreves = 3 imperfecte Breves = 2 perfecte Breves*) encodes the printed bar capacity (`6/1` = 24 quarters, or `3/1` / `6/2` where printed). Undotted perfect breves/rests occupying 3 semibreves (`12` quarters) are encoded as dotted breves (`dots="1"`) in MEI CMN with an `encoding-note` documenting Gehrmann's mensural perfection and vertical hemiola strokes (`|`).

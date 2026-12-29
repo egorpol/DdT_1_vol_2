@@ -471,7 +471,7 @@ def _render_and_extract(mei_bytes: bytes, *, verovio_options: dict | None = None
                 nid = node.get("id")
 
                 if tag == "g":
-                    if "barLine" in cls or "mNum" in cls:
+                    if any(name in cls for name in ("barLine", "mNum", "verse", "syl")):
                         return
                     if "staff" in cls and node in staff_n_by_el:
                         cur_staff = staff_n_by_el[node]

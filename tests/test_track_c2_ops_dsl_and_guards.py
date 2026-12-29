@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import re
 import subprocess
@@ -147,7 +148,7 @@ def test_pure_stdlib_import_under_python3_dash_s() -> None:
 
 
 def test_op_registry_validation_schema_prompt_and_historical_ops() -> None:
-    assert len(OPS) == 29
+    assert len(OPS) == 31
     assert KNOWN_PATCH_OPS == s3c.KNOWN_PATCH_OPS
     for op in _positive_ops():
         validate_op(op)
@@ -202,6 +203,31 @@ def test_op_registry_validation_schema_prompt_and_historical_ops() -> None:
                             s2_ops.extend(measure.get("ops") or [])
             assert len(s2_ops) > 0
             validate_ops(s2_ops, stage="stage2")
+
+
+def test_lyric_ops_are_excluded_from_pass1_workflows():
+    expected = {
+        "stage2": (
+            "b6f7d0eea9347fa2eb6d6078ea37560d49b477e53dea07b7780f7b967f38503e",
+            "8f52394eea900be44f807359f52c996aa0bd39fd03dc3b34f80e95ade24b3000",
+        ),
+        "stage3b": (
+            "8adca0b6f780f97623363c5beb756f88241ac93515b8b3392a51e0e1ae05085d",
+            "62f2d2d2697aa967c2dd5e74321c3b4f5e8f1546f05736558a1c8abd8a2939c4",
+        ),
+    }
+    for stage, hashes in expected.items():
+        schema = json.dumps(build_ops_workflow_schema(stage=stage), ensure_ascii=False)
+        prompt = render_ops_prompt_reference(stage=stage)
+        assert all(name not in schema and name not in prompt for name in ("set_syl", "clear_syl"))
+        assert tuple(hashlib.sha256(value.encode()).hexdigest() for value in (schema, prompt)) == hashes
+        for name in ("set_syl", "clear_syl"):
+            with pytest.raises(OpValidationError, match="not allowed"):
+                validate_op(OPS[name]["example"], stage=stage)
+    for name in ("set_syl", "clear_syl"):
+        validate_op(OPS[name]["example"], stage="pass2", scope="page")
+        with pytest.raises(OpValidationError, match="canonical positive ASCII"):
+            validate_op(dict(OPS[name]["example"], verse_n=1), stage="pass2")
 
 
 @pytest.mark.parametrize("dsl", [

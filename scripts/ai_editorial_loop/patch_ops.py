@@ -274,7 +274,26 @@ _LYRIC_TAGS = {f"{MEI}verse", f"{MEI}syl"}
 
 
 def _lyrics(root: ET.Element) -> Counter:
-    return Counter(ET.tostring(el) for el in root.iter() if el.tag in _LYRIC_TAGS)
+    def content(element: ET.Element, in_syl: bool = False) -> tuple:
+        in_syl = in_syl or element.tag == f"{MEI}syl"
+        text = element.text if in_syl else (element.text or "").strip()
+        return (
+            element.tag, tuple(sorted(element.attrib.items())), text,
+            tuple((content(child, in_syl), child.tail if in_syl else (child.tail or "").strip())
+                  for child in element),
+        )
+
+    return Counter(content(el) for el in root.iter() if el.tag in _LYRIC_TAGS)
+
+
+def _lyric_id(base: str, used_ids: set[str]) -> str:
+    candidate = base
+    suffix = 2
+    while candidate in used_ids:
+        candidate = f"{base}_{suffix}"
+        suffix += 1
+    used_ids.add(candidate)
+    return candidate
 
 
 def _underlay_ids(root: ET.Element) -> set[str]:
@@ -310,6 +329,43 @@ def _apply_one_op(root: ET.Element, op_spec: dict[str, Any], op_idx: int) -> dic
     op = str(op_spec["op"])
     by_id, parents, used_ids = _build_indexes(root)
     alloc = _IdAllocator(f"ed{op_idx}", used_ids)
+
+    if op in {"set_syl", "clear_syl"}:
+        nid = op_spec["note_id"].strip().removeprefix("#")
+        note = by_id.get(nid)
+        if note is None or note.tag != f"{MEI}note":
+            raise PatchError(f"{op}: note_id {nid!r} does not identify a <note>")
+        verse_n = str(op_spec.get("verse_n") or "1")
+        verse = next((el for el in note.findall(f"{MEI}verse") if (el.get("n") or "1") == verse_n), None)
+        measure = _enclosing(note, parents, "measure")
+        entry = {
+            "op": op, "note_id": nid, "verse_n": verse_n,
+            "measure_id": measure.get(XML_ID) if measure is not None else None,
+        }
+        if op == "clear_syl":
+            if verse is None:
+                raise PatchError(f"clear_syl: note {nid!r} has no verse {verse_n!r}")
+            note.remove(verse)
+            return entry
+
+        base = f"{nid}_v{verse_n}"
+        if verse is None:
+            verse = ET.SubElement(note, f"{MEI}verse", {"n": verse_n, XML_ID: _lyric_id(base, used_ids)})
+        verse.set("n", verse_n)
+        syl = verse.find(f"{MEI}syl")
+        if syl is None:
+            syl = ET.SubElement(verse, f"{MEI}syl", {XML_ID: _lyric_id(f"{base}_s1", used_ids)})
+        syl.set("wordpos", op_spec["wordpos"])
+        con = op_spec.get("con") or None
+        fontstyle = "italic" if op_spec.get("fontstyle") == "italic" else None
+        for attr, value in (("con", con), ("fontstyle", fontstyle)):
+            if value is None:
+                syl.attrib.pop(attr, None)
+            else:
+                syl.set(attr, value)
+        syl[:] = []
+        syl.text = op_spec["text"]
+        return dict(entry, text=syl.text, wordpos=syl.get("wordpos"), con=con)
 
     if op == "set_pitch":
         nid = op_spec.get("note_id")
@@ -1891,13 +1947,14 @@ def apply_patch_ops(
     snapshots: list[tuple[ET.Element, dict[str, Any], ET.Element]] = []
     for idx, op_spec in enumerate(ops, start=1):
         before = copy.deepcopy(working) if op_spec.get("op") in ("replace_measure_dsl", "replace_layer_dsl") else None
+        before_lyrics = _lyrics(working) if op_spec["op"] not in {"set_syl", "clear_syl"} else Counter()
         entry = _apply_one_op(working, op_spec, idx)
+        if before_lyrics and before_lyrics - _lyrics(working):
+            raise PatchError("Edit would remove existing verse or syllable underlay")
         if before is not None:
             snapshots.append((before, op_spec, copy.deepcopy(working)))
         log.append(entry)
     _reconcile_cross_bar_ties(working, log)
-    if _lyrics(root) - _lyrics(working):
-        raise PatchError("Edit would remove existing verse or syllable underlay")
     if enforce_conservation is not False:
         _enforce_conservation(snapshots, working, mode=enforce_conservation)
     return working, log

@@ -13,7 +13,7 @@ from .fingerprints import normalize_repo_path, sha256_file, sha256_json
 from .ledger import LEDGER_FILENAME, verify_ledger_chain
 from .receipts import (
     REPO_ROOT, atomic_write_json, inspect_legacy_stage2_unit, json_bytes,
-    verify_stage0_receipt, verify_stage2_receipt, verify_stage3a_receipt, verify_stage3b_receipt,
+    verify_pass2_receipt, verify_stage0_receipt, verify_stage2_receipt, verify_stage3a_receipt, verify_stage3b_receipt,
 )
 
 WORKS_PATH = Path(load_edition_config().paths.works_manifest)
@@ -142,6 +142,15 @@ def export_work_provenance(
 
     gaps = []
     work_refs = {"published_mei": _reference(root / work["file"], root)}
+    pass2_receipt = run / "pass2" / "pass2_lyrics_receipt.json"
+    if not shared and pass2_receipt.is_file():
+        try:
+            verified_pass2 = verify_pass2_receipt(pass2_receipt, root=root)
+            if verified_pass2["work_key"] != work_key:
+                raise ReceiptVerificationError("Pass 2 receipt is for a different work")
+            _record_file(work_refs, "pass2_lyrics_receipt", pass2_receipt, root)
+        except ReceiptVerificationError:
+            gaps.append({"kind": "invalid_pass2_receipt"})
     if not page_records:
         gaps.append({"kind": "missing_stage0_unit_manifest"})
     if not shared:

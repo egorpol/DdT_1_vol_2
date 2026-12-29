@@ -57,6 +57,18 @@
     },
     {
       "op": "add_editorial_annot",
+      "measure_id": "v1a1jban",
+      "label": "source-reading",
+      "plist": [
+        "v1a1jban_s4_l1_n1",
+        "v1a1jban_s4_l1_n2"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "DdT 1894 (p. 9, System 3, m. 24) omits the initial syllable 'bo-' of 'bona' under Tenor whole note a3 (v1a1jban_s4_l1_n1), printing only 'na Je-' on the two following half notes g3 (contrast 'bo-na' in Cantus, Mezzosopran, and Altus). The diplomatic 1894 underlay ('na' on g3) is preserved without silent emendation."
+    },
+    {
+      "op": "add_editorial_annot",
       "measure_id": "v1flsa4y",
       "label": "encoding-note",
       "plist": [
@@ -67,5 +79,5 @@
       "text": "Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining the cadential breve (4/2) with the terminal fermata longa (dur=\"long\"); marked metcon=\"false\"."
     }
   ],
-  "readme_note": "4vv (G2/C2/C3/C4); Pass 1 music notation complete (45 bars, ¢3 = 6/1 triple proportion, 6 editorial musica ficta, kb_01 critical remark, shared p. 10 slice s1-2)"
+  "readme_note": "4vv (G2/C2/C3/C4); Pass 1 music notation & Pass 2 Latin text underlay complete (45 bars, 412 syllables, ¢3 = 6/1 triple proportion, 6 editorial musica ficta, kb_01 critical remark + m. 24 Tenor print-omission note, shared p. 10 slice s1-2)"
 }
