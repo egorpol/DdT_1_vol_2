@@ -219,3 +219,67 @@ def test_empty_manifest_is_rejected(tmp_path):
     with pytest.raises(SystemExit) as error:
         module.main(['--manifest', str(empty), '--output-dir', str(tmp_path / 'run')])
     assert error.value.code == 2
+
+
+def test_require_lyrics_blocks_untexted_and_broken_underlay(score):
+    root, path, tree, work = score
+    assert PROFILE.get('require_lyrics') is True
+    assert checks(score) == set()
+
+    # Dropping underlay from one active staff hard-fails review.
+    bass_note = tree.getroot().find(f".//{{{M}}}note[@{ID}='n_bassus']")
+    bass_verse = bass_note.find(f"{{{M}}}verse")
+    bass_note.remove(bass_verse)
+    save(path, tree)
+    rows = edition_rows(work, root_dir=root, profile=PROFILE, manifest=MANIFEST, mode='review')
+    untexted = [r for r in rows if r['check'] == 'ddt.lyric_untexted_active_staff']
+    assert len(untexted) == 1 and untexted[0]['severity'] == 'error' and untexted[0]['staff_n'] == '4'
+
+    # Restoring staff 4 with an unclosed hyphenated word hard-fails review.
+    bass_verse.find(f"{{{M}}}syl").set('wordpos', 'i')
+    bass_verse.find(f"{{{M}}}syl").set('con', 'd')
+    bass_note.append(bass_verse)
+    save(path, tree)
+    rows = edition_rows(work, root_dir=root, profile=PROFILE, manifest=MANIFEST, mode='review')
+    open_end = [r for r in rows if r['check'] == 'ddt.lyric_boundary_open_end']
+    assert len(open_end) == 1 and open_end[0]['severity'] == 'error'
+
+    # Stripping all lyrics hard-fails both review and release when require_lyrics=true.
+    for note in tree.getroot().iter(f"{{{M}}}note"):
+        for verse in list(note.findall(f"{{{M}}}verse")):
+            note.remove(verse)
+    save(path, tree)
+    for mode in ('review', 'release'):
+        rows = edition_rows(work, root_dir=root, profile=PROFILE, manifest=MANIFEST, mode=mode)
+        missing = [r for r in rows if r['check'] == 'ddt.lyrics_missing']
+        assert len(missing) == 1 and missing[0]['severity'] == 'error'
+
+    # A stray <syl> in <meiHead> (outside musical notes) must not satisfy require_lyrics.
+    proj_p = tree.getroot().find(f".//{{{M}}}projectDesc/{{{M}}}p")
+    seg = ET.SubElement(proj_p, f"{{{M}}}seg")
+    ET.SubElement(seg, f"{{{M}}}syl").text = "header"
+    save(path, tree)
+    rows = edition_rows(work, root_dir=root, profile=PROFILE, manifest=MANIFEST, mode='review')
+    assert [r['check'] for r in rows if r['check'] == 'ddt.lyrics_missing'] == ['ddt.lyrics_missing']
+
+    # Keyboard / Band 1 profiles without require_lyrics stay exempt.
+    keyboard_profile = {k: v for k, v in PROFILE.items() if k != 'require_lyrics'}
+    assert not any(
+        r['check'].startswith('ddt.lyric')
+        for r in edition_rows(work, root_dir=root, profile=keyboard_profile, manifest=MANIFEST, mode='review')
+    )
+
+
+def test_validation_rules_standalone_stdlib_import(score):
+    import subprocess
+    root, _, _, work = score
+    script = (
+        "import json, sys; from pathlib import Path; "
+        "from validation.rules import edition_rows; "
+        f"rows = edition_rows({work!r}, root_dir=Path({str(root)!r}), "
+        "profile=json.loads(Path('validation/profile.json').read_text()), "
+        "manifest=json.loads(Path('validation/works.json').read_text()), mode='review'); "
+        "assert rows == [], rows; print('STANDALONE_OK')"
+    )
+    proc = subprocess.run(["python3", "-BS", "-c", script], cwd=ROOT, capture_output=True, text=True)
+    assert proc.returncode == 0 and proc.stdout.strip() == "STANDALONE_OK", proc.stderr

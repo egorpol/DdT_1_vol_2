@@ -68,6 +68,9 @@ def test_stage0_removes_omr_labels_and_pass1_preserves_underlay(tmp_path):
     assert not (tmp_path / "unsafe.mei").exists()
 
     root = ET.parse(FIXTURE).getroot()
+    for parent in root.iter(f"{MEI}note"):
+        for existing in list(parent.findall(f"{MEI}verse")):
+            parent.remove(existing)
     note = root.find(f".//{MEI}note[@{ID}='n4']")
     note.append(verse)
     operations = [

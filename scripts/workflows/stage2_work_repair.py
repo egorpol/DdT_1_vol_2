@@ -56,7 +56,8 @@ from edition_pipeline.telemetry import (
 )
 from edition_pipeline.telemetry import resumed_call_wrapper
 
-PYTHON = str(ROOT / ".venv" / "bin" / "python")
+_VENV_PYTHON = ROOT / ".venv" / "bin" / "python"
+PYTHON = str(_VENV_PYTHON) if _VENV_PYTHON.is_file() and os.access(_VENV_PYTHON, os.X_OK) else sys.executable
 
 STAGE0_DIR = ROOT / args["stage0_dir"]
 OUT_DIR = ROOT / args["out_dir"]

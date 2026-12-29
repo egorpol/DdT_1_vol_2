@@ -54,6 +54,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--pretty", action="store_true")
     ap.add_argument("--allow-rest-collisions", action="store_true")
+    ap.add_argument("--allow-missing-lyrics", action="store_true")
     ap.add_argument("--allow-unresolved-position-flags", action="store_true")
     ap.add_argument("--skip-replay-gate", action="store_true")
     ap.add_argument("--skip-position-gate", action="store_true")
@@ -101,6 +102,7 @@ def main(argv: list[str] | None = None) -> int:
             skip_site=args.skip_site,
             render_review=args.render_review,
             allow_rest_collisions=args.allow_rest_collisions,
+            allow_missing_lyrics=args.allow_missing_lyrics,
             allow_unresolved_position_flags=args.allow_unresolved_position_flags,
             skip_replay_gate=args.skip_replay_gate,
             skip_position_gate=args.skip_position_gate,

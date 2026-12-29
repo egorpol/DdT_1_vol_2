@@ -110,7 +110,13 @@ def compute_global_fingerprint(plan, identity, *, root, check_network):
         'sha256': digest(schema) if schema and Path(schema).is_file() else '',
     }
     code_hashes = {}
-    for rel in ('validation/rules.py', 'scripts/validate_corpus.py', 'scripts/refresh_editorial_reports.py'):
+    for rel in (
+        'validation/rules.py',
+        'scripts/validate_corpus.py',
+        'scripts/refresh_editorial_reports.py',
+        'scripts/ai_editorial_loop/lyric_lint.py',
+        'scripts/ai_editorial_loop/op_registry.py',
+    ):
         path = root / rel
         code_hashes[rel] = digest(path) if path.is_file() else ''
     manifest = plan.get('manifest') if isinstance(plan.get('manifest'), dict) else {}
@@ -554,7 +560,13 @@ def refresh_reports(*, root=ROOT, manifest=None, output_dir=None, check_network=
     source_files = [manifest]
     if profile_path:
         source_files.append(Path(profile_path))
-    for rel in ('validation/rules.py', 'scripts/validate_corpus.py', 'scripts/refresh_editorial_reports.py'):
+    for rel in (
+        'validation/rules.py',
+        'scripts/validate_corpus.py',
+        'scripts/refresh_editorial_reports.py',
+        'scripts/ai_editorial_loop/lyric_lint.py',
+        'scripts/ai_editorial_loop/op_registry.py',
+    ):
         source_files.append(root / rel)
     sources = {}
     for path in source_files:

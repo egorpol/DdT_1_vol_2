@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from ai_editorial_loop.dsl import VALID_DURS, validate_staff_key, DSLSyntaxError
+from .dsl import VALID_DURS, validate_staff_key, DSLSyntaxError
 
 NCNAME_RE = re.compile(r"^[A-Za-z_][\w.\-]*$")
 LAYER_KEY_RE = re.compile(r"^[1-9][0-9]*$")

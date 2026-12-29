@@ -157,16 +157,16 @@ def _collect(documents):
     has_underlay = False
     total_syls = 0
     for root, extra, unit in documents:
-        syl_count = sum(1 for _ in root.iter(f"{MEI}syl"))
-        total_syls += syl_count
-        has_underlay |= syl_count > 0 or next(root.iter(f"{MEI}verse"), None) is not None
         for event in _events(root, extra, unit):
             voices[event.staff, event.layer].append(event)
             counts.setdefault(event.staff, 0)
             if event.kind == "note":
+                if not has_underlay and any(child.tag in {f"{MEI}verse", f"{MEI}syl"} for child in event.element):
+                    has_underlay = True
                 for verse, syl in note_syllables(event.element):
                     streams[event.staff, event.layer, verse].append(Syllable(syl, event))
                     counts[event.staff] += 1
+                    total_syls += 1
     return voices, streams, dict(counts), total_syls, has_underlay
 
 

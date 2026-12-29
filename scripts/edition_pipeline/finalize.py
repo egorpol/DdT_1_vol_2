@@ -719,6 +719,7 @@ def finalize_work(
     skip_site: bool = False,
     render_review: bool = False,
     allow_rest_collisions: bool = False,
+    allow_missing_lyrics: bool = False,
     position_decisions: Path | None = None,
     allow_unresolved_position_flags: bool = False,
     skip_position_gate: bool = False,
@@ -817,6 +818,19 @@ def finalize_work(
 
     editorial_manifest = root / cfg.paths.editorial_works
     works_manifest = root / cfg.paths.works_manifest
+    profile_path = root / cfg.paths.profile
+    profile_require_lyrics: bool | None = None
+    if profile_path.is_file():
+        try:
+            raw_require_lyrics = json.loads(profile_path.read_text(encoding="utf-8")).get("require_lyrics")
+            if isinstance(raw_require_lyrics, bool):
+                profile_require_lyrics = raw_require_lyrics
+        except (OSError, json.JSONDecodeError, AttributeError):
+            profile_require_lyrics = None
+    lyrics_required = profile_require_lyrics if profile_require_lyrics is not None else cfg.vocal
+    require_lyrics_gate = bool(lyrics_required and not allow_missing_lyrics)
+    skip_reports_for_missing_lyrics = bool(allow_missing_lyrics and lyrics_required and not skip_reports)
+    effective_skip_reports = bool(skip_reports or skip_reports_for_missing_lyrics)
     site_catalog_path = root / cfg.paths.site_works
     build_site_path = root / "scripts" / "build_site.py"
     review_status_path = root / "validation" / "review_status.json"
@@ -897,7 +911,7 @@ def finalize_work(
         dest_roles.extend([("provenance_index", provenance_index), ("provenance_work", provenance_work)])
     manifest_bytes = editorial_manifest.read_bytes() if editorial_manifest.is_file() else None
     csv_paths = _csv_paths_from_manifest(manifest_bytes, root, out_mei)
-    if not skip_reports:
+    if not effective_skip_reports:
         dest_roles.append(("editorial_reports", reports_json))
     for csv_path in csv_paths:
         dest_roles.append((f"report_csv:{csv_path.name}", csv_path))
@@ -1117,7 +1131,11 @@ def finalize_work(
             "work_rest_fix": "skip" if skip_work_rest_fix else f"would polish {out_rel_portable} and verify 0 SVG collisions",
             "work_gate": "skip" if skip_gate else "would run full work-mode deterministic gate",
             "manifests": "skip" if skip_manifests else manifest_plan,
-            "refresh_reports": "skip" if skip_reports else "would run refresh_editorial_reports.py",
+            "refresh_reports": (
+                "skip" if skip_reports
+                else "skip (allow_missing_lyrics)" if skip_reports_for_missing_lyrics
+                else "would run refresh_editorial_reports.py"
+            ),
             "build_site": "skip" if skip_site else f"would rebuild {target_site}",
             "render_review": "would render Review Workbench v3 HTMLs" if render_review else "skip",
         }
@@ -1304,6 +1322,7 @@ def finalize_work(
                     schematron_cache_dir=None,
                     page_mode=False,
                     fix_accid_ges=False,
+                    require_lyrics=require_lyrics_gate,
                 )
                 atomic_write_json(staged_gate_json, gate_rep)
                 gate_summary = {
@@ -1370,7 +1389,7 @@ def finalize_work(
             manifest_bytes = staged_manifests.get(str(editorial_manifest))
             if manifest_bytes is None and editorial_manifest.is_file():
                 manifest_bytes = editorial_manifest.read_bytes()
-            if not skip_reports:
+            if not effective_skip_reports:
                 targets.append(reports_json)
             targets.extend(_csv_paths_from_manifest(manifest_bytes, root, out_mei))
             if ledger_commit_path is not None:
@@ -1424,7 +1443,9 @@ def finalize_work(
                 result["steps"]["manifests"] = manifest_actions
             _maybe_fail("promote_manifests", _fail_after_step)
 
-            if not skip_reports:
+            if skip_reports_for_missing_lyrics:
+                result["steps"]["refresh_reports"] = {"skipped": True, "reason": "allow_missing_lyrics"}
+            elif not effective_skip_reports:
                 t_rep = time.monotonic()
                 report_backups = root / "validation" / "report-backups"
                 report_backups_existed = report_backups.is_dir()
@@ -1712,8 +1733,12 @@ def finalize_work(
                 skipped_steps.append("work_rest_fix")
             if not require_stage2_receipts:
                 skipped_steps.append("require_stage2_receipts")
+            if skip_reports_for_missing_lyrics:
+                skipped_steps.append("refresh_reports")
             if allow_rest_collisions:
                 overrides.append("allow_rest_collisions")
+            if allow_missing_lyrics:
+                overrides.append("allow_missing_lyrics")
             if allow_unresolved_position_flags:
                 overrides.append("allow_unresolved_position_flags")
             collision_count = 0
@@ -1737,12 +1762,12 @@ def finalize_work(
                 artifacts["build_site"] = build_site_path
             if review_status_path.is_file() and update_review_status:
                 artifacts["review_status"] = review_status_path
-            if reports_json.is_file() and not skip_reports:
+            if reports_json.is_file() and not effective_skip_reports:
                 artifacts["editorial_reports"] = reports_json
             report_csv = out_mei.with_name(out_mei.stem + "_consistency_report.csv")
-            if report_csv.is_file() and not skip_reports:
+            if report_csv.is_file() and not effective_skip_reports:
                 artifacts["report_csv"] = report_csv
-            if not skip_reports:
+            if not effective_skip_reports:
                 for csv_path in _csv_paths_from_manifest(
                     editorial_manifest.read_bytes() if editorial_manifest.is_file() else None, root, out_mei
                 ):

@@ -1,5 +1,6 @@
 {
   "reject_unverified_print_claims_on_review": true,
+  "require_lyrics": true,
   "id": "DdT_1_vol_2",
   "profile_version": "0.2.0",
   "schema": "schemas/mei-CMN-5.1.rng",

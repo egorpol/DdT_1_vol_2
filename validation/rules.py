@@ -65,6 +65,14 @@ def find(root, path):
     return root.find('/'.join('m:' + part for part in path.split('/')), NS)
 
 
+def _lint_lyrics(root, *, staff_roles=None):
+    try:
+        from scripts.ai_editorial_loop.lyric_lint import lint_lyrics_root
+    except ImportError:
+        from ai_editorial_loop.lyric_lint import lint_lyrics_root
+    return lint_lyrics_root(root, page_mode=False, require_lyrics=True, staff_roles=staff_roles)
+
+
 def reviewed(review, digest):
     if not isinstance(review, dict) or not review.get('reviewer') or review.get('input_sha256') != digest:
         return False
@@ -465,6 +473,26 @@ def edition_rows(work, *, root_dir: Path, profile: dict, manifest: dict, mode: s
         staves = {e.get('n') for e in music.iter(f'{{{MEI}}}staff')}
         if set(roles) != staves or any(not role for role in roles.values()):
             add('staff_roles', 'Provide the actual per-work staff role mapping; the pilot mapping is not a corpus default.', actual=str(sorted(staves)))
+        if profile.get('require_lyrics') is True:
+            lyric_report = _lint_lyrics(root, staff_roles=roles)
+            for finding in lyric_report['blocking_errors']:
+                xml_id = finding.get('xml_id') or ''
+                target = ids.get(xml_id)
+                row = {
+                    'severity': 'error',
+                    'category': 'ddt_publication',
+                    'origin': profile['id'],
+                    'check': 'ddt.' + finding['check'],
+                    'file': work['file'],
+                    'xml_id': xml_id,
+                    'element': target.tag.rsplit('}', 1)[-1] if target is not None else '',
+                    'message': finding['message'],
+                    'actual': '',
+                }
+                for field in ('measure_n', 'staff_n', 'layer_n'):
+                    if finding.get(field) not in (None, ''):
+                        row[field] = finding[field]
+                rows.append(row)
         prefix = work.get('primary_canvas_prefix')
         surfaces = [e for e in music.iter(f'{{{MEI}}}surface') if prefix and e.get('corresp','').startswith(prefix)]
         if not surfaces:

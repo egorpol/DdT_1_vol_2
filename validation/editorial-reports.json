@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "completed_utc": "2026-12-29T07:46:49.318374+00:00",
+  "completed_utc": "2026-12-29T08:57:13.620102+00:00",
   "purpose": "Shared editorial findings for all assembled works; not publication sign-off.",
   "camat": {
     "module_version": "0.2.14",
@@ -24,10 +24,12 @@
   },
   "sources": {
     "validation/editorial-works.json": "8f94accd66b16f295775edf7fa2d84266a80ba89723dfd5cdbdef81e03be44c1",
-    "validation/profile.json": "a89eff653a7e57dbc8694a3d9542a6d10415e649852ee8c817608f89a73192f5",
-    "validation/rules.py": "eaaf3cd6cbb997a2854403707db98e81f998397d0905db06622dc017d4131ef1",
+    "validation/profile.json": "56dd19a629e1c7c92fa8c2d906e4e69439b6e3f6444dac837166300224d7c366",
+    "validation/rules.py": "6255e1e728a29b3433056620be4c335977bef1a45c364b23c7d55441c360427f",
     "scripts/validate_corpus.py": "4167c087089d7fcb0afca1cdaaf5e93636b0b3a28ff4935aa89f8b02f7c4b22c",
-    "scripts/refresh_editorial_reports.py": "d2dc5f105c313b8dfd23b1077d49ead3f517a7260fdc8af223a7c7d2fb664af5"
+    "scripts/refresh_editorial_reports.py": "d9e5d6f291845f573d4acf5d0f43b0d2a8bc5d411eb349f0b293a51acbd8730e",
+    "scripts/ai_editorial_loop/lyric_lint.py": "b6adbbb9527561ec705603e58c3a26633dc1f20c21091b714310a2566ff5e468",
+    "scripts/ai_editorial_loop/op_registry.py": "fb792c7bff392e993a48e3293db1c779653b9bd349176458c76a8073bf353655"
   },
   "options": {
     "mode": "review",
@@ -47,7 +49,7 @@
       "input_sha256": "98352332732bcc1466cd08aa91c0e92075056a6f1586cfbf526c9edad0076bd8",
       "report_file": "02_hassler_cantiones_sacrae_final/no01_beati_omnes_corr_consistency_report.csv",
       "report_sha256": "e763539ca02e0d62c91a780f911d3e3c35ef70ef6c474b4d1a8bb38954c143ca",
-      "work_fingerprint": "3b3c3dd4296f6c4b5b50c0507418afc96ef5d0afd029adf6c9589ff641966201",
+      "work_fingerprint": "ffe0357cf005a023c5b0260e7fbe1124cde0404cb443ef83cb36ffb4af3ee175",
       "completion_status": "completed",
       "mei_conformance": "passed",
       "consumer_diagnostics": "passed",
@@ -119,7 +121,7 @@
       "input_sha256": "33c81f46ede9dcd99faf7274e891dc819d61cd02ef81a277d39f7a9a94c59002",
       "report_file": "02_hassler_cantiones_sacrae_final/no02_ecce_sic_benedicetur_corr_consistency_report.csv",
       "report_sha256": "2514be737899ff63f1de542d9dd2dac493883b28e392318fac198b8633914558",
-      "work_fingerprint": "bf11ebfc9131a1a79f529be7d4aea5c32ab9baaf245a08e95246265bdba60061",
+      "work_fingerprint": "2d98458ef617c5d0fd1a321c738725fc54bece5edfdef8942bf2795b160c4ec8",
       "completion_status": "completed",
       "mei_conformance": "passed",
       "consumer_diagnostics": "passed",
@@ -191,7 +193,7 @@
       "input_sha256": "dcd631c643351a1a299dc5e95b88f3404af66be505c9e4e86d563abc9d96f00c",
       "report_file": "02_hassler_cantiones_sacrae_final/no03_beatus_vir_corr_consistency_report.csv",
       "report_sha256": "fc0b6e67e3b88cc32666518788fdd0b818b1a87e03d40af5eb46175b629e4899",
-      "work_fingerprint": "75302a2a39dd8a11549480680d5351f6cd282eb41213bee7023b5a61f46b5388",
+      "work_fingerprint": "96dd97e4522af246a065233c1d0a7edc5a054a72cb4e8880f341f868107b00f2",
       "completion_status": "completed",
       "mei_conformance": "passed",
       "consumer_diagnostics": "passed",
@@ -259,10 +261,10 @@
     }
   ],
   "cache_version": 1,
-  "toolchain_fingerprint": "ab1a3b58a2750b0334eec2c2f2c3ef66074bd77cc67041213fedefe5ea720d78",
+  "toolchain_fingerprint": "0194e0ce443f85c336e44a6e13ded824256592d3bb831d02a2ef73513fa54699",
   "cache_stats": {
-    "reused": 2,
-    "validated": 1,
-    "full": false
+    "reused": 0,
+    "validated": 3,
+    "full": true
   }
 }

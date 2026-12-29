@@ -37,8 +37,17 @@ jobs:
       - name: Review gate (when assembled works exist)
         run: |
           python - <<'PY'
-          import json, os, subprocess, sys
-          works = json.loads(open("validation/editorial-works.json", encoding="utf-8").read())["works"]
+          import json, os, subprocess, sys, tomllib
+          from pathlib import Path
+          cfg = tomllib.loads(Path("edition.toml").read_text(encoding="utf-8"))
+          final_dir = Path(cfg["paths"]["final_dir"])
+          works = json.loads(Path("validation/editorial-works.json").read_text(encoding="utf-8"))["works"]
+          listed = {Path(w["file"]).resolve() for w in works}
+          on_disk = sorted(p.resolve() for p in final_dir.glob("*.mei")) if final_dir.is_dir() else []
+          unlisted = [p.relative_to(Path.cwd()).as_posix() for p in on_disk if p not in listed]
+          if unlisted:
+              print("Unlisted assembled MEI file(s) absent from validation/editorial-works.json:", ", ".join(unlisted), file=sys.stderr)
+              sys.exit(1)
           if not works:
               print("No assembled works in validation/editorial-works.json yet; skipping corpus review gate.")
               sys.exit(0)

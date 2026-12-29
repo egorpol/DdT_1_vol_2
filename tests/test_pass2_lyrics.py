@@ -253,6 +253,11 @@ def test_skip_and_require_lyrics():
         "per_staff_counts": {}, "boundaries": {}, "reconstructed_text": {},
     }
     assert checks(lint_lyrics_root(root, require_lyrics=True, page_mode=True)) == {"lyrics_missing"}
+    # A <syl> outside musical notes (e.g. in <meiHead>) must not mask untexted music.
+    head = root.find(f"{MEI}meiHead")
+    ET.SubElement(ET.SubElement(head, f"{MEI}seg"), f"{MEI}syl").text = "header"
+    assert lint_lyrics_root(root)["status"] == "skipped"
+    assert checks(lint_lyrics_root(root, require_lyrics=True, page_mode=False)) == {"lyrics_missing"}
 
 
 @pytest.mark.parametrize(("text", "pos", "con", "expected"), [
@@ -713,8 +718,7 @@ def workflow_code(*, definitions_only=False):
 def test_workflow_retries_audits_and_resumes(tmp_path, pass2_work, capsys, commit):
     stage0, _, stage3, _, units = pass2_work
     work = score_repo(tmp_path)
-    for name in (".venv", "scripts"):
-        (tmp_path / name).symlink_to(ROOT / name, target_is_directory=True)
+    (tmp_path / "scripts").symlink_to(ROOT / "scripts", target_is_directory=True)
     settings = workflow_settings(stage0, stage3, commit_ledger=commit, cross_page_ties="")
     original = {unit: sha256_file(stage3 / f"{unit}_stage3.mei") for unit in units}
     instructions, turns, phases = [], [], []
@@ -899,3 +903,112 @@ def test_new_modules_are_pure_stdlib():
     )
     proc = subprocess.run(["python3", "-S", "-c", script], cwd=ROOT, capture_output=True, text=True)
     assert proc.returncode == 0 and proc.stdout.strip() == "STDLIB_OK", proc.stderr
+
+
+def test_workflow_python_resolution_prefers_venv_and_falls_back(tmp_path, pass2_work):
+    stage0, _, stage3, _, _ = pass2_work
+    (tmp_path / "scripts").symlink_to(ROOT / "scripts", target_is_directory=True)
+
+    def resolve_stage2_python(rel_path, workspace):
+        tree = ast.parse((ROOT / rel_path).read_text(encoding="utf-8"), filename=rel_path)
+        prefix = []
+        for stmt in tree.body:
+            if isinstance(stmt, ast.ImportFrom) and stmt.module != "pathlib":
+                continue
+            prefix.append(stmt)
+            if isinstance(stmt, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "PYTHON" for t in stmt.targets):
+                break
+        ns = {"WORKSPACES": [str(workspace)]}
+        exec(compile(ast.Module(body=prefix, type_ignores=[]), rel_path, "exec"), ns)
+        return ns["PYTHON"]
+
+    def check_all(expected):
+        env = workflow_env(workflow_settings(stage0, stage3), workspace=tmp_path)
+        exec(workflow_code(definitions_only=True), env)
+        assert env["PYTHON"] == expected
+        for rel in ("scripts/workflows/stage2_page_repair.py", "scripts/workflows/stage2_work_repair.py"):
+            assert resolve_stage2_python(rel, tmp_path) == expected
+
+    # Absent .venv -> falls back to sys.executable (GitHub Actions / system install).
+    check_all(sys.executable)
+
+    # Dangling .venv symlink -> falls back to sys.executable.
+    (tmp_path / ".venv").symlink_to(tmp_path / "missing_venv", target_is_directory=True)
+    check_all(sys.executable)
+    (tmp_path / ".venv").unlink()
+
+    # Executable .venv/bin/python -> preferred over system python3 (Antigravity run_workflow).
+    fake_py = tmp_path / ".venv/bin/python"
+    fake_py.parent.mkdir(parents=True)
+    fake_py.write_text("#!/bin/sh\n", encoding="utf-8")
+    fake_py.chmod(0o755)
+    check_all(str(fake_py))
+
+
+def test_finalize_work_requires_lyrics_on_vocal_editions(tmp_path):
+    import shutil
+    from ai_editorial_loop import stage2_workflow_common as s2c
+    from edition_pipeline.finalize import finalize_work
+    from test_pipeline_optimizations import write_stage2_round
+
+    repo = tmp_path / "vocal_repo"
+    score_repo(repo)
+    shutil.copy2(ROOT / "validation/profile.json", repo / "validation/profile.json")
+    run_dir = repo / "validation/runs/no04_test"
+    stage0_mei = write_mei(run_dir / "stage0/bsb00023111_00033_stage0.mei", score(
+        measure(note("n1", dur="1") + note("n2", dur="1"), mid="m1", facs='facs="#zone33"', right='right="end"'),
+        page=33,
+    ))
+    raw_bytes = stage0_mei.read_bytes()
+    unit = "bsb00023111_00033"
+    stage2, stage3 = run_dir / "stage2", run_dir / "stage3"
+    round_out, summary = write_stage2_round(repo, stage2, unit, stage0_mei, raw_bytes)
+    s2c.finalize_page_stage2(
+        stage2, bsb_stem=unit, unit_stem=unit, page_num=33, stage0_mei=stage0_mei, model="test",
+        root=repo, current_mei=round_out, history=[summary], last_summary=summary,
+        active_systems=[], noop_stopped_systems=set(),
+    )
+    page_mei = stage3 / f"{unit}_stage3.mei"
+    ledger = stage3 / "editorial_ledger.jsonl"
+    apply_and_record_ledger_ops(
+        stage2 / f"{unit}_stage2.mei", [], mei_out=page_mei, ledger_path=ledger,
+        work_key="no04_test", unit_id=unit, target_scope="page", stage="stage3b",
+        classification="accepted", author="fixture", strip_ppq=False, regen_accid_ges=False,
+    )
+    spec = {
+        "work_key": "no04_test", "work_id": "no04_test", "label": "Motet IV",
+        "title": "Test vocal work", "catalogue": "DdT II No. 4", "pages": [33],
+        "stage3_dir": str(stage3), "staff_roles": {"1": "cantus"}, "assembly_date": "2026-12-29",
+    }
+    common = dict(
+        root=repo, skip_site=True,
+        update_review_status=False, update_provenance=False,
+    )
+    out_mei = repo / "02_hassler_cantiones_sacrae_final/no04_test_corr.mei"
+
+    # Untexted vocal work is blocked by default.
+    with pytest.raises(RuntimeError, match="lyrics_missing"):
+        finalize_work(spec, skip_reports=True, **common)
+    assert not out_mei.exists()
+
+    # Explicit override works with default skip_reports=False by skipping shared report refresh.
+    draft_dry = finalize_work(spec, dry_run=True, allow_missing_lyrics=True, **common)
+    assert draft_dry["steps"]["refresh_reports"] == "skip (allow_missing_lyrics)"
+    draft = finalize_work(spec, allow_missing_lyrics=True, **common)
+    assert out_mei.is_file()
+    assert draft["steps"]["refresh_reports"] == {"skipped": True, "reason": "allow_missing_lyrics"}
+    assert draft["receipt"]["skipped_steps"] == ["refresh_reports"]
+    assert draft["receipt"]["overrides"] == ["allow_missing_lyrics"]
+    assert draft["receipt"]["status"] == "completed_with_review"
+
+    # Recording intact Pass 2 lyrics in the ledger passes the default gate cleanly with verified status.
+    apply_and_record_ledger_ops(
+        page_mei, [set_syl("n1", "Be", "i", con="d"), set_syl("n2", "ati.", "t")],
+        mei_out=page_mei, ledger_path=ledger, work_key="no04_test", unit_id=unit,
+        target_scope="page", stage="pass2_lyrics", classification="accepted",
+        author="fixture", strip_ppq=False, regen_accid_ges=False,
+    )
+    verified = finalize_work(spec, skip_reports=True, **common)
+    assert verified["receipt"]["skipped_steps"] == []
+    assert verified["receipt"]["overrides"] == []
+    assert verified["receipt"]["status"] == "verified"

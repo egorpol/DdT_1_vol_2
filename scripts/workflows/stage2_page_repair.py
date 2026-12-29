@@ -19,6 +19,7 @@ same_staff_unison to 1 verify round, and stops retrying systems that return 0 op
 verify round without blocking errors.
 """
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -53,7 +54,8 @@ from edition_pipeline.telemetry import (
     utc_now,
 )
 
-PYTHON = str(ROOT / ".venv" / "bin" / "python")
+_VENV_PYTHON = ROOT / ".venv" / "bin" / "python"
+PYTHON = str(_VENV_PYTHON) if _VENV_PYTHON.is_file() and os.access(_VENV_PYTHON, os.X_OK) else sys.executable
 
 PAGE = args.get("page")
 UNIT = args.get("unit")

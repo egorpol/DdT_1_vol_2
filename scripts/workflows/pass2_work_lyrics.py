@@ -53,6 +53,8 @@ AUTHOR = args.get("author", "pass2_work_lyrics")
 REVISION = args.get("model_revision")
 CONTEXT = args.get("work_context")
 CONFIG = load_edition_config(ROOT)
+_VENV_PYTHON = ROOT / ".venv" / "bin" / "python"
+PYTHON = str(_VENV_PYTHON) if _VENV_PYTHON.is_file() and os.access(_VENV_PYTHON, os.X_OK) else sys.executable
 CLI = ROOT / "scripts/pass2_apply_and_gate.py"
 MANIFEST_PATH = OUT / "pass2_manifest.json"
 RECEIPT_PATH = OUT / "pass2_lyrics_receipt.json"
@@ -93,7 +95,7 @@ def read(path):
 def run_cli(command, *options, out=OUT, accepted=(0,)):
     start = time.monotonic()
     proc = subprocess.run(
-        [str(ROOT / ".venv/bin/python"), str(CLI), command, "--out-dir", str(out), *map(str, options)],
+        [PYTHON, str(CLI), command, "--out-dir", str(out), *map(str, options)],
         cwd=ROOT, env=dict(os.environ, LC_NUMERIC="C"), capture_output=True, text=True,
     )
     phases.append({"name": command, "wall_seconds": time.monotonic() - start})

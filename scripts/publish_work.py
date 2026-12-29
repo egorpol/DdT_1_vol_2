@@ -231,6 +231,7 @@ def publish_work(
     skip_site: bool = False,
     render_review: bool = False,
     allow_rest_collisions: bool = False,
+    allow_missing_lyrics: bool = False,
     position_decisions: Path | None = None,
     allow_unresolved_position_flags: bool = False,
     skip_position_gate: bool = False,
@@ -258,6 +259,7 @@ def publish_work(
         skip_site=skip_site,
         render_review=render_review,
         allow_rest_collisions=allow_rest_collisions,
+        allow_missing_lyrics=allow_missing_lyrics,
         position_decisions=position_decisions,
         allow_unresolved_position_flags=allow_unresolved_position_flags,
         skip_position_gate=skip_position_gate,
@@ -306,6 +308,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     ap.add_argument("--skip-site", action="store_true", help="Skip build_site.py")
     ap.add_argument("--render-review", action="store_true", help="Also render Review Workbench v3 HTML per assembled page")
     ap.add_argument("--allow-rest-collisions", action="store_true", help="Do not fail if exact SVG rest collisions remain")
+    ap.add_argument("--allow-missing-lyrics", action="store_true", help="Allow finalizing a vocal work without Pass 2 text underlay")
     ap.add_argument("--position-decisions", type=Path, default=None, help="JSON recording human decisions for flagged/held bars")
     ap.add_argument("--allow-unresolved-position-flags", action="store_true", help="Do not block publication on unresolved position flags/holds")
     ap.add_argument("--stage2-dir", type=Path, help="Directory holding Stage 2 MEIs and receipts")
@@ -362,6 +365,7 @@ def main(argv: list[str] | None = None) -> int:
         skip_site=args.skip_site,
         render_review=args.render_review,
         allow_rest_collisions=args.allow_rest_collisions,
+        allow_missing_lyrics=args.allow_missing_lyrics,
         position_decisions=args.position_decisions,
         allow_unresolved_position_flags=args.allow_unresolved_position_flags,
         skip_position_gate=args.skip_position_gate,
