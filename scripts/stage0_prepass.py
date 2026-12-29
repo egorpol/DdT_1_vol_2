@@ -337,6 +337,30 @@ def _validate_alignment_entry(stem: str, entry: dict) -> None:
         raise ValueError(f"{stem}: opening_clefs must be an object")
 
 
+def _resolve_alignment_override(
+    alignment_overrides: dict[str, dict[str, Any]] | None,
+    stem: str,
+    unit_stem: str,
+) -> dict[str, Any] | None:
+    """Combine full-page alignment overrides with slice-specific structural overrides."""
+    if not alignment_overrides:
+        return None
+    base = alignment_overrides.get(stem)
+    unit = alignment_overrides.get(unit_stem) if unit_stem != stem else None
+    if unit is None:
+        return base
+    if unit.keys() & _ALIGNMENT_MAP_KEYS:
+        raise ValueError(
+            f"{unit_stem}: slice alignment override may only specify structural fields, not {sorted(_ALIGNMENT_MAP_KEYS)}"
+        )
+    if base is None:
+        return unit
+    merged = {**base, **unit}
+    if "opening_clefs" in base and "opening_clefs" in unit:
+        merged["opening_clefs"] = {**base["opening_clefs"], **unit["opening_clefs"]}
+    return merged
+
+
 def load_alignment_overrides(
     path: Path | None = None, *, root: Path | None = None, edition_config: EditionConfig | None = None,
 ) -> dict[str, dict[str, Any]]:
@@ -1186,7 +1210,7 @@ def run_stage0_on_pages(
             force_initial_meter=force_first,
             meter_overrides=(meter_overrides or {}).get(page_num),
             key_sig=key_sig,
-            alignment_override=(alignment_overrides or {}).get(stem),
+            alignment_override=_resolve_alignment_override(alignment_overrides, stem, unit_stem),
             alignment_review_dir=out_dir / "alignment_review",
             margin_threshold=margin_threshold,
             zone_overrides=resolved_zone_overrides.get(stem, {}),

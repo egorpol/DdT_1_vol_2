@@ -1,0 +1,790 @@
+{
+  "artifacts": {
+    "ledger": {
+      "path": "validation/runs/no03_beatus_vir/stage3/editorial_ledger.jsonl",
+      "sha256": "60fa7b84c63f91cd10d398c2aa31b97bd5236abea2342023e1a4f887118d102c",
+      "storage": "local_only"
+    },
+    "published_mei": {
+      "path": "02_hassler_cantiones_sacrae_final/no03_beatus_vir_corr.mei",
+      "sha256": "37e421679e2293e69c200c90caed43b01aaf72a85ddaab8d9d137dbaf99bdd44",
+      "storage": "tracked"
+    },
+    "stage0_manifest": {
+      "path": "validation/runs/no03_beatus_vir/stage0/stage0_manifest.json",
+      "sha256": "ca974236ebce923431cbcb82696143b32eeedfce02ad168fb86fd9331d4b42bf",
+      "storage": "local_only"
+    },
+    "stage3_adjudications": {
+      "path": "validation/runs/no03_beatus_vir/stage3/stage3_adjudications.json",
+      "sha256": "f073df49ed2a1a653a8a03c190da256c766eda9293c3c830a890a1c24aa3df68",
+      "storage": "local_only"
+    },
+    "stage3_blind_readings": {
+      "path": "validation/runs/no03_beatus_vir/stage3/stage3_blind_readings.json",
+      "sha256": "1b557bbe2569c1ba5f701d8e539ad9ea09e8f0bbc51a9ea67c118023e26ce0cb",
+      "storage": "local_only"
+    },
+    "stage3_comparison_findings": {
+      "path": "validation/runs/no03_beatus_vir/stage3/stage3_comparison_findings.json",
+      "sha256": "f2ac7aaf7d2be75fff6585bd41e69e254ce42e556261d8c574bdefdb146045e4",
+      "storage": "local_only"
+    },
+    "stage3_findings": {
+      "path": "validation/runs/no03_beatus_vir/stage3/stage3_comparison_findings.json",
+      "sha256": "f2ac7aaf7d2be75fff6585bd41e69e254ce42e556261d8c574bdefdb146045e4",
+      "storage": "local_only"
+    },
+    "stage3_patch_plan": {
+      "path": "validation/runs/no03_beatus_vir/stage3/stage3_patch_plan.json",
+      "sha256": "a23069c2500e4dce89bd8c1ccfc466ef567c02aa031c4ef1a7de5bedd0de92a5",
+      "storage": "local_only"
+    },
+    "stage3a_receipt": {
+      "path": "validation/runs/no03_beatus_vir/stage3/stage3a_audit_receipt.json",
+      "sha256": "a5e7cb2311c9332f1748aea3ed67c90ed4d7c03a79b76bd067bf63fac2d7eb2d",
+      "storage": "local_only"
+    },
+    "stage3b_receipt": {
+      "path": "validation/runs/no03_beatus_vir/stage3/stage3b_adjudication_receipt.json",
+      "sha256": "521f2953bd8fe17072ec76caa2404c291d303877daef7c9f5d10b0594fd4abcd",
+      "storage": "local_only"
+    }
+  },
+  "band1_a2": null,
+  "catalogue": "DdT II No. 3",
+  "editorial_status": "ai-audited-pending-human-review",
+  "ledger_entries": [
+    {
+      "author": "ai_stage3b_coordinator",
+      "classification": "editorial",
+      "entry_id": "9aafb748-2e69-464a-a66b-fa23f29416c2",
+      "measure_ids": [
+        "j1jdayud",
+        "olfvxo2",
+        "yrza6it"
+      ],
+      "model_revision": null,
+      "ops": [
+        {
+          "measure_id": "yrza6it",
+          "op": "replace_measure_dsl",
+          "staff_dsl": {
+            "1": [
+              "a4:2. g4:4 f4:2 d4:2"
+            ],
+            "2": [
+              "~d4:2 c#4:2 d4:2 f4:2"
+            ],
+            "3": [
+              "e3:2 e3:2 d3:2 a3:2~"
+            ],
+            "4": [
+              "a2:1 d3:1~"
+            ]
+          }
+        },
+        {
+          "measure_id": "olfvxo2",
+          "op": "replace_measure_dsl",
+          "staff_dsl": {
+            "1": [
+              "a4:2 c5:2 c5:2 a4:2"
+            ],
+            "2": [
+              "f4:2 e4:4 d4:4 c4:2. d4:4"
+            ],
+            "3": [
+              "~a3:2 g3:2 a3:2. b3:4"
+            ],
+            "4": [
+              "~d3:2 e3:2 f3:1"
+            ]
+          }
+        },
+        {
+          "measure_id": "j1jdayud",
+          "op": "replace_measure_dsl",
+          "staff_dsl": {
+            "1": [
+              "bb4:1 a4:1"
+            ],
+            "2": [
+              "f4:4 d4:4 d4:2. c#4:4@edit c4:4 [b3:8 c4:8]"
+            ],
+            "3": [
+              "g3:1 e3:1"
+            ],
+            "4": [
+              "g2:1 a2:2 a2:2"
+            ]
+          }
+        }
+      ],
+      "recorded_utc": "2026-12-29T01:05:33.025032Z",
+      "seq": 1,
+      "stage": "stage3b",
+      "supersedes": [],
+      "target_scope": "page",
+      "unit_id": "bsb00023111_00031"
+    },
+    {
+      "author": "ai_stage3b_coordinator",
+      "classification": "editorial",
+      "entry_id": "5045fd60-5e59-4150-84e2-e8bc057f9dcf",
+      "measure_ids": [
+        "ja7a80z"
+      ],
+      "model_revision": null,
+      "ops": [
+        {
+          "measure_id": "ja7a80z",
+          "metcon": "false",
+          "op": "replace_measure_dsl",
+          "right": "end",
+          "staff_dsl": {
+            "1": [
+              "a4:breve f#4:long"
+            ],
+            "2": [
+              "c4:4 a3:4 d4:2. [c#4:8@edit b3:8] c4:2 d4:long"
+            ],
+            "3": [
+              "f3:1 e3:1 d3:long"
+            ],
+            "4": [
+              "a2:breve d3:long"
+            ]
+          }
+        }
+      ],
+      "recorded_utc": "2026-12-29T01:05:34.627040Z",
+      "seq": 2,
+      "stage": "stage3b",
+      "supersedes": [],
+      "target_scope": "page",
+      "unit_id": "bsb00023111_00032"
+    },
+    {
+      "author": "finalize_work",
+      "classification": "work_level_ops",
+      "entry_id": "cf75813f-faa1-45a9-9bc4-84d159055e17",
+      "measure_ids": [
+        "ja7a80z",
+        "l2usyjf"
+      ],
+      "model_revision": null,
+      "ops": [
+        {
+          "curvedir": "above",
+          "endid": "l2usyjf_s4_l1_n2",
+          "measure_id": "l2usyjf",
+          "op": "add_slur",
+          "staff_n": "4",
+          "startid": "l2usyjf_s4_l1_n1"
+        },
+        {
+          "label": "encoding-note",
+          "measure_id": "ja7a80z",
+          "op": "add_editorial_annot",
+          "plist": [
+            "ja7a80z"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining the cadential breve (4/2) with the terminal longa (dur=\"long\", no fermatas printed); marked metcon=\"false\"."
+        }
+      ],
+      "recorded_utc": "2026-12-29T01:06:39.923840Z",
+      "seq": 3,
+      "stage": "finalize",
+      "supersedes": [],
+      "target_scope": "work",
+      "unit_id": "no03_beatus_vir"
+    },
+    {
+      "author": "finalize_work",
+      "classification": "work_rest_fix",
+      "entry_id": "4fd55ccd-e8be-41c1-a656-a52c61e2b4b1",
+      "measure_ids": [],
+      "model_revision": null,
+      "ops": [],
+      "recorded_utc": "2026-12-29T01:06:39.928790Z",
+      "seq": 4,
+      "stage": "finalize",
+      "supersedes": [
+        "cf75813f-faa1-45a9-9bc4-84d159055e17"
+      ],
+      "target_scope": "work",
+      "unit_id": "no03_beatus_vir"
+    }
+  ],
+  "ledger_head_sha256": "e2c69411374a82110a0bb9281cc6098fdb6c94a1154b47d2df59be04610cd94e",
+  "legacy_gaps": [],
+  "provenance_tier": "verified_replayable",
+  "review": null,
+  "schema_version": 1,
+  "unit_count": 3,
+  "units": [
+    {
+      "artifacts": {
+        "stage0_annotations_xml": {
+          "path": "02_hassler_werke_erster_band_cantiones_sacrae_bsb00023111/bsb00023111_00030_facs_zones.mei",
+          "sha256": "3eb0f42686960f6aec2b5458275a3268093e36355a1ef4017ea491ddad454074",
+          "storage": "tracked"
+        },
+        "stage0_bundles_json": {
+          "path": "validation/runs/no03_beatus_vir/stage0/bundles/bsb00023111_00030_s3-4_bundles.json",
+          "sha256": "ce4fb1a702e7ad6c04c082f5c54b7d49a2d664380da347e7d9ef929fa2d89577",
+          "storage": "local_only"
+        },
+        "stage0_mei": {
+          "path": "validation/runs/no03_beatus_vir/stage0/mei/bsb00023111_00030_s3-4_stage0.mei",
+          "sha256": "83e869e17dced16b006e34585d0eb44ff503af0cbf85cb010390eb97a96e3b2b",
+          "storage": "local_only"
+        },
+        "stage0_raw_mei": {
+          "path": "02_hassler_werke_erster_band_cantiones_sacrae_bsb00023111/bsb00023111_00030_facs_zones.mei",
+          "sha256": "3eb0f42686960f6aec2b5458275a3268093e36355a1ef4017ea491ddad454074",
+          "storage": "tracked"
+        },
+        "stage0_receipt": {
+          "path": "validation/runs/no03_beatus_vir/stage0/receipts/bsb00023111_00030_s3-4_stage0_receipt.json",
+          "sha256": "ac78384dd3126121c75413a57688e6f397d42912a23013c221fea8fa5e4fbd0a",
+          "storage": "local_only"
+        },
+        "stage2_mei": {
+          "path": "validation/runs/no03_beatus_vir/stage2/bsb00023111_00030_s3-4_stage2.mei",
+          "sha256": "0d18f3bd15c2f0acabf1badbc22c1cdcab332b94454b01ee115600d75fb5e596",
+          "storage": "local_only"
+        },
+        "stage2_receipt": {
+          "path": "validation/runs/no03_beatus_vir/stage2/bsb00023111_00030_s3-4_stage2_receipt.json",
+          "sha256": "948e6d35a1ed1bd1798bd37739a89b9d8145cde30b3274c82d6c756f3a2d1e43",
+          "storage": "local_only"
+        },
+        "stage2_report": {
+          "path": "validation/runs/no03_beatus_vir/stage2/bsb00023111_00030_s3-4_stage2_report.json",
+          "sha256": "1fda930c9e642765c473cf22fa0815b8225b2010294346a284898a1d334e7e89",
+          "storage": "local_only"
+        },
+        "stage3_mei": {
+          "path": "validation/runs/no03_beatus_vir/stage3/bsb00023111_00030_s3-4_stage3.mei",
+          "sha256": "0d18f3bd15c2f0acabf1badbc22c1cdcab332b94454b01ee115600d75fb5e596",
+          "storage": "local_only"
+        }
+      },
+      "bsb_image_number": 30,
+      "bsb_stem": "bsb00023111_00030",
+      "legacy_gaps": [],
+      "stage2_rounds": [
+        {
+          "artifacts": {
+            "accepted_ops": {
+              "path": "validation/runs/no03_beatus_vir/stage2/bsb00023111_00030_s3-4_iter1_accepted_ops.json",
+              "sha256": "e5c37e03d4ac999b7f71e56d042cccae0e8be941f09e6c49bf48d5d3406d6ebc",
+              "storage": "local_only"
+            },
+            "edits": {
+              "path": "validation/runs/no03_beatus_vir/stage2/bsb00023111_00030_s3-4_iter1_edits.json",
+              "sha256": "6735f0660f49a6dacc707ab0e37de86abad3374afa741f3c722a64c79de5b394",
+              "storage": "local_only"
+            },
+            "gate": {
+              "path": "validation/runs/no03_beatus_vir/stage2/bsb00023111_00030_s3-4_iter1_gate.json",
+              "sha256": "fc45e0fbb32b133f683332f0201572a255104b7dc5858440797a5c047f4f725f",
+              "storage": "local_only"
+            },
+            "output": {
+              "path": "validation/runs/no03_beatus_vir/stage2/bsb00023111_00030_s3-4_iter1.mei",
+              "sha256": "0d18f3bd15c2f0acabf1badbc22c1cdcab332b94454b01ee115600d75fb5e596",
+              "storage": "local_only"
+            },
+            "receipt": {
+              "path": "validation/runs/no03_beatus_vir/stage2/bsb00023111_00030_s3-4_iter1_receipt.json",
+              "sha256": "052f33a9a1c51416cc7c309d853a48547e6a9454ec5f2ecc745d3f97b8b7d067",
+              "storage": "local_only"
+            },
+            "summary": {
+              "path": "validation/runs/no03_beatus_vir/stage2/bsb00023111_00030_s3-4_iter1_summary.json",
+              "sha256": "f8ccca4f1f4bf6f37652e27d3b6c24c3ed07be375414dfed96c7661391d10504",
+              "storage": "local_only"
+            }
+          },
+          "label": "iter1",
+          "ops_applied": 13,
+          "proposed_ops_count": 13
+        }
+      ],
+      "stage3_adjudications": [
+        {
+          "confidence": "high",
+          "measure_id": "llsoghm",
+          "measure_n": "19",
+          "system": 1,
+          "verdict": "false_positive"
+        },
+        {
+          "confidence": "high",
+          "measure_id": "z36n4o6",
+          "measure_n": "25",
+          "system": 2,
+          "verdict": "false_positive"
+        }
+      ],
+      "stage3_findings_by_severity": {
+        "major": 2
+      },
+      "stage3_ops": {
+        "planned": []
+      },
+      "stage3_replay": {
+        "mode": "ledger",
+        "passed": true
+      },
+      "unit_id": "bsb00023111_00030_s3-4"
+    },
+    {
+      "artifacts": {
+        "stage0_annotations_xml": {
+          "path": "02_hassler_werke_erster_band_cantiones_sacrae_bsb00023111/bsb00023111_00031_facs_zones.mei",
+          "sha256": "5f22beb2aee592570a3ccb39591d78140c45b950ff264bc70312e6ad03496d33",
+          "storage": "tracked"
+        },
+        "stage0_bundles_json": {
+          "path": "validation/runs/no03_beatus_vir/stage0/bundles/bsb00023111_00031_bundles.json",
+          "sha256": "711fb787a594faba995b3bd2f43520c2cf59bfdf9167a670ee2fd82aae1d88c5",
+          "storage": "local_only"
+        },
+        "stage0_mei": {
+          "path": "validation/runs/no03_beatus_vir/stage0/mei/bsb00023111_00031_stage0.mei",
+          "sha256": "559425854f2130c5b2adc79c3b2852989ca94763ff48415d8f196d41215ca142",
+          "storage": "local_only"
+        },
+        "stage0_raw_mei": {
+          "path": "02_hassler_werke_erster_band_cantiones_sacrae_bsb00023111/bsb00023111_00031_facs_zones.mei",
+          "sha256": "5f22beb2aee592570a3ccb39591d78140c45b950ff264bc70312e6ad03496d33",
+          "storage": "tracked"
+        },
+        "stage0_receipt": {
+          "path": "validation/runs/no03_beatus_vir/stage0/receipts/bsb00023111_00031_stage0_receipt.json",
+          "sha256": "eef21b0a29b1763f192b2712c6b79db1ff369eb3ef6929af966d56ccd1e10f7c",
+          "storage": "local_only"
+        },
+        "stage2_mei": {
+          "path": "validation/runs/no03_beatus_vir/stage2/bsb00023111_00031_stage2.mei",
+          "sha256": "11f8bcc516735326314d1c7778981dcc0719ea1db8244b6ed8f9984cd7dd85c2",
+          "storage": "local_only"
+        },
+        "stage2_receipt": {
+          "path": "validation/runs/no03_beatus_vir/stage2/bsb00023111_00031_stage2_receipt.json",
+          "sha256": "63ce8da1f236e2c9a2925c8382a20984d2638fbf55c02e915a37d6bc988405e3",
+          "storage": "local_only"
+        },
+        "stage2_report": {
+          "path": "validation/runs/no03_beatus_vir/stage2/bsb00023111_00031_stage2_report.json",
+          "sha256": "e44cecfb8f0fcd7ed482c1738c61190485eddd8afb23f4d67bc3d42229933db7",
+          "storage": "local_only"
+        },
+        "stage3_mei": {
+          "path": "validation/runs/no03_beatus_vir/stage3/bsb00023111_00031_stage3.mei",
+          "sha256": "4efa1973a9bb8533a505a8a3b25539ce0529c25b3bd6b281113208b92d7e36c1",
+          "storage": "local_only"
+        },
+        "stage3_ops": {
+          "path": "validation/runs/no03_beatus_vir/stage3/stage3_ops_bsb00023111_00031.json",
+          "sha256": "1478dd1b4818210e703e72ece178156cfd6d330bcd77e65368f63b4cd5a9c687",
+          "storage": "local_only"
+        }
+      },
+      "bsb_image_number": 31,
+      "bsb_stem": "bsb00023111_00031",
+      "legacy_gaps": [],
+      "stage2_rounds": [
+        {
+          "artifacts": {
+            "accepted_ops": {
+              "path": "validation/runs/no03_beatus_vir/stage2/bsb00023111_00031_iter1_accepted_ops.json",
+              "sha256": "98990cb9914ff3121d306fcdc2b8eed10d25e65e24d92a22d4c9a207498ada65",
+              "storage": "local_only"
+            },
+            "edits": {
+              "path": "validation/runs/no03_beatus_vir/stage2/bsb00023111_00031_iter1_edits.json",
+              "sha256": "d07df07773353aa7f6e8a4bde35c9ecd0309ca0c7919bbd03593aa1186c62ae3",
+              "storage": "local_only"
+            },
+            "gate": {
+              "path": "validation/runs/no03_beatus_vir/stage2/bsb00023111_00031_iter1_gate.json",
+              "sha256": "03e38f5a79f66402ec42130c11f00f29c68ace5a7d9cf0bb857277e90402c3c2",
+              "storage": "local_only"
+            },
+            "output": {
+              "path": "validation/runs/no03_beatus_vir/stage2/bsb00023111_00031_iter1.mei",
+              "sha256": "11f8bcc516735326314d1c7778981dcc0719ea1db8244b6ed8f9984cd7dd85c2",
+              "storage": "local_only"
+            },
+            "receipt": {
+              "path": "validation/runs/no03_beatus_vir/stage2/bsb00023111_00031_iter1_receipt.json",
+              "sha256": "ae7bb992a55ad34216d4b736012394abeafec2335b7c979ff2345731aed782f1",
+              "storage": "local_only"
+            },
+            "summary": {
+              "path": "validation/runs/no03_beatus_vir/stage2/bsb00023111_00031_iter1_summary.json",
+              "sha256": "dac920dbec81e6e708a2eab7433c88d5ef6190f4b187dd6ef2b6db7f3254e001",
+              "storage": "local_only"
+            }
+          },
+          "label": "iter1",
+          "ops_applied": 33,
+          "proposed_ops_count": 33
+        }
+      ],
+      "stage3_adjudications": [
+        {
+          "confidence": "high",
+          "measure_id": "ckgs575",
+          "measure_n": "1",
+          "system": 1,
+          "verdict": "false_positive"
+        },
+        {
+          "confidence": "high",
+          "measure_id": "t1urhj1q",
+          "measure_n": "2",
+          "system": 1,
+          "verdict": "false_positive"
+        },
+        {
+          "confidence": "high",
+          "measure_id": "j1ldotmb",
+          "measure_n": "3",
+          "system": 1,
+          "verdict": "false_positive"
+        },
+        {
+          "confidence": "high",
+          "measure_id": "e1ldsi43",
+          "measure_n": "4",
+          "system": 1,
+          "verdict": "false_positive"
+        },
+        {
+          "confidence": "high",
+          "measure_id": "zf424co",
+          "measure_n": "9",
+          "system": 2,
+          "verdict": "false_positive"
+        },
+        {
+          "confidence": "high",
+          "measure_id": "n49er4w",
+          "measure_n": "10",
+          "system": 2,
+          "verdict": "false_positive"
+        },
+        {
+          "confidence": "high",
+          "measure_id": "a1l8lyrj",
+          "measure_n": "11",
+          "system": 2,
+          "verdict": "false_positive"
+        },
+        {
+          "confidence": "high",
+          "measure_id": "n1o5oj4m",
+          "measure_n": "12",
+          "system": 2,
+          "verdict": "false_positive"
+        },
+        {
+          "confidence": "high",
+          "measure_id": "v1qp3kkb",
+          "measure_n": "14",
+          "system": 3,
+          "verdict": "false_positive"
+        },
+        {
+          "confidence": "high",
+          "measure_id": "yrza6it",
+          "measure_n": "16",
+          "system": 3,
+          "verdict": "confirmed"
+        },
+        {
+          "confidence": "high",
+          "measure_id": "olfvxo2",
+          "measure_n": "17",
+          "system": 3,
+          "verdict": "confirmed"
+        },
+        {
+          "confidence": "high",
+          "measure_id": "cyi97l7",
+          "measure_n": "26",
+          "system": 4,
+          "verdict": "false_positive"
+        },
+        {
+          "confidence": "high",
+          "measure_id": "s1a2ait8",
+          "measure_n": "27",
+          "system": 5,
+          "verdict": "false_positive"
+        },
+        {
+          "confidence": "high",
+          "measure_id": "j1jdayud",
+          "measure_n": "29",
+          "system": 5,
+          "verdict": "confirmed"
+        }
+      ],
+      "stage3_findings_by_severity": {
+        "major": 14
+      },
+      "stage3_ops": {
+        "planned": [
+          {
+            "measure_id": "yrza6it",
+            "op": "replace_measure_dsl",
+            "staff_dsl": {
+              "1": [
+                "a4:2. g4:4 f4:2 d4:2"
+              ],
+              "2": [
+                "~d4:2 c#4:2 d4:2 f4:2"
+              ],
+              "3": [
+                "e3:2 e3:2 d3:2 a3:2~"
+              ],
+              "4": [
+                "a2:1 d3:1~"
+              ]
+            }
+          },
+          {
+            "measure_id": "olfvxo2",
+            "op": "replace_measure_dsl",
+            "staff_dsl": {
+              "1": [
+                "a4:2 c5:2 c5:2 a4:2"
+              ],
+              "2": [
+                "f4:2 e4:4 d4:4 c4:2. d4:4"
+              ],
+              "3": [
+                "~a3:2 g3:2 a3:2. b3:4"
+              ],
+              "4": [
+                "~d3:2 e3:2 f3:1"
+              ]
+            }
+          },
+          {
+            "measure_id": "j1jdayud",
+            "op": "replace_measure_dsl",
+            "staff_dsl": {
+              "1": [
+                "bb4:1 a4:1"
+              ],
+              "2": [
+                "f4:4 d4:4 d4:2. c#4:4@edit c4:4 [b3:8 c4:8]"
+              ],
+              "3": [
+                "g3:1 e3:1"
+              ],
+              "4": [
+                "g2:1 a2:2 a2:2"
+              ]
+            }
+          }
+        ]
+      },
+      "stage3_replay": {
+        "mode": "ledger",
+        "passed": true
+      },
+      "unit_id": "bsb00023111_00031"
+    },
+    {
+      "artifacts": {
+        "stage0_annotations_xml": {
+          "path": "02_hassler_werke_erster_band_cantiones_sacrae_bsb00023111/bsb00023111_00032_facs_zones.mei",
+          "sha256": "2d2b03328ea95323f74e2d769d4ef9ba3e3a2a24c82178cdbc3cd74cfc72ead5",
+          "storage": "tracked"
+        },
+        "stage0_bundles_json": {
+          "path": "validation/runs/no03_beatus_vir/stage0/bundles/bsb00023111_00032_bundles.json",
+          "sha256": "b6b9f4fc56b7ef0e9d48880e7e7520bb6a6eae49bc30fc9fbda416ba66c1c905",
+          "storage": "local_only"
+        },
+        "stage0_mei": {
+          "path": "validation/runs/no03_beatus_vir/stage0/mei/bsb00023111_00032_stage0.mei",
+          "sha256": "118fc3338aae9749c00f67ceabc22b6b60a611be187def82fac47546c88f2865",
+          "storage": "local_only"
+        },
+        "stage0_raw_mei": {
+          "path": "02_hassler_werke_erster_band_cantiones_sacrae_bsb00023111/bsb00023111_00032_facs_zones.mei",
+          "sha256": "2d2b03328ea95323f74e2d769d4ef9ba3e3a2a24c82178cdbc3cd74cfc72ead5",
+          "storage": "tracked"
+        },
+        "stage0_receipt": {
+          "path": "validation/runs/no03_beatus_vir/stage0/receipts/bsb00023111_00032_stage0_receipt.json",
+          "sha256": "74e3c22d1c5fbaabadfec1db3bed309453cbd23bedbbc89dda898a81ca04352d",
+          "storage": "local_only"
+        },
+        "stage2_mei": {
+          "path": "validation/runs/no03_beatus_vir/stage2/bsb00023111_00032_stage2.mei",
+          "sha256": "00e3be0e4795cd2c0906a2587bf23e8410fcbb504b8c6588fd697213010a9eb5",
+          "storage": "local_only"
+        },
+        "stage2_receipt": {
+          "path": "validation/runs/no03_beatus_vir/stage2/bsb00023111_00032_stage2_receipt.json",
+          "sha256": "c7541b76a2b7a1ed59e53c22e3fc4f2c66528df5cca090e82ff26646cc50c383",
+          "storage": "local_only"
+        },
+        "stage2_report": {
+          "path": "validation/runs/no03_beatus_vir/stage2/bsb00023111_00032_stage2_report.json",
+          "sha256": "513d973da455f6610a48e8ff9ab9384168123e55fa28f9c9ae8d787e9dde0165",
+          "storage": "local_only"
+        },
+        "stage3_mei": {
+          "path": "validation/runs/no03_beatus_vir/stage3/bsb00023111_00032_stage3.mei",
+          "sha256": "2e817f5c661741f81725c6ec989b262685d9d74a1991e89e9a0ca580da396da0",
+          "storage": "local_only"
+        },
+        "stage3_ops": {
+          "path": "validation/runs/no03_beatus_vir/stage3/stage3_ops_bsb00023111_00032.json",
+          "sha256": "73ac1ad36e8e541e0e2080e6424141887919426340374db5bad2bc95aea5eec7",
+          "storage": "local_only"
+        }
+      },
+      "bsb_image_number": 32,
+      "bsb_stem": "bsb00023111_00032",
+      "legacy_gaps": [],
+      "stage2_rounds": [
+        {
+          "artifacts": {
+            "accepted_ops": {
+              "path": "validation/runs/no03_beatus_vir/stage2/bsb00023111_00032_iter1_accepted_ops.json",
+              "sha256": "fa9f9dc5db62c15f3a61abe334cf6f975d317b23b31faa97d88f54bebfb22c53",
+              "storage": "local_only"
+            },
+            "edits": {
+              "path": "validation/runs/no03_beatus_vir/stage2/bsb00023111_00032_iter1_edits.json",
+              "sha256": "9b28c18a48347774a7b2cfa1a41c0afb82a884eacc07adeee0902fdd679394b7",
+              "storage": "local_only"
+            },
+            "gate": {
+              "path": "validation/runs/no03_beatus_vir/stage2/bsb00023111_00032_iter1_gate.json",
+              "sha256": "5e2e37487cb9fa08757efbb48fe385c65c0b813274ef654a94c412cffd65df27",
+              "storage": "local_only"
+            },
+            "output": {
+              "path": "validation/runs/no03_beatus_vir/stage2/bsb00023111_00032_iter1.mei",
+              "sha256": "00e3be0e4795cd2c0906a2587bf23e8410fcbb504b8c6588fd697213010a9eb5",
+              "storage": "local_only"
+            },
+            "receipt": {
+              "path": "validation/runs/no03_beatus_vir/stage2/bsb00023111_00032_iter1_receipt.json",
+              "sha256": "5fbba41d320c815574cd575475f5bc2103794a322bab8569eda13cfd3587d9d5",
+              "storage": "local_only"
+            },
+            "summary": {
+              "path": "validation/runs/no03_beatus_vir/stage2/bsb00023111_00032_iter1_summary.json",
+              "sha256": "22980224a601fc017d3172439ab8a77c5cf5df90a4c1ad6432d5ef4b446eda4e",
+              "storage": "local_only"
+            }
+          },
+          "label": "iter1",
+          "ops_applied": 37,
+          "proposed_ops_count": 37
+        }
+      ],
+      "stage3_adjudications": [
+        {
+          "confidence": "high",
+          "measure_id": "hy6g3y5",
+          "measure_n": "10",
+          "system": 2,
+          "verdict": "false_positive"
+        },
+        {
+          "confidence": "high",
+          "measure_id": "hquci5f",
+          "measure_n": "17",
+          "system": 3,
+          "verdict": "false_positive"
+        },
+        {
+          "confidence": "high",
+          "measure_id": "w1pv5nmj",
+          "measure_n": "21",
+          "system": 3,
+          "verdict": "false_positive"
+        },
+        {
+          "confidence": "high",
+          "measure_id": "b1qock2k",
+          "measure_n": "23",
+          "system": 4,
+          "verdict": "false_positive"
+        },
+        {
+          "confidence": "high",
+          "measure_id": "i147jfdq",
+          "measure_n": "25",
+          "system": 4,
+          "verdict": "false_positive"
+        },
+        {
+          "confidence": "high",
+          "measure_id": "z1k7jbs4",
+          "measure_n": "26",
+          "system": 4,
+          "verdict": "false_positive"
+        },
+        {
+          "confidence": "high",
+          "measure_id": "ja7a80z",
+          "measure_n": "35",
+          "system": 5,
+          "verdict": "confirmed"
+        }
+      ],
+      "stage3_findings_by_severity": {
+        "major": 7
+      },
+      "stage3_ops": {
+        "planned": [
+          {
+            "measure_id": "ja7a80z",
+            "metcon": "false",
+            "op": "replace_measure_dsl",
+            "right": "end",
+            "staff_dsl": {
+              "1": [
+                "a4:breve f#4:long"
+              ],
+              "2": [
+                "c4:4 a3:4 d4:2. [c#4:8@edit b3:8] c4:2 d4:long"
+              ],
+              "3": [
+                "f3:1 e3:1 d3:long"
+              ],
+              "4": [
+                "a2:breve d3:long"
+              ]
+            }
+          }
+        ]
+      },
+      "stage3_replay": {
+        "mode": "ledger",
+        "passed": true
+      },
+      "unit_id": "bsb00023111_00032"
+    }
+  ],
+  "work_key": "no03_beatus_vir"
+}

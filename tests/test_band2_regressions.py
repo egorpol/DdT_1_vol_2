@@ -330,6 +330,11 @@ def test_shared_page_slicing_stage0_work_spec_and_finalize(tmp_path):
     bot_root = ET.parse(bot_rec["stage0_mei"]).getroot()
     assert [m.get("n") for m in bot_root.findall(f".//{MEI}measure")] == [str(i) for i in range(14, 26)]
     assert len(bot_root.findall(f".//{MEI}zone[@type='measure']")) == 12
+    # Verify slice-specific structural override fixes Staff 1 C1 without touching Motet II's s1-2 G2.
+    top_clefs = {sd.get("n"): (sd.find(f"{MEI}clef").get("shape"), sd.find(f"{MEI}clef").get("line")) for sd in top_root.findall(f".//{MEI}score/{MEI}scoreDef//{MEI}staffDef")}
+    bot_clefs = {sd.get("n"): (sd.find(f"{MEI}clef").get("shape"), sd.find(f"{MEI}clef").get("line")) for sd in bot_root.findall(f".//{MEI}score/{MEI}scoreDef//{MEI}staffDef")}
+    assert top_clefs == {"1": ("G", "2"), "2": ("C", "2"), "3": ("C", "3"), "4": ("C", "4")}
+    assert bot_clefs == {"1": ("C", "1"), "2": ("C", "3"), "3": ("C", "4"), "4": ("F", "4")}
 
     spec = validate_work_spec({
         "work_key": "no02_ecce_sic_benedicetur",

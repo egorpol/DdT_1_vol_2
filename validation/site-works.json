@@ -38,6 +38,25 @@
         "4": "tenor"
       },
       "title": "Ecce sic benedicetur (Secunda pars)"
+    },
+    {
+      "catalogue": "DdT II No. 3",
+      "composer": "Hans Leo Hassler",
+      "id": "no03_beatus_vir",
+      "key": "no03_beatus_vir",
+      "label": "Motet III",
+      "pages": {
+        "from": "10",
+        "to": "12"
+      },
+      "readme_note": "4vv (C1/C3/C4/F4); Pass 1 music notation complete (80 bars, 11 editorial musica ficta, 1 cross-page tie, 1 slur, shared p. 10 slice s3-4)",
+      "staff_roles": {
+        "1": "cantus",
+        "2": "altus",
+        "3": "tenor",
+        "4": "bassus"
+      },
+      "title": "Beatus vir qui non abiit (Prima pars)"
     }
   ]
 }

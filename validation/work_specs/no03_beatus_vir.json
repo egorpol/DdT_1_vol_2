@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "work_key": "no03_beatus_vir",
+  "work_id": "no03_beatus_vir",
+  "label": "Motet III",
+  "composer": "Hans Leo Hassler",
+  "title": "Beatus vir qui non abiit (Prima pars)",
+  "catalogue": "DdT II No. 3",
+  "pages": [30, 31, 32],
+  "page_slices": {
+    "30": {
+      "unit_id": "bsb00023111_00030_s3-4",
+      "systems": [3, 4],
+      "from_measure": 14,
+      "to_measure": 25
+    }
+  },
+  "printed_from": "10",
+  "printed_to": "12",
+  "stage2_dir": "validation/runs/no03_beatus_vir/stage2",
+  "stage3_dir": "validation/runs/no03_beatus_vir/stage3",
+  "staffgrp_symbol": "brace",
+  "staff_roles": {
+    "1": "cantus",
+    "2": "altus",
+    "3": "tenor",
+    "4": "bassus"
+  },
+  "consulted_sources": [
+    "src.ddt1894"
+  ],
+  "versus_headings": {
+    "30:14": "Prima pars."
+  },
+  "work_level_ops": [
+    {
+      "op": "add_slur",
+      "measure_id": "l2usyjf",
+      "startid": "l2usyjf_s4_l1_n1",
+      "endid": "l2usyjf_s4_l1_n2",
+      "staff_n": "4",
+      "curvedir": "above"
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "ja7a80z",
+      "label": "encoding-note",
+      "plist": [
+        "ja7a80z"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining the cadential breve (4/2) with the terminal longa (dur=\"long\", no fermatas printed); marked metcon=\"false\"."
+    }
+  ],
+  "readme_note": "4vv (C1/C3/C4/F4); Pass 1 music notation complete (80 bars, 11 editorial musica ficta, 1 cross-page tie, 1 slur, shared p. 10 slice s3-4)"
+}

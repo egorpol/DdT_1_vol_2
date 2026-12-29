@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "completed_utc": "2026-12-28T21:10:19.962908+00:00",
+  "completed_utc": "2026-12-29T01:06:32.954273+00:00",
   "purpose": "Shared editorial findings for all assembled works; not publication sign-off.",
   "camat": {
     "module_version": "0.2.14",
@@ -23,7 +23,7 @@
     "sha256": "f6440d5eb59c3e903f2a7a64ea26518646186f8449b86096106846a269eb354b"
   },
   "sources": {
-    "validation/editorial-works.json": "6aced8a52fdae48f8e5668d210db97c527995738c6235e74042a7ee73b632279",
+    "validation/editorial-works.json": "8f94accd66b16f295775edf7fa2d84266a80ba89723dfd5cdbdef81e03be44c1",
     "validation/profile.json": "a89eff653a7e57dbc8694a3d9542a6d10415e649852ee8c817608f89a73192f5",
     "validation/rules.py": "eaaf3cd6cbb997a2854403707db98e81f998397d0905db06622dc017d4131ef1",
     "scripts/validate_corpus.py": "4167c087089d7fcb0afca1cdaaf5e93636b0b3a28ff4935aa89f8b02f7c4b22c",
@@ -184,12 +184,84 @@
           "findings_count": 0
         }
       }
+    },
+    {
+      "work_key": "no03_beatus_vir",
+      "input_file": "02_hassler_cantiones_sacrae_final/no03_beatus_vir_corr.mei",
+      "input_sha256": "37e421679e2293e69c200c90caed43b01aaf72a85ddaab8d9d137dbaf99bdd44",
+      "report_file": "02_hassler_cantiones_sacrae_final/no03_beatus_vir_corr_consistency_report.csv",
+      "report_sha256": "ad10698802b61247aa84e1b49dd54ab0e6e79c8bba39d9ce6712210de387bfbb",
+      "work_fingerprint": "93d65268575965542c451d6a57e0db03298a4a2c66a17f7fa18f53f19d01f35e",
+      "completion_status": "completed",
+      "mei_conformance": "passed",
+      "consumer_diagnostics": "passed",
+      "ddt_publication_acceptance": "review-clean",
+      "input_unchanged": true,
+      "findings": {
+        "warning": 7
+      },
+      "checks": {
+        "xml_references": {
+          "requested": true,
+          "required": true,
+          "status": "passed",
+          "findings_count": 0
+        },
+        "musical_diagnostics": {
+          "requested": true,
+          "required": false,
+          "status": "passed",
+          "findings_count": 4
+        },
+        "relaxng": {
+          "requested": true,
+          "required": true,
+          "status": "passed",
+          "findings_count": 0
+        },
+        "schematron": {
+          "requested": true,
+          "required": true,
+          "status": "passed",
+          "findings_count": 3
+        },
+        "resources": {
+          "requested": true,
+          "required": true,
+          "status": "passed",
+          "findings_count": 0
+        },
+        "image_network": {
+          "requested": false,
+          "required": false,
+          "status": "skipped",
+          "reason": "Not requested."
+        },
+        "verovio": {
+          "requested": true,
+          "required": false,
+          "status": "passed",
+          "findings_count": 0
+        },
+        "camat_parse": {
+          "requested": true,
+          "required": false,
+          "status": "passed",
+          "findings_count": 0
+        },
+        "input_hashes": {
+          "requested": true,
+          "required": true,
+          "status": "passed",
+          "findings_count": 0
+        }
+      }
     }
   ],
   "cache_version": 1,
   "toolchain_fingerprint": "ab1a3b58a2750b0334eec2c2f2c3ef66074bd77cc67041213fedefe5ea720d78",
   "cache_stats": {
-    "reused": 1,
+    "reused": 2,
     "validated": 1,
     "full": false
   }

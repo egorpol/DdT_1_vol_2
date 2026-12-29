@@ -131,6 +131,374 @@
           "raw_measure_n": "25"
         }
       ]
+    },
+    "bsb00023111_00030_s3-4": {
+      "note": "Motet III (p. 10 Systems 3-4) opens in C1/C3/C4/F4; raw OMR emitted inline C3/C4/F4 at m. 13 but missed Staff 1 C1 (inheriting Motet II G2).",
+      "opening_clefs": {
+        "1": "C1"
+      }
+    },
+    "bsb00023111_00031": {
+      "note": "Verified against bsb00023111_00031.jpg (Motet III p. 11, 33 printed bars): raw m. 29 is a 1-minim hallucinated split fragment of Sys 5 Bar 2 (raw m. 28); raw OMR also misread Staff 1 C1 clef as G2.",
+      "opening_clefs": {
+        "1": "C1"
+      },
+      "drop_raw_measures": [
+        "29"
+      ],
+      "zone_alignments": [
+        {
+          "zone_id": "zone_34c3010732164b7eaa",
+          "op": "match",
+          "raw_measure_n": "1"
+        },
+        {
+          "zone_id": "zone_8c58a64ec93b405891",
+          "op": "match",
+          "raw_measure_n": "2"
+        },
+        {
+          "zone_id": "zone_a93ec6516e1a4a32b6",
+          "op": "match",
+          "raw_measure_n": "3"
+        },
+        {
+          "zone_id": "zone_1493aeee07b04458b4",
+          "op": "match",
+          "raw_measure_n": "4"
+        },
+        {
+          "zone_id": "zone_517cd978f95d4a7db1",
+          "op": "match",
+          "raw_measure_n": "5"
+        },
+        {
+          "zone_id": "zone_4f37b0846236482985",
+          "op": "match",
+          "raw_measure_n": "6"
+        },
+        {
+          "zone_id": "zone_6ecd1667869747f89a",
+          "op": "match",
+          "raw_measure_n": "7"
+        },
+        {
+          "zone_id": "zone_b8006f73d0bb44c7ab",
+          "op": "match",
+          "raw_measure_n": "8"
+        },
+        {
+          "zone_id": "zone_c9f848f5922244f38c",
+          "op": "match",
+          "raw_measure_n": "9"
+        },
+        {
+          "zone_id": "zone_42faae8ebb27475ab7",
+          "op": "match",
+          "raw_measure_n": "10"
+        },
+        {
+          "zone_id": "zone_04c335e1f8b24ab7af",
+          "op": "match",
+          "raw_measure_n": "11"
+        },
+        {
+          "zone_id": "zone_7ae79073eb3643dc88",
+          "op": "match",
+          "raw_measure_n": "12"
+        },
+        {
+          "zone_id": "zone_16a038faf956461499",
+          "op": "match",
+          "raw_measure_n": "13"
+        },
+        {
+          "zone_id": "zone_e1a218662b9b4e39ae",
+          "op": "match",
+          "raw_measure_n": "14"
+        },
+        {
+          "zone_id": "zone_96eb4aefbe194e73a4",
+          "op": "match",
+          "raw_measure_n": "15"
+        },
+        {
+          "zone_id": "zone_db4d78ba7dfd414ba3",
+          "op": "match",
+          "raw_measure_n": "16"
+        },
+        {
+          "zone_id": "zone_124073d4f05f4148aa",
+          "op": "match",
+          "raw_measure_n": "17"
+        },
+        {
+          "zone_id": "zone_edbd90f4c20c4a80a5",
+          "op": "match",
+          "raw_measure_n": "18"
+        },
+        {
+          "zone_id": "zone_952794ebc3d5480f98",
+          "op": "match",
+          "raw_measure_n": "19"
+        },
+        {
+          "zone_id": "zone_0c44debbd33e4d4181",
+          "op": "match",
+          "raw_measure_n": "20"
+        },
+        {
+          "zone_id": "zone_186a9921c5624f69bc",
+          "op": "match",
+          "raw_measure_n": "21"
+        },
+        {
+          "zone_id": "zone_770e5d37c4eb4c91b6",
+          "op": "match",
+          "raw_measure_n": "22"
+        },
+        {
+          "zone_id": "zone_33a4384621674cf284",
+          "op": "match",
+          "raw_measure_n": "23"
+        },
+        {
+          "zone_id": "zone_16154b8974e14ed597",
+          "op": "match",
+          "raw_measure_n": "24"
+        },
+        {
+          "zone_id": "zone_9f615ddeb32a450f84",
+          "op": "match",
+          "raw_measure_n": "25"
+        },
+        {
+          "zone_id": "zone_8006cd3306fa411799",
+          "op": "match",
+          "raw_measure_n": "26"
+        },
+        {
+          "zone_id": "zone_e44cc873266b4d89bd",
+          "op": "match",
+          "raw_measure_n": "27"
+        },
+        {
+          "zone_id": "zone_011e21e926b34e5795",
+          "op": "match",
+          "raw_measure_n": "28"
+        },
+        {
+          "zone_id": "zone_128fa2903db0494397",
+          "op": "match",
+          "raw_measure_n": "30"
+        },
+        {
+          "zone_id": "zone_38f50a2a60c34b88a0",
+          "op": "match",
+          "raw_measure_n": "31"
+        },
+        {
+          "zone_id": "zone_a0ba26585dee49d9bc",
+          "op": "match",
+          "raw_measure_n": "32"
+        },
+        {
+          "zone_id": "zone_0fee70307bd04b9f9e",
+          "op": "match",
+          "raw_measure_n": "33"
+        },
+        {
+          "zone_id": "zone_1e32675477544f3db9",
+          "op": "match",
+          "raw_measure_n": "34"
+        }
+      ]
+    },
+    "bsb00023111_00032": {
+      "note": "Verified against bsb00023111_00032.jpg (Motet III p. 12, 35 printed bars): raw m. 21 is a 1-minim hallucinated split fragment of Sys 3 Bar 7 (keep raw m. 22); raw OMR also misread Staff 1 C1 clef as G2.",
+      "opening_clefs": {
+        "1": "C1"
+      },
+      "drop_raw_measures": [
+        "21"
+      ],
+      "zone_alignments": [
+        {
+          "zone_id": "zone_9d7bac81397642bba1",
+          "op": "match",
+          "raw_measure_n": "1"
+        },
+        {
+          "zone_id": "zone_e5873b7c272d4726a1",
+          "op": "match",
+          "raw_measure_n": "2"
+        },
+        {
+          "zone_id": "zone_1980ed7e04cb4dd7a9",
+          "op": "match",
+          "raw_measure_n": "3"
+        },
+        {
+          "zone_id": "zone_c60728d70d0448d997",
+          "op": "match",
+          "raw_measure_n": "4"
+        },
+        {
+          "zone_id": "zone_541e0b7ac5a44aab96",
+          "op": "match",
+          "raw_measure_n": "5"
+        },
+        {
+          "zone_id": "zone_08de801d6b8e4bc8bf",
+          "op": "match",
+          "raw_measure_n": "6"
+        },
+        {
+          "zone_id": "zone_6ebc42d10c004cd981",
+          "op": "match",
+          "raw_measure_n": "7"
+        },
+        {
+          "zone_id": "zone_c30a0d9a1d8c45e9b8",
+          "op": "match",
+          "raw_measure_n": "8"
+        },
+        {
+          "zone_id": "zone_6aed3e37b6994b49a5",
+          "op": "match",
+          "raw_measure_n": "9"
+        },
+        {
+          "zone_id": "zone_e0e68bebf2124f0f89",
+          "op": "match",
+          "raw_measure_n": "10"
+        },
+        {
+          "zone_id": "zone_c680ec5c7a3040c090",
+          "op": "match",
+          "raw_measure_n": "11"
+        },
+        {
+          "zone_id": "zone_63afa9182e5b481ab2",
+          "op": "match",
+          "raw_measure_n": "12"
+        },
+        {
+          "zone_id": "zone_ce08cb3f381e45eba5",
+          "op": "match",
+          "raw_measure_n": "13"
+        },
+        {
+          "zone_id": "zone_58ab31e91fc746bdb7",
+          "op": "match",
+          "raw_measure_n": "14"
+        },
+        {
+          "zone_id": "zone_af004830901e42f383",
+          "op": "match",
+          "raw_measure_n": "15"
+        },
+        {
+          "zone_id": "zone_8c45d7e4e25e4ff880",
+          "op": "match",
+          "raw_measure_n": "16"
+        },
+        {
+          "zone_id": "zone_5eea14068fc94c2abd",
+          "op": "match",
+          "raw_measure_n": "17"
+        },
+        {
+          "zone_id": "zone_e4caf41606f94f70b9",
+          "op": "match",
+          "raw_measure_n": "18"
+        },
+        {
+          "zone_id": "zone_f17ce7b7c6fa4172be",
+          "op": "match",
+          "raw_measure_n": "19"
+        },
+        {
+          "zone_id": "zone_38700bd42960485c84",
+          "op": "match",
+          "raw_measure_n": "20"
+        },
+        {
+          "zone_id": "zone_f039affdae384bf38b",
+          "op": "match",
+          "raw_measure_n": "22"
+        },
+        {
+          "zone_id": "zone_0287cfd8f2e64e42b8",
+          "op": "match",
+          "raw_measure_n": "23"
+        },
+        {
+          "zone_id": "zone_5ed21ee0d26b467aba",
+          "op": "match",
+          "raw_measure_n": "24"
+        },
+        {
+          "zone_id": "zone_e29bc34417c344b59c",
+          "op": "match",
+          "raw_measure_n": "25"
+        },
+        {
+          "zone_id": "zone_be9a520df7cf4e12b2",
+          "op": "match",
+          "raw_measure_n": "26"
+        },
+        {
+          "zone_id": "zone_e2bd995824fb47e786",
+          "op": "match",
+          "raw_measure_n": "27"
+        },
+        {
+          "zone_id": "zone_62c66435093744b98c",
+          "op": "match",
+          "raw_measure_n": "28"
+        },
+        {
+          "zone_id": "zone_584eb613d9bb485289",
+          "op": "match",
+          "raw_measure_n": "29"
+        },
+        {
+          "zone_id": "zone_8ddd7926704c451580",
+          "op": "match",
+          "raw_measure_n": "30"
+        },
+        {
+          "zone_id": "zone_7f3c7439a500400fb4",
+          "op": "match",
+          "raw_measure_n": "31"
+        },
+        {
+          "zone_id": "zone_bf6fdad21e37468188",
+          "op": "match",
+          "raw_measure_n": "32"
+        },
+        {
+          "zone_id": "zone_5f35ad7b232a457c87",
+          "op": "match",
+          "raw_measure_n": "33"
+        },
+        {
+          "zone_id": "zone_4e79aeca2a3742538a",
+          "op": "match",
+          "raw_measure_n": "34"
+        },
+        {
+          "zone_id": "zone_45f80611aa624e8492",
+          "op": "match",
+          "raw_measure_n": "35"
+        },
+        {
+          "zone_id": "zone_358812a4fa3744aca4",
+          "op": "match",
+          "raw_measure_n": "36"
+        }
+      ]
     }
   }
 }
