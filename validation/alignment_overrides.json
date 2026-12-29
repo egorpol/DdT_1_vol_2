@@ -499,6 +499,18 @@
           "raw_measure_n": "36"
         }
       ]
+    },
+    "bsb00023111_00033": {
+      "note": "Verified against bsb00023111_00033.jpg (Motet IV p. 13, 24 printed bars): raw OMR misread Staff 1 C1 clef as G2.",
+      "opening_clefs": {
+        "1": "C1"
+      }
+    },
+    "bsb00023111_00034": {
+      "note": "Verified against bsb00023111_00034.jpg (Motet IV p. 14, 32 printed bars): raw OMR misread Staff 1 C1 clef as G2.",
+      "opening_clefs": {
+        "1": "C1"
+      }
     }
   }
 }

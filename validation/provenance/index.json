@@ -2,7 +2,7 @@
   "artifacts": {
     "works_manifest": {
       "path": "validation/works.json",
-      "sha256": "d5163304125f3cbceb649e88b558b0d6387abf0add8a4e4df0451e7122f18142",
+      "sha256": "c4e372758519afc62ce3cd21a8ff1538b33c77dd14a24630f0ee192fd915c0f5",
       "storage": "tracked"
     }
   },
@@ -11,8 +11,8 @@
   "corrected_work_count": 0,
   "legacy_gap_counts": {},
   "schema_version": 1,
-  "unit_count": 7,
-  "work_count": 3,
+  "unit_count": 9,
+  "work_count": 4,
   "works": [
     {
       "editorial_status": "ai-audited-pending-human-review",
@@ -43,6 +43,16 @@
       "storage": "tracked",
       "unit_count": 3,
       "work_key": "no03_beatus_vir"
+    },
+    {
+      "editorial_status": "ai-audited-pending-human-review",
+      "file": "no04_et_erit_tanquam_lignum.json",
+      "ledger_head_sha256": "3a80ac83eece546d91f8f1d701be2dcc90f817f623d773ade5310db237f42ec6",
+      "provenance_tier": "verified_replayable",
+      "sha256": "839c5ea758d96cba145e98715f6f9ec2da6646191cbbbd987f9f9bfa8954eeef",
+      "storage": "tracked",
+      "unit_count": 2,
+      "work_key": "no04_et_erit_tanquam_lignum"
     }
   ]
 }

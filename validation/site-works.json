@@ -57,6 +57,25 @@
         "4": "bassus"
       },
       "title": "Beatus vir qui non abiit (Prima pars)"
+    },
+    {
+      "catalogue": "DdT II No. 4",
+      "composer": "Hans Leo Hassler",
+      "id": "no04_et_erit_tanquam_lignum",
+      "key": "no04_et_erit_tanquam_lignum",
+      "label": "Motet IV",
+      "pages": {
+        "from": "13",
+        "to": "14"
+      },
+      "readme_note": "4vv (C1/C3/C4/F4); Pass 1 music notation & Pass 2 Latin text underlay complete (56 bars, 554 syllables, 11 editorial musica ficta, 1 cross-page tie)",
+      "staff_roles": {
+        "1": "cantus",
+        "2": "altus",
+        "3": "tenor",
+        "4": "bassus"
+      },
+      "title": "Et erit tanquam lignum (Secunda pars)"
     }
   ]
 }

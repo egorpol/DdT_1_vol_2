@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "work_key": "no04_et_erit_tanquam_lignum",
+  "work_id": "no04_et_erit_tanquam_lignum",
+  "label": "Motet IV",
+  "composer": "Hans Leo Hassler",
+  "title": "Et erit tanquam lignum (Secunda pars)",
+  "catalogue": "DdT II No. 4",
+  "pages": [33, 34],
+  "printed_from": "13",
+  "printed_to": "14",
+  "stage2_dir": "validation/runs/no04_et_erit_tanquam_lignum/stage2",
+  "stage3_dir": "validation/runs/no04_et_erit_tanquam_lignum/stage3",
+  "staffgrp_symbol": "brace",
+  "staff_roles": {
+    "1": "cantus",
+    "2": "altus",
+    "3": "tenor",
+    "4": "bassus"
+  },
+  "consulted_sources": [
+    "src.ddt1894"
+  ],
+  "versus_headings": {
+    "33:1": "Secunda pars."
+  },
+  "work_level_ops": [
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "brd9p33",
+      "label": "encoding-note",
+      "plist": [
+        "brd9p33"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining the cadential breve (4/2) with the terminal longa (dur=\"long\", no fermatas printed); marked metcon=\"false\"."
+    }
+  ],
+  "readme_note": "4vv (C1/C3/C4/F4); Pass 1 music notation & Pass 2 Latin text underlay complete (56 bars, 554 syllables, 11 editorial musica ficta, 1 cross-page tie)"
+}
