@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "work_key": "no05_beata_es_virgo_maria",
+  "work_id": "no05_beata_es_virgo_maria",
+  "label": "Motet V",
+  "composer": "Hans Leo Hassler",
+  "title": "Beata es, virgo Maria",
+  "catalogue": "DdT II No. 5",
+  "pages": [35, 36],
+  "printed_from": "15",
+  "printed_to": "16",
+  "stage2_dir": "validation/runs/no05_beata_es_virgo_maria/stage2",
+  "stage3_dir": "validation/runs/no05_beata_es_virgo_maria/stage3",
+  "staffgrp_symbol": "brace",
+  "staff_roles": {
+    "1": "cantus",
+    "2": "altus",
+    "3": "tenor",
+    "4": "bassus"
+  },
+  "consulted_sources": [
+    "src.ddt1894"
+  ],
+  "work_level_ops": [
+    {
+      "op": "delete_event",
+      "event_id": "o1b7z3db"
+    },
+    {
+      "op": "delete_event",
+      "event_id": "ta1rcj5"
+    },
+    {
+      "op": "delete_event",
+      "event_id": "c1j5ob0g"
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "zs6rt66",
+      "label": "encoding-note",
+      "plist": [
+        "zs6rt66_s1_l1_r1"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "DdT 1894 (p. 15, System 1, m. 5) leaves Cantus beats 1-2 blank before the entering semibreve d5 (omitting the printed semibreve rest); encoded metrically as a semibreve rest (dur=\"1\") to preserve 4/2 alignment."
+    },
+    {
+      "op": "update_editorial_annot",
+      "annot_id": "ed13_annot1",
+      "label": "source-reading",
+      "plist": [
+        "x1dkavpt"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Kritischer Commentar (DdT 1894, V. Seite 16, Syst. 1, Abschn. 8, kb_02): Die 1. Note im Alt ist in der Ausgabe von 1607 eine Minima; es muss natürlich, wie in den früheren Ausgaben von 1591 und 1597, eine Semiminima sein (in DdT 1894 als a4 Semiminima gedruckt)."
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "x1g8rycw",
+      "label": "encoding-note",
+      "plist": [
+        "x1g8rycw"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining the cadential breve (4/2) with the terminal longa (dur=\"long\", no fermatas printed); marked metcon=\"false\"."
+    }
+  ],
+  "readme_note": "4vv (G2/C2/C3/F3); Pass 1 music notation & Pass 2 Latin text underlay complete (69 bars, 587 syllables, 15 editorial musica ficta, 1 cross-page tie, kb_02 critical remark)"
+}

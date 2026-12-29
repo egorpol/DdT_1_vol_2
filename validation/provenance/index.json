@@ -2,7 +2,7 @@
   "artifacts": {
     "works_manifest": {
       "path": "validation/works.json",
-      "sha256": "c4e372758519afc62ce3cd21a8ff1538b33c77dd14a24630f0ee192fd915c0f5",
+      "sha256": "0f89f2535fc424664b7245d25e98020f5d06ca35ccced9039cd2b28f80aa032a",
       "storage": "tracked"
     }
   },
@@ -11,8 +11,8 @@
   "corrected_work_count": 0,
   "legacy_gap_counts": {},
   "schema_version": 1,
-  "unit_count": 9,
-  "work_count": 4,
+  "unit_count": 11,
+  "work_count": 5,
   "works": [
     {
       "editorial_status": "ai-audited-pending-human-review",
@@ -53,6 +53,16 @@
       "storage": "tracked",
       "unit_count": 2,
       "work_key": "no04_et_erit_tanquam_lignum"
+    },
+    {
+      "editorial_status": "ai-audited-pending-human-review",
+      "file": "no05_beata_es_virgo_maria.json",
+      "ledger_head_sha256": "1696af484ded8192d652cf6429819b7af2291c349760a6f2f03d93461b64024e",
+      "provenance_tier": "verified_replayable",
+      "sha256": "27884bc4403a0ed94f0356096f0466dd2512549d3375b2c887a41c6682488f40",
+      "storage": "tracked",
+      "unit_count": 2,
+      "work_key": "no05_beata_es_virgo_maria"
     }
   ]
 }
