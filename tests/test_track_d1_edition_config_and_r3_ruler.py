@@ -418,19 +418,29 @@ def test_tracked_alignment_overrides_and_structural_overrides(tmp_path):
     for stem_key, override in tracked.items():
         assert stem_key.startswith("bsb00023111_") and override.get("note")
     path = tmp_path / "override.json"
-    for entry in ({"typo": 1}, {"drop_raw_measures": []}, {"zone_alignments": []}):
+    for entry in ({"typo": 1}, {"drop_raw_measures": []}, {"zone_alignments": []},
+                  {"drop_inline_clefs": ["#u14w9zrv"]}, {"drop_inline_clefs": ["dup", "dup"]}):
         path.write_text(json.dumps({"scan": entry}), encoding="utf-8")
         with pytest.raises(ValueError):
             s0.load_alignment_overrides(path)
     stem = "bsb00023111_00027"
     for entry in ({"drop_scoredefs_before": ["999"]}, {"opening_clefs": {"999": "C3"}},
-                  {"opening_clefs": {"1": "X7"}}):
+                  {"opening_clefs": {"1": "X7"}}, {"drop_inline_clefs": ["missing_clef"]}):
         with pytest.raises(ValueError):
             stage0_pages(tmp_path / "bad", alignment_overrides={stem: entry})
     page, = stage0_pages(tmp_path / "approved", alignment_overrides={stem: {"opening_clefs": {"1": "C3"}}})
     assert page["stage2_ready"]
     clefs = geometry.plan_page_ruler_clefs(Path(page["stage0_mei"]))
     assert next(iter(clefs.values()))[0][1] == ("C", 3)
+    page37, = stage0_pages(
+        tmp_path / "drop_inline",
+        pages=[37],
+        alignment_overrides={
+            "bsb00023111_00037": {"opening_clefs": {"4": "F3"}, "drop_inline_clefs": ["u14w9zrv"]},
+        },
+    )
+    clefs37 = geometry.plan_page_ruler_clefs(Path(page37["stage0_mei"]))
+    assert all(labels[4] == ("F", 3) and not mixed for labels, mixed in clefs37.values())
 
 
 @pytest.mark.parametrize(("mutation", "reason"), [

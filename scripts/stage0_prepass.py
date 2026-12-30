@@ -309,7 +309,8 @@ def load_zone_overrides(
 
 _ALIGNMENT_MAP_KEYS = {"zone_alignments", "drop_raw_measures"}
 _ALIGNMENT_KEYS = _ALIGNMENT_MAP_KEYS | {
-    "allow_drop_closing_barlines", "drop_scoredefs_before", "drop_leading_scoredefs", "opening_clefs", "note",
+    "allow_drop_closing_barlines", "drop_scoredefs_before", "drop_leading_scoredefs",
+    "drop_inline_clefs", "opening_clefs", "note",
 }
 
 
@@ -335,6 +336,14 @@ def _validate_alignment_entry(stem: str, entry: dict) -> None:
         raise ValueError(f"{stem}: note must be a string")
     if "opening_clefs" in entry and not isinstance(entry["opening_clefs"], dict):
         raise ValueError(f"{stem}: opening_clefs must be an object")
+    if "drop_inline_clefs" in entry:
+        raw_clefs = entry["drop_inline_clefs"]
+        if not (
+            isinstance(raw_clefs, list)
+            and all(isinstance(cid, str) and bool(cid.strip()) and not cid.startswith("#") for cid in raw_clefs)
+            and len(set(raw_clefs)) == len(raw_clefs)
+        ):
+            raise ValueError(f"{stem}: drop_inline_clefs must be a list of unique non-empty xml:ids")
 
 
 def _resolve_alignment_override(
@@ -358,6 +367,8 @@ def _resolve_alignment_override(
     merged = {**base, **unit}
     if "opening_clefs" in base and "opening_clefs" in unit:
         merged["opening_clefs"] = {**base["opening_clefs"], **unit["opening_clefs"]}
+    if "drop_inline_clefs" in base and "drop_inline_clefs" in unit:
+        merged["drop_inline_clefs"] = list(dict.fromkeys([*base["drop_inline_clefs"], *unit["drop_inline_clefs"]]))
     return merged
 
 
@@ -755,6 +766,24 @@ def _apply_structural_override(
             staff.insert(0, clef)
         clef.set("shape", token[0])
         clef.set("line", token[1])
+
+    drop_clefs = set(override.get("drop_inline_clefs", []))
+    if drop_clefs:
+        matched_clefs: set[str] = set()
+        for measure in section.findall(f"{MEI}measure"):
+            for parent in measure.iter():
+                for child in list(parent):
+                    if child.tag != f"{MEI}clef":
+                        continue
+                    cid = child.get(XML_ID)
+                    sameas = (child.get("sameas") or "").lstrip("#")
+                    if cid in drop_clefs:
+                        parent.remove(child)
+                        matched_clefs.add(cid)
+                    elif sameas and sameas in drop_clefs:
+                        parent.remove(child)
+        if unmatched := drop_clefs - matched_clefs:
+            raise ValueError(f"{stem}: drop_inline_clefs matched no inline clef for {sorted(unmatched)}")
 
 
 def preprocess_page_mei(

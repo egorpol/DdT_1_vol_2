@@ -2,7 +2,7 @@
   "artifacts": {
     "works_manifest": {
       "path": "validation/works.json",
-      "sha256": "0f89f2535fc424664b7245d25e98020f5d06ca35ccced9039cd2b28f80aa032a",
+      "sha256": "06371b5ce01b21a7b88e81ab5eef581da54a73f249df3dd5bad29cd544d0063b",
       "storage": "tracked"
     }
   },
@@ -11,8 +11,8 @@
   "corrected_work_count": 0,
   "legacy_gap_counts": {},
   "schema_version": 1,
-  "unit_count": 11,
-  "work_count": 5,
+  "unit_count": 13,
+  "work_count": 6,
   "works": [
     {
       "editorial_status": "ai-audited-pending-human-review",
@@ -63,6 +63,16 @@
       "storage": "tracked",
       "unit_count": 2,
       "work_key": "no05_beata_es_virgo_maria"
+    },
+    {
+      "editorial_status": "ai-audited-pending-human-review",
+      "file": "no06_angelus_ad_pastores_ait.json",
+      "ledger_head_sha256": "d7a6f0601ee97e40735115e554581ec3cb01ee8407506fa348363373bef8bd9b",
+      "provenance_tier": "verified_replayable",
+      "sha256": "703253d8c6477f3653f19286b801f79f31d2dbf0e10182f2a30f58eb82c30bce",
+      "storage": "tracked",
+      "unit_count": 2,
+      "work_key": "no06_angelus_ad_pastores_ait"
     }
   ]
 }

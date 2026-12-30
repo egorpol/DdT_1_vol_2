@@ -755,6 +755,28 @@ def _executable_reading(staff_dsl: Any, *, right: Any, left: Any, metcon: Any) -
     return {"staff_dsl": staff_dsl, "right": right, "left": left, "metcon": metcon}
 
 
+def _normalize_blind_staff_dsl(staff_dsl: Any) -> Any:
+    """Unwrap accidental matching quotes around canonical positive integer staff keys."""
+    if not isinstance(staff_dsl, dict):
+        return staff_dsl
+    normalized: dict[Any, Any] = {}
+    for raw_key, value in staff_dsl.items():
+        key = raw_key
+        if (
+            isinstance(raw_key, str)
+            and len(raw_key) >= 3
+            and raw_key[0] == raw_key[-1]
+            and raw_key[0] in ('"', "'")
+        ):
+            inner = raw_key[1:-1]
+            if inner.isascii() and inner.isdigit() and not inner.startswith("0"):
+                key = inner
+        if key in normalized:
+            return staff_dsl
+        normalized[key] = value
+    return normalized
+
+
 def _finding(
     *,
     measure_id: str,
@@ -888,7 +910,7 @@ def compare_unit_readings(
             ))
             continue
 
-        staff_dsl = reading.get("staff_dsl") or {}
+        staff_dsl = _normalize_blind_staff_dsl(reading.get("staff_dsl") or {})
         meter_q = None
         if measure_pack:
             meter_q = measure_pack[1]

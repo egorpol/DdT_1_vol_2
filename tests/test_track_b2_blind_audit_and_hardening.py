@@ -610,6 +610,13 @@ def test_compare_band2_stage0_self_reading(tmp_path):
     finding, = out["findings"]
     assert finding["measure_n"] == "2" and finding["comparator_status"] == "duration_mismatch"
     assert finding["stage2_reading"] == finding["stage3a_reading"]
+    quoted = [{**m, "staff_dsl": {f'"{k}"': v for k, v in m["staff_dsl"].items()}} for m in measures]
+    out_quoted = cr.compare_unit_readings(
+        mei, quoted, stem=page["bsb_stem"], printed_page=7, bundles=bundles,
+    )
+    assert out_quoted["exact_matches"] == 26
+    assert [f for f in out_quoted["findings"] if f.get("comparator_status") == "parse_error"] == []
+    assert cr._normalize_blind_staff_dsl({'1': ['mRest'], '"1"': ['mRest']}) == {'1': ['mRest'], '"1"': ['mRest']}
 
 
 def test_synthetic_clef_less_scan_keeps_system_initial_x0(tmp_path: Path) -> None:

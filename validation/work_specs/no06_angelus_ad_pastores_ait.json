@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "work_key": "no06_angelus_ad_pastores_ait",
+  "work_id": "no06_angelus_ad_pastores_ait",
+  "label": "Motet VI",
+  "composer": "Hans Leo Hassler",
+  "title": "Angelus ad pastores ait",
+  "catalogue": "DdT II No. 6",
+  "pages": [37, 38],
+  "printed_from": "17",
+  "printed_to": "18",
+  "stage2_dir": "validation/runs/no06_angelus_ad_pastores_ait/stage2",
+  "stage3_dir": "validation/runs/no06_angelus_ad_pastores_ait/stage3",
+  "staffgrp_symbol": "brace",
+  "staff_roles": {
+    "1": "cantus",
+    "2": "altus",
+    "3": "tenor",
+    "4": "bassus"
+  },
+  "consulted_sources": [
+    "src.ddt1894"
+  ],
+  "work_level_ops": [
+    {
+      "op": "delete_event",
+      "event_id": "d1q2l012"
+    },
+    {
+      "op": "delete_event",
+      "event_id": "kdwnzff"
+    },
+    {
+      "op": "delete_event",
+      "event_id": "fg8g2z9"
+    },
+    {
+      "op": "add_slur",
+      "measure_id": "y1mx19lw",
+      "staff_n": "1",
+      "startid": "y1mx19lw_s1_l1_n4",
+      "endid": "p170br6j_s1_l1_n1",
+      "curvedir": "below"
+    },
+    {
+      "op": "add_slur",
+      "measure_id": "spa7mlw",
+      "staff_n": "3",
+      "startid": "spa7mlw_s3_l1_n4",
+      "endid": "h15xb27v_s3_l1_n1",
+      "curvedir": "above"
+    },
+    {
+      "op": "add_slur",
+      "measure_id": "t1lahc6g",
+      "staff_n": "3",
+      "startid": "t1lahc6g_s3_l1_n4",
+      "endid": "jpavq1k_s3_l1_n1",
+      "curvedir": "below"
+    },
+    {
+      "op": "add_slur",
+      "measure_id": "x1ic3hsh",
+      "staff_n": "4",
+      "startid": "x1ic3hsh_s4_l1_n2",
+      "endid": "q17dd24c_s4_l1_n1",
+      "curvedir": "above"
+    },
+    {
+      "op": "add_slur",
+      "measure_id": "h1xhk2t6",
+      "staff_n": "4",
+      "startid": "h1xhk2t6_s4_l1_n3",
+      "endid": "vb5m3i9_s4_l1_n1",
+      "curvedir": "above"
+    },
+    {
+      "op": "add_slur",
+      "measure_id": "t1x57ww5",
+      "staff_n": "4",
+      "startid": "t1x57ww5_s4_l1_n3",
+      "endid": "l1nbrj3o_s4_l1_n1",
+      "curvedir": "above"
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "i1qo8sk2",
+      "label": "encoding-note",
+      "plist": [
+        "i1qo8sk2_s3_l1_n6"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "DdT 1894 (p. 18, System 2, mm. 14-16, Tenor) prints \"di.\" on m. 14 beat 3 (i1qo8sk2_s3_l1_n5) and leaves the following repeated d4 (i1qo8sk2_s3_l1_n6) and mm. 15-16 untexted (omitting the parallel \"Salvator mundi.\" repeat); preserved diplomatically without silent emendation."
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "wjpbidg",
+      "label": "encoding-note",
+      "plist": [
+        "wjpbidg_s3_l1_n4"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "DdT 1894 (p. 18, System 3, mm. 19-20, Tenor) leaves the four minims g4-f4-e4-d4 (wjpbidg_s3_l1_n4 and o1lpk0td_s3_l1_n1-n3) untexted after \"ja,\" whereas the verbatim repeat in mm. 29-30 prints \"al-le-lu-ja,\"; preserved diplomatically without silent emendation."
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "o1lpk0td",
+      "label": "encoding-note",
+      "plist": [
+        "o1lpk0td_s1_l1_n3"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "DdT 1894 (p. 18, System 3, m. 20, Cantus) prints \"ja,\" directly beneath the leading-tone quarter note c#5 (o1lpk0td_s1_l1_n3), leaving the resolving semibreve d5 (o1lpk0td_s1_l1_n4) untexted (cf. verbatim repeat at m. 30 aligning \"ja,\" on d5); preserved diplomatically without silent emendation."
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "e1fakfhc",
+      "label": "encoding-note",
+      "plist": [
+        "e1fakfhc"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining the cadential breve (4/2) with the terminal longa (dur=\"long\", no fermatas printed); marked metcon=\"false\"."
+    }
+  ],
+  "readme_note": "4vv (G2/C2/C3/F3); Pass 1 music notation & Pass 2 Latin text underlay complete (68 bars, 575 syllables, 16 editorial musica ficta, 1 cross-page tie, 8 printed ligature slurs)"
+}

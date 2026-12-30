@@ -95,6 +95,25 @@
         "4": "bassus"
       },
       "title": "Beata es, virgo Maria"
+    },
+    {
+      "catalogue": "DdT II No. 6",
+      "composer": "Hans Leo Hassler",
+      "id": "no06_angelus_ad_pastores_ait",
+      "key": "no06_angelus_ad_pastores_ait",
+      "label": "Motet VI",
+      "pages": {
+        "from": "17",
+        "to": "18"
+      },
+      "readme_note": "4vv (G2/C2/C3/F3); Pass 1 music notation & Pass 2 Latin text underlay complete (68 bars, 575 syllables, 16 editorial musica ficta, 1 cross-page tie, 8 printed ligature slurs)",
+      "staff_roles": {
+        "1": "cantus",
+        "2": "altus",
+        "3": "tenor",
+        "4": "bassus"
+      },
+      "title": "Angelus ad pastores ait"
     }
   ]
 }
