@@ -114,6 +114,25 @@
         "4": "bassus"
       },
       "title": "Angelus ad pastores ait"
+    },
+    {
+      "catalogue": "DdT II No. 7",
+      "composer": "Hans Leo Hassler",
+      "id": "no07_dixit_maria_ad_angelum",
+      "key": "no07_dixit_maria_ad_angelum",
+      "label": "Motet VII",
+      "pages": {
+        "from": "19",
+        "to": "20"
+      },
+      "readme_note": "4vv (C1/C3/C4/F3); Pass 1 music notation & Pass 2 Latin text underlay complete (67 bars, 563 syllables, 8 editorial musica ficta, 1 cross-page tie, 1 printed ligature slur)",
+      "staff_roles": {
+        "1": "cantus",
+        "2": "altus",
+        "3": "tenor",
+        "4": "bassus"
+      },
+      "title": "Dixit Maria ad Angelum"
     }
   ]
 }

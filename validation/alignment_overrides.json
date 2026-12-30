@@ -1090,6 +1090,23 @@
           "raw_measure_n": "40"
         }
       ]
+    },
+    "bsb00023111_00039": {
+      "note": "Verified against bsb00023111_00039.jpg (Motet VII p. 19, 30 printed bars across 4 systems [7,7,7,9]): raw OMR misread Staff 1 C1 clef as G2 and Staff 4 F3 baritone clef as F4, dropped 1f keySig on Staves 1 & 4 (restored via --key-sig 1f), and inserted bogus inline C2 clef (zhk9j1j) in m. 21 Staff 1.",
+      "opening_clefs": {
+        "1": "C1",
+        "4": "F3"
+      },
+      "drop_inline_clefs": [
+        "zhk9j1j"
+      ]
+    },
+    "bsb00023111_00040": {
+      "note": "Verified against bsb00023111_00040.jpg (Motet VII p. 20, 37 printed bars across 5 systems [7,8,8,7,7]): raw OMR misread Staff 1 C1 clef as G2 and Staff 4 F3 baritone clef as F4, and dropped 1f keySig on Staves 1 & 4 (restored via --key-sig 1f).",
+      "opening_clefs": {
+        "1": "C1",
+        "4": "F3"
+      }
     }
   }
 }

@@ -2,7 +2,7 @@
   "artifacts": {
     "works_manifest": {
       "path": "validation/works.json",
-      "sha256": "06371b5ce01b21a7b88e81ab5eef581da54a73f249df3dd5bad29cd544d0063b",
+      "sha256": "fcd007b471643773c9b91e105ff0de7efbce49b1dd39d8c3adf566b59525db23",
       "storage": "tracked"
     }
   },
@@ -11,8 +11,8 @@
   "corrected_work_count": 0,
   "legacy_gap_counts": {},
   "schema_version": 1,
-  "unit_count": 13,
-  "work_count": 6,
+  "unit_count": 15,
+  "work_count": 7,
   "works": [
     {
       "editorial_status": "ai-audited-pending-human-review",
@@ -73,6 +73,16 @@
       "storage": "tracked",
       "unit_count": 2,
       "work_key": "no06_angelus_ad_pastores_ait"
+    },
+    {
+      "editorial_status": "ai-audited-pending-human-review",
+      "file": "no07_dixit_maria_ad_angelum.json",
+      "ledger_head_sha256": "a565722f949c8a557e3cfd86f6da04cbe92e1bcc37c587e121edb822546056e0",
+      "provenance_tier": "verified_replayable",
+      "sha256": "7e7fbc1e758ea527955331abdb518467402c1ef3145c59e3e38a72361a8ed7a0",
+      "storage": "tracked",
+      "unit_count": 2,
+      "work_key": "no07_dixit_maria_ad_angelum"
     }
   ]
 }
