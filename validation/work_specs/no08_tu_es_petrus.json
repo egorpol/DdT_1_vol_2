@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "work_key": "no08_tu_es_petrus",
+  "work_id": "no08_tu_es_petrus",
+  "label": "Motet VIII",
+  "composer": "Hans Leo Hassler",
+  "title": "Tu es Petrus",
+  "catalogue": "DdT II No. 8",
+  "pages": [41, 42],
+  "printed_from": "21",
+  "printed_to": "22",
+  "stage2_dir": "validation/runs/no08_tu_es_petrus/stage2",
+  "stage3_dir": "validation/runs/no08_tu_es_petrus/stage3",
+  "staffgrp_symbol": "brace",
+  "staff_roles": {
+    "1": "cantus",
+    "2": "altus",
+    "3": "tenor",
+    "4": "bassus"
+  },
+  "consulted_sources": [
+    "src.ddt1894"
+  ],
+  "work_level_ops": [
+    {
+      "op": "add_slur",
+      "measure_id": "f68c00w",
+      "staff_n": "2",
+      "startid": "f68c00w_s2_l1_n2",
+      "endid": "y1lii1xz_s2_l1_n1",
+      "curvedir": "above"
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "w1qy2v26",
+      "label": "source-reading",
+      "plist": [
+        "w1qy2v26_s2_l1_n2"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "DdT 1894 (p. 21, System 2, m. 13, Altus) prints '-tram,' directly beneath c#4 (w1qy2v26_s2_l1_n2), with a handwritten library-copy pencil arrow in the BSB exemplar pointing toward the resolving d4 (w1qy2v26_s2_l1_n3); preserved diplomatically as printed without silent emendation."
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "s1plbwbh",
+      "label": "source-reading",
+      "plist": [
+        "s1plbwbh_s3_l1_n3"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "DdT 1894 (p. 21, System 4, m. 21, Tenor) engraves the beat-3 dotted minim notehead in space 1 (e3) while its augmentation dot sits in space 2 (as for line-2 f3), where the D-minor harmony over Bassus d3:breve and the imitative 'aedificabo' motif (cf. m. 24 Tenor) imply f3; preserved diplomatically without silent emendation."
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "k1dwrnel",
+      "label": "source-reading",
+      "plist": [
+        "k1dwrnel_s1_l1_n1"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "DdT 1894 (p. 22, System 5, m. 30, Cantus) engraves the beat-2 minim in space 1 (d4) against Altus editorial c#4@edit, where the parallel 'adversus' motif (cf. p. 22 m. 15 Tenor) and A-major harmony imply e4; preserved diplomatically without silent emendation."
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "q5xnc4b",
+      "label": "encoding-note",
+      "plist": [
+        "q5xnc4b"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining the cadential breve (4/2) with the terminal longa (dur=\"long\", no fermatas printed); marked metcon=\"false\"."
+    }
+  ],
+  "readme_note": "4vv (C1/C3/C4/F4); Pass 1 music notation & Pass 2 Latin text underlay complete (62 bars, 406 syllables, 11 editorial musica ficta, 1 cross-page tie, 4 printed ligature slurs)"
+}

@@ -29,6 +29,13 @@ ROOT = Path(WORKSPACES[0])
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
+from ai_editorial_loop.process_work_common import (
+    AgentTimeoutError,
+    merge_blind_slice_results,
+    merge_child_telemetry_records,
+    run_with_agent_timeout,
+    split_blind_slice_markdown,
+)
 from build_stage3_audit_packet import validate_blind_audit_packet
 from edition_pipeline.checkpoints import (
     assert_unique_checkpoint_keys,
@@ -70,11 +77,19 @@ RESUME = bool(args.get("resume", True))
 MAX_PARALLEL_SLICES = int(args.get("max_parallel_slices", 0))
 _DEFAULT_MAX_SYSTEMS_PER_SLICE = 1 if (MODE == "blind" and EDITION_CONFIG.vocal) else 0
 MAX_SYSTEMS_PER_SLICE = int(args.get("max_systems_per_slice", _DEFAULT_MAX_SYSTEMS_PER_SLICE))
+AGENT_TIMEOUT_SECONDS = int(args.get("agent_timeout_seconds", 600))
+AUTO_SPLIT_ON_TIMEOUT = bool(args.get("auto_split_on_timeout", MODE == "blind"))
+MIN_SPLIT_BARS = max(1, int(args.get("min_split_bars", 2)))
+MAX_BARS_PER_SLICE = int(args.get("max_bars_per_slice", 0))
 TELEMETRY_FILENAME = str(args.get("telemetry_filename", "stage3a_telemetry.json"))
 try:
     TOKENS_USED_FN = tokens_used
 except NameError:
     TOKENS_USED_FN = None
+try:
+    WITH_BUDGET_FN = with_budget
+except NameError:
+    WITH_BUDGET_FN = None
 try:
     PARENT_CONVERSATION_ID = CONVERSATION_ID
 except NameError:
@@ -259,6 +274,10 @@ STRICT BLIND AUDIT PROTOCOL:
 5. Record non-DSL printed elements (slurs, directions, fermatas, headings, fingerings) in `non_dsl_notes`. Record uncertainties (smudges, ambiguous accidentals/ties/clefs) in `doubts`.
 6. If your slice includes the first measure of the page, record incoming ties from the previous page in `page_edge_ties.m1_incoming`; if it includes the last bar, record outgoing ties in `page_edge_ties.last_bar_outgoing` (otherwise `[]`).
 7. Return one `measures[]` entry per bar in the slice, with `staff_dsl` mapping staff numbers to layer DSL lists, plus barlines, metcon, confidence, doubts, and non_dsl_notes.
+8. **Neutral staff-line overlay & single-pass discipline (CRITICAL)**:
+   - Zoomed BSB crops may display a clef-blind blue/teal staff-line overlay labeled `L1` (bottom line) through `L5` (top line) on both margins, with NO pitch letters. Read each notehead directly against `L1`–`L5` and translate to pitch using the system's printed clef from `facs_system_png`.
+   - Transcribe ONLY the measures explicitly listed in your slice. Use `facs_system_png` ONLY for system-initial clefs, key signature, and system-edge ties — NEVER transcribe, reconstruct, or cross-check bars outside your assigned slice.
+   - Work briskly in ONE pass per bar: read each notehead's line/space once, verify the bar's duration sum once, and move on. NEVER loop recounting lines or testing hypothetical counterpoint re-readings; if a notehead sits tight between a line and a space after one check, commit your direct visual reading and note the alternative in `doubts`.
 
 VOICE DSL & ENCODING CONVENTIONS (follow strictly so your reading compiles and compares cleanly):
 - Note token: `[~]<a-g>[#|b|n|##|bb]<0-8>:<dur>[.|..][~][@edit][@s1|@s2][@fermata]`
@@ -403,17 +422,39 @@ def audit_prompt(sl: dict) -> str:
     stem = unit or EDITION_CONFIG.page_stem(page)
     packet_path = packet_for(sl)
     slice_md = extract_systems_from_packet(packet_path.read_text(encoding="utf-8"), sl["systems"])
+    return _format_slice_prompt(sl, slice_md)
+
+
+def _format_slice_prompt(
+    sl: dict,
+    slice_md: str,
+    *,
+    sub_systems: list[int] | None = None,
+    sub_measure_ns: list[str] | None = None,
+) -> str:
+    page = sl["page"]
+    unit = sl.get("unit")
+    stem = unit or EDITION_CONFIG.page_stem(page)
+    systems = sub_systems or sl["systems"]
     if MODE == "blind":
+        scope_note = ""
+        if sub_measure_ns:
+            scope_note = (
+                f" Transcribe ONLY the {len(sub_measure_ns)} measure(s) listed below "
+                f"(m.{sub_measure_ns[0]}–m.{sub_measure_ns[-1]}), setting `bars_checked` to "
+                f"{len(sub_measure_ns)} and `systems_audited` to {systems}.\n\n"
+            )
         task = (
             f"Perform a thorough BLIND Stage 3a visual transcription of {stem} "
-            f"(printed p. {sl['printed_page']}, Systems {sl['systems'][0]}–{sl['systems'][-1]}).\n\n"
+            f"(printed p. {sl['printed_page']}, Systems {systems[0]}–{systems[-1]}).\n\n"
             f"Inspect EVERY BSB facsimile system PNG and EVERY zoomed measure BSB PNG listed below via `read_file`, "
             f"transcribe every bar independently in Voice DSL, and return strict JSON via `finish`.\n\n"
+            f"{scope_note}"
         )
     else:
         task = (
             f"Perform a thorough adversarial Stage 3 visual audit of {stem} "
-            f"(printed p. {sl['printed_page']}, Systems {sl['systems'][0]}–{sl['systems'][-1]}).\n\n"
+            f"(printed p. {sl['printed_page']}, Systems {systems[0]}–{systems[-1]}).\n\n"
             f"Inspect EVERY system PNG pair and EVERY zoomed measure BSB PNG listed below via `read_file`, "
             f"compare against the Stage-2 Verovio renders and DSL, and return strict JSON via `finish`.\n\n"
         )
@@ -478,16 +519,23 @@ def expected_slice_measure_ids(sl: dict) -> list[str]:
     return _MEASURE_ID_RE.findall(slice_markdown(sl))
 
 
-def validate_stage3a_result(result: dict, sl: dict) -> None:
+def validate_stage3a_result(
+    result: dict,
+    sl: dict,
+    *,
+    expected_systems: list[int] | None = None,
+    expected_measure_ids: list[str] | None = None,
+) -> None:
     if not isinstance(result, dict):
         raise RuntimeError("Stage 3a child result is not an object")
     expected_stem = slice_stem(sl)
     if result.get("bsb_stem") != expected_stem:
         raise RuntimeError(f"Stage 3a result bsb_stem {result.get('bsb_stem')!r} != {expected_stem!r}")
-    if sorted(int(s) for s in (result.get("systems_audited") or [])) != sorted(int(s) for s in sl["systems"]):
+    want_systems = expected_systems if expected_systems is not None else sl["systems"]
+    if sorted(int(s) for s in (result.get("systems_audited") or [])) != sorted(int(s) for s in want_systems):
         raise RuntimeError("Stage 3a result systems_audited does not match the slice")
     if MODE == "blind":
-        expected = expected_slice_measure_ids(sl)
+        expected = expected_measure_ids if expected_measure_ids is not None else expected_slice_measure_ids(sl)
         got = [str(m.get("measure_id") or "") for m in (result.get("measures") or []) if isinstance(m, dict)]
         missing = [mid for mid in expected if mid not in got]
         if missing:
@@ -588,57 +636,202 @@ else:
 slices_executed = 0
 
 
+def _delta_tokens(after, before) -> dict:
+    if after is None:
+        return {"input_tokens": 0, "cache_read_tokens": 0, "output_tokens": 0, "total_tokens": 0, "tokens_recorded": False}
+    if before is None:
+        return after
+    return {
+        "input_tokens": max(0, int(after.get("input_tokens") or 0) - int(before.get("input_tokens") or 0)),
+        "cache_read_tokens": max(0, int(after.get("cache_read_tokens") or 0) - int(before.get("cache_read_tokens") or 0)),
+        "output_tokens": max(0, int(after.get("output_tokens") or 0) - int(before.get("output_tokens") or 0)),
+        "total_tokens": max(0, int(after.get("total_tokens") or 0) - int(before.get("total_tokens") or 0)),
+        "tokens_recorded": bool(after.get("tokens_recorded")),
+    }
+
+
 async def audit_slice(index: int) -> dict:
     sl = SLICES[index]
-    handle = None
-    started = utc_now()
-    t0 = time.monotonic()
-    before = None
-    try:
-        handle = agent(
-            prompts[index],
-            schema=ACTIVE_SCHEMA,
-            role=f"Stage 3 Auditor ({sl['label']})",
-            model=MODEL,
+    full_md = slice_markdown(sl)
+    full_ids = expected_slice_measure_ids(sl)
+    stem = slice_stem(sl)
+    slice_role = f"Stage 3 Auditor ({sl['label']})"
+
+    async def _run_subslice(
+        sub_md: str,
+        sub_label: str,
+        expected_ids: list[str],
+        expected_systems: list[int],
+        sub_measure_ns: list[str] | None,
+        *,
+        depth: int = 0,
+    ) -> tuple[dict, list[dict]]:
+        prompt_text = (
+            prompts[index]
+            if not sub_measure_ns and sub_md == full_md
+            else _format_slice_prompt(
+                sl, sub_md, sub_systems=expected_systems, sub_measure_ns=sub_measure_ns,
+            )
         )
-        before = read_agent_tokens(handle, tokens_used_fn=TOKENS_USED_FN)
-        result = await invoke_child(handle, prompts[index])
-        validate_stage3a_result(result, sl)
-        wall = time.monotonic() - t0
-        after = read_agent_tokens(handle, tokens_used_fn=TOKENS_USED_FN)
-        conversation_id = getattr(handle, "conversation_id", None)
-        images = count_prompt_images(extract_packet_image_map(slice_markdown(sl)))
-        if after is None:
-            tokens = {"input_tokens": 0, "cache_read_tokens": 0, "output_tokens": 0, "total_tokens": 0, "tokens_recorded": False}
-        elif before is None:
-            tokens = after
+        sub_role = f"Stage 3 Auditor ({sub_label})"
+        started = utc_now()
+        t0 = time.monotonic()
+        call_state = {"handle": None, "before": None}
+
+        async def _invoke():
+            h = agent(
+                prompt_text,
+                schema=ACTIVE_SCHEMA,
+                role=sub_role,
+                model=MODEL,
+            )
+            call_state["handle"] = h
+            call_state["before"] = read_agent_tokens(h, tokens_used_fn=TOKENS_USED_FN)
+            return await invoke_child(h, prompt_text)
+
+        try:
+            result = await run_with_agent_timeout(
+                _invoke,
+                timeout_seconds=AGENT_TIMEOUT_SECONDS,
+                with_budget_fn=WITH_BUDGET_FN,
+                budget_exceeded_cls=BudgetExceeded,
+            )
+            validate_stage3a_result(
+                result,
+                sl,
+                expected_systems=expected_systems,
+                expected_measure_ids=expected_ids,
+            )
+            wall = time.monotonic() - t0
+            handle = call_state["handle"]
+            after = read_agent_tokens(handle, tokens_used_fn=TOKENS_USED_FN)
+            images = count_prompt_images(extract_packet_image_map(sub_md))
+            rec = build_child_call_record(
+                stage="stage3a",
+                unit_id=SLICE_KEYS[index],
+                scope_id=f"{SLICE_KEYS[index]}:{sub_label}" if sub_measure_ns else SLICE_KEYS[index],
+                round_label="slice",
+                role=sub_role,
+                model=MODEL,
+                model_revision=MODEL_REVISION,
+                conversation_id=getattr(handle, "conversation_id", None),
+                parent_conversation_id=PARENT_CONVERSATION_ID,
+                parent_step_index=PARENT_STEP_INDEX,
+                tokens=_delta_tokens(after, call_state["before"]),
+                image_count=images["image_count"],
+                image_breakdown=images["image_breakdown"],
+                wall_seconds=wall,
+                started_utc=started,
+                finished_utc=utc_now(),
+                status="ok",
+                agent_handle=handle,
+            )
+            return result, [rec]
+        except AgentTimeoutError:
+            wall = time.monotonic() - t0
+            handle = call_state["handle"]
+            after = read_agent_tokens(handle, tokens_used_fn=TOKENS_USED_FN)
+            images = count_prompt_images(extract_packet_image_map(sub_md))
+            timeout_rec = build_child_call_record(
+                stage="stage3a",
+                unit_id=SLICE_KEYS[index],
+                scope_id=f"{SLICE_KEYS[index]}:{sub_label}" if sub_measure_ns else SLICE_KEYS[index],
+                round_label="slice",
+                role=sub_role,
+                model=MODEL,
+                model_revision=MODEL_REVISION,
+                conversation_id=getattr(handle, "conversation_id", None),
+                parent_conversation_id=PARENT_CONVERSATION_ID,
+                parent_step_index=PARENT_STEP_INDEX,
+                tokens=_delta_tokens(after, call_state["before"]),
+                image_count=images["image_count"],
+                image_breakdown=images["image_breakdown"],
+                wall_seconds=wall,
+                started_utc=started,
+                finished_utc=utc_now(),
+                status="timeout",
+                agent_handle=handle,
+            )
+            if MODE == "blind" and AUTO_SPLIT_ON_TIMEOUT and len(expected_ids) > MIN_SPLIT_BARS and depth < 3:
+                chunks = split_blind_slice_markdown(sub_md, max_bars=0)
+                if len(chunks) > 1:
+                    log(
+                        f"Stage 3a timeout ({AGENT_TIMEOUT_SECONDS}s) on {sub_label} "
+                        f"({len(expected_ids)} bars); auto-splitting into {len(chunks)} halves: "
+                        + ", ".join(c["part_label"] for c in chunks)
+                    )
+                    sub_outputs = await parallel(
+                        chunks,
+                        lambda ch, d=depth + 1: _run_subslice(
+                            ch["markdown"],
+                            f"p.{sl['printed_page']} {ch['part_label']}",
+                            ch["measure_ids"],
+                            ch["systems"],
+                            ch["measure_ns"],
+                            depth=d,
+                        ),
+                    )
+                    merged = merge_blind_slice_results(
+                        [out[0] for out in sub_outputs],
+                        expected_measure_ids=expected_ids,
+                        expected_systems=expected_systems,
+                        expected_stem=stem,
+                        expected_page=int(sl["printed_page"]),
+                    )
+                    all_recs = [timeout_rec]
+                    for _, recs in sub_outputs:
+                        all_recs.extend(recs)
+                    return merged, all_recs
+            raise
+
+    started_top = utc_now()
+    t0_top = time.monotonic()
+    try:
+        if MODE == "blind" and MAX_BARS_PER_SLICE > 0 and len(full_ids) > MAX_BARS_PER_SLICE:
+            chunks = split_blind_slice_markdown(full_md, max_bars=MAX_BARS_PER_SLICE)
+            if len(chunks) > 1:
+                log(
+                    f"Splitting blind slice {sl['label']} ({len(full_ids)} bars) into {len(chunks)} parts "
+                    f"(max_bars_per_slice={MAX_BARS_PER_SLICE}): "
+                    + ", ".join(c["part_label"] for c in chunks)
+                )
+                sub_outputs = await parallel(
+                    chunks,
+                    lambda ch: _run_subslice(
+                        ch["markdown"],
+                        f"p.{sl['printed_page']} {ch['part_label']}",
+                        ch["measure_ids"],
+                        ch["systems"],
+                        ch["measure_ns"],
+                        depth=0,
+                    ),
+                )
+                result = merge_blind_slice_results(
+                    [out[0] for out in sub_outputs],
+                    expected_measure_ids=full_ids,
+                    expected_systems=sl["systems"],
+                    expected_stem=stem,
+                    expected_page=int(sl["printed_page"]),
+                )
+                sub_recs = [rec for _, recs in sub_outputs for rec in recs]
+            else:
+                result, sub_recs = await _run_subslice(full_md, sl["label"], full_ids, sl["systems"], None, depth=0)
         else:
-            tokens = {
-                "input_tokens": max(0, int(after.get("input_tokens") or 0) - int(before.get("input_tokens") or 0)),
-                "cache_read_tokens": max(0, int(after.get("cache_read_tokens") or 0) - int(before.get("cache_read_tokens") or 0)),
-                "output_tokens": max(0, int(after.get("output_tokens") or 0) - int(before.get("output_tokens") or 0)),
-                "total_tokens": max(0, int(after.get("total_tokens") or 0) - int(before.get("total_tokens") or 0)),
-                "tokens_recorded": bool(after.get("tokens_recorded")),
-            }
-        record = build_child_call_record(
+            result, sub_recs = await _run_subslice(full_md, sl["label"], full_ids, sl["systems"], None, depth=0)
+
+        validate_stage3a_result(result, sl)
+        record = merge_child_telemetry_records(
+            sub_recs,
             stage="stage3a",
             unit_id=SLICE_KEYS[index],
             scope_id=SLICE_KEYS[index],
             round_label="slice",
-            role=f"Stage 3 Auditor ({sl['label']})",
+            role=slice_role,
             model=MODEL,
             model_revision=MODEL_REVISION,
-            conversation_id=conversation_id,
             parent_conversation_id=PARENT_CONVERSATION_ID,
             parent_step_index=PARENT_STEP_INDEX,
-            tokens=tokens,
-            image_count=images["image_count"],
-            image_breakdown=images["image_breakdown"],
-            wall_seconds=wall,
-            started_utc=started,
-            finished_utc=utc_now(),
             status="ok",
-            agent_handle=handle,
         )
         write_stage_checkpoint(
             checkpoint_path_for(CHECKPOINT_DIR, SLICE_KEYS[index]),
@@ -655,40 +848,26 @@ async def audit_slice(index: int) -> dict:
     except BudgetExceeded:
         raise
     except Exception as exc:
-        wall = time.monotonic() - t0
-        after = read_agent_tokens(handle, tokens_used_fn=TOKENS_USED_FN)
-        images = count_prompt_images(extract_packet_image_map(slice_markdown(sl)))
-        if after is None:
-            tokens = {"input_tokens": 0, "cache_read_tokens": 0, "output_tokens": 0, "total_tokens": 0, "tokens_recorded": False}
-        elif before is None:
-            tokens = after
-        else:
-            tokens = {
-                "input_tokens": max(0, int(after.get("input_tokens") or 0) - int(before.get("input_tokens") or 0)),
-                "cache_read_tokens": max(0, int(after.get("cache_read_tokens") or 0) - int(before.get("cache_read_tokens") or 0)),
-                "output_tokens": max(0, int(after.get("output_tokens") or 0) - int(before.get("output_tokens") or 0)),
-                "total_tokens": max(0, int(after.get("total_tokens") or 0) - int(before.get("total_tokens") or 0)),
-                "tokens_recorded": bool(after.get("tokens_recorded")),
-            }
+        wall = time.monotonic() - t0_top
+        images = count_prompt_images(extract_packet_image_map(full_md))
         record = build_child_call_record(
             stage="stage3a",
             unit_id=SLICE_KEYS[index],
             scope_id=SLICE_KEYS[index],
             round_label="slice",
-            role=f"Stage 3 Auditor ({sl['label']})",
+            role=slice_role,
             model=MODEL,
             model_revision=MODEL_REVISION,
-            conversation_id=getattr(handle, "conversation_id", None),
+            conversation_id=None,
             parent_conversation_id=PARENT_CONVERSATION_ID,
             parent_step_index=PARENT_STEP_INDEX,
-            tokens=tokens,
+            tokens={"input_tokens": 0, "cache_read_tokens": 0, "output_tokens": 0, "total_tokens": 0, "tokens_recorded": False},
             image_count=images["image_count"],
             image_breakdown=images["image_breakdown"],
             wall_seconds=wall,
-            started_utc=started,
+            started_utc=started_top,
             finished_utc=utc_now(),
             status="error",
-            agent_handle=handle,
         )
         telemetry_by_index[index] = record
         return {"_wave_error": str(exc), "_exc": exc, "_index": index}

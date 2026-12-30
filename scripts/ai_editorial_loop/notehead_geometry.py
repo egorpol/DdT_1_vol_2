@@ -2785,12 +2785,23 @@ def render_staff_ruler_overlay(
     measure_score: MeasureScore | None = None,
     pitchless_staves: Collection[int] | None = None,
     neutral: bool = False,
+    label_mode: str | None = None,
     scale: float = 2.0,
     pad_x: int = 36,
     pad_y: int = 56,
 ) -> Image.Image:
-    """Render a zoomed measure crop with measured warped staff-line ruler and pitch labels."""
+    """Render a zoomed measure crop with measured warped staff-line ruler and optional labels.
+
+    ``label_mode`` selects ``"pitch"`` (clef-derived pitch names), ``"line_number"``
+    (clef-blind ``L5``..``L1`` tags on both margins with alternating blue/teal lines),
+    or ``"none"`` (blue lines only). Defaults to ``"none"`` when ``neutral=True`` else
+    ``"pitch"``.
+    """
     from PIL import ImageDraw, ImageFont
+
+    resolved_mode = label_mode if label_mode is not None else ("none" if neutral else "pitch")
+    if resolved_mode not in ("pitch", "line_number", "none"):
+        raise ValueError(f"Unsupported staff-ruler label_mode: {resolved_mode!r}")
 
     sys_geom, zone = page.system_for_measure(measure_id)
     if sys_geom is None or zone is None:
@@ -2812,7 +2823,7 @@ def render_staff_ruler_overlay(
         crop = crop.resize((int(round(crop.width * scale)), int(round(crop.height * scale))), Image.Resampling.BICUBIC)
 
     draw = ImageDraw.Draw(crop, "RGBA")
-    # Draw the five measured staff lines, with optional pitch labels.
+    # Draw the five measured staff lines, with optional pitch or clef-blind L1..L5 labels.
     xm_rel = 0.5 * ((zone["ulx"] - sys_geom.crop_ulx) + (zone["lrx"] - sys_geom.crop_ulx))
     for st in sys_geom.staves:
         for k in range(5):
@@ -2822,9 +2833,38 @@ def render_staff_ruler_overlay(
                 y_abs = sys_geom.crop_uly + float(st.y_top[xr] + k * st.spacing[xr])
                 pts.append(((x_abs - ulx) * scale, (y_abs - uly) * scale))
             if len(pts) >= 2:
-                draw.line(pts, fill=(37, 99, 235, 110), width=max(1, int(round(scale * 0.75))))
+                if resolved_mode == "line_number":
+                    line_color = (37, 99, 235, 135) if (k % 2 == 0) else (13, 148, 136, 135)
+                else:
+                    line_color = (37, 99, 235, 110)
+                draw.line(pts, fill=line_color, width=max(1, int(round(scale * 0.75))))
 
-        if not neutral and st.staff_n not in (pitchless_staves or ()):
+        if resolved_mode == "line_number":
+            first_x = max(0, min(len(st.spacing) - 1, ulx - sys_geom.crop_ulx))
+            last_x = max(first_x + 1, min(len(st.spacing), lrx - sys_geom.crop_ulx))
+            spacing_px = float(np.median(st.spacing[first_x:last_x])) * scale
+            font_size = max(12, min(28, int(round(spacing_px * 0.58))))
+            try:
+                font = ImageFont.load_default(size=font_size)
+            except TypeError:
+                font = ImageFont.load_default()
+            x_left_rel = max(0, min(len(st.y_top) - 1, ulx - sys_geom.crop_ulx))
+            x_right_rel = max(0, min(len(st.y_top) - 1, lrx - 1 - sys_geom.crop_ulx))
+            for k in range(5):
+                lnum = 5 - k
+                lbl = f"L{lnum}"
+                text_color = (37, 99, 235, 230) if (k % 2 == 0) else (13, 148, 136, 230)
+                left, top, right, bottom = draw.textbbox((0, 0), lbl, font=font)
+                tw = right - left
+                for side_x, x_rel in ((5 - left, x_left_rel), (crop.width - tw - 5 - left, x_right_rel)):
+                    y_lbl = (sys_geom.crop_uly + float(st.y_top[x_rel] + k * st.spacing[x_rel]) - uly) * scale
+                    y = round(y_lbl - (top + bottom) / 2)
+                    draw.rounded_rectangle(
+                        (side_x + left - 3, y + top - 2, side_x + right + 3, y + bottom + 2),
+                        radius=4, fill=(255, 255, 255, 230),
+                    )
+                    draw.text((side_x, y), lbl, font=font, fill=text_color)
+        elif resolved_mode == "pitch" and st.staff_n not in (pitchless_staves or ()):
             clef_shape, clef_line = (clefs_by_staff or {}).get(st.staff_n, ("G", 2) if st.staff_n == 1 else ("F", 4))
             first_x = max(0, min(len(st.spacing) - 1, ulx - sys_geom.crop_ulx))
             last_x = max(first_x + 1, min(len(st.spacing), lrx - sys_geom.crop_ulx))
@@ -2880,10 +2920,14 @@ def render_page_staff_ruler_crops(
     pad_x: int = 36,
     pad_y: int = 56,
     neutral: bool = False,
+    label_mode: str | None = None,
+    line_ruler_out_dir: Path | None = None,
+    line_ruler_prefix: str = "line_ruler",
 ) -> dict[str, Any]:
     """Render Stage 0 ruler crops, skipping bars without usable scan geometry."""
     zones = {z["measure_id"]: z for system in zone_systems for z in system if z.get("measure_id")}
     pngs: dict[str, str] = {}
+    line_pngs: dict[str, str] = {}
     mixed: dict[str, list[int]] = {}
     errors: dict[str, str] = {}
     result = {
@@ -2891,6 +2935,8 @@ def render_page_staff_ruler_crops(
         "scale": scale, "pad_x": pad_x, "pad_y": pad_y, "neutral": neutral,
         "source": "stage0_mei",
     }
+    if line_ruler_out_dir is not None:
+        result["line_ruler_measure_pngs"] = line_pngs
     try:
         plans = plan_page_ruler_clefs(mei_path)
         mixed.update({mid: plans[mid][1] for mid in zones if mid in plans and plans[mid][1]})
@@ -2901,6 +2947,8 @@ def render_page_staff_ruler_crops(
                          expected_staves=next(iter(expected)) if len(expected) == 1 else None)
         result["staves_per_system"] = [len(system.staves) for system in page.systems]
         out_dir.mkdir(parents=True, exist_ok=True)
+        if line_ruler_out_dir is not None:
+            line_ruler_out_dir.mkdir(parents=True, exist_ok=True)
         for index, (mid, zone) in enumerate(zones.items(), start=1):
             system, _ = page.system_for_measure(mid)
             if mid not in plans or system is None or not system.staves:
@@ -2913,11 +2961,19 @@ def render_page_staff_ruler_crops(
             try:
                 crop = render_staff_ruler_overlay(
                     scan, page, mid, clefs_by_staff=clefs, pitchless_staves=pitchless,
-                    scale=scale, pad_x=pad_x, pad_y=pad_y, neutral=neutral,
+                    scale=scale, pad_x=pad_x, pad_y=pad_y, neutral=neutral, label_mode=label_mode,
                 )
                 destination = out_dir / f"{prefix}_{index:03d}.png"
                 crop.save(destination)
                 pngs[mid] = str(destination.absolute())
+                if line_ruler_out_dir is not None:
+                    line_crop = render_staff_ruler_overlay(
+                        scan, page, mid, scale=scale, pad_x=pad_x, pad_y=pad_y,
+                        label_mode="line_number",
+                    )
+                    line_dest = line_ruler_out_dir / f"{line_ruler_prefix}_{index:03d}.png"
+                    line_crop.save(line_dest)
+                    line_pngs[mid] = str(line_dest.absolute())
             except Exception as exc:
                 errors[mid] = str(exc)
     except Exception as exc:

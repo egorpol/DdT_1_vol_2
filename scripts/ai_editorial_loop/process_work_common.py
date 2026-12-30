@@ -6,8 +6,10 @@ and `.venv/bin/python` pytest suites can both import this module directly.
 from __future__ import annotations
 
 import ast
+import asyncio
 import inspect
 import json
+import math
 import os
 import re
 import subprocess
@@ -27,10 +29,261 @@ from edition_pipeline.edition_config import EditionConfig, load_edition_config
 from edition_pipeline.fingerprints import sha256_file
 from edition_pipeline.ledger import LEDGER_FILENAME, verify_ledger_chain
 from edition_pipeline.receipts import atomic_write_bytes, atomic_write_json
+from edition_pipeline.telemetry import TOKEN_KEYS, add_token_breakdowns, build_child_call_record, zero_token_breakdown
 from edition_pipeline.work_spec import validate_cross_page_ties
 
 _STAFF_MENTION_RE = re.compile(r"(?:\bstaff\s*|\bs)(\d+)\b", re.I)
 _STRAY_CONTROL_TAGS = ("dir", "dynam", "fermata", "artic", "hairpin")
+_SYSTEM_HEADING_RE = re.compile(r"^## System (\d+)\b([^\n]*)$", re.M)
+_MEASURE_HEADING_RE = re.compile(r"^### m\.([^\s(]+)\s*\(`([^`]+)`[^\n]*$", re.M)
+
+
+class AgentTimeoutError(RuntimeError):
+    """Raised when a single child agent exceeds its per-call wall-clock timeout."""
+
+
+async def run_with_agent_timeout(
+    run_fn: Any,
+    *,
+    timeout_seconds: float,
+    with_budget_fn: Any = None,
+    budget_exceeded_cls: type[BaseException] | None = None,
+) -> Any:
+    """Run an async zero-arg child-agent factory under an optional wall-clock timeout.
+
+    Uses Antigravity's ``with_budget(..., max_seconds=...)`` when available (binding any
+    agent created inside ``run_fn`` to that scope), falling back to ``asyncio.wait_for``.
+    Never swallows ``asyncio.CancelledError`` or outer ``BudgetExceeded`` exceptions.
+    """
+    limit = float(timeout_seconds or 0)
+    if limit <= 0:
+        return await run_fn()
+    if with_budget_fn is not None:
+        exc_types = (budget_exceeded_cls,) if budget_exceeded_cls is not None else ()
+        try:
+            return await with_budget_fn(run_fn, max_seconds=limit)
+        except exc_types as exc:
+            raise AgentTimeoutError(f"Agent exceeded wall-clock timeout ({limit:g}s): {exc}") from exc
+    try:
+        return await asyncio.wait_for(run_fn(), timeout=limit)
+    except asyncio.TimeoutError as exc:
+        raise AgentTimeoutError(f"Agent exceeded wall-clock timeout ({limit:g}s)") from exc
+
+
+def _parse_system_block(system_md: str) -> tuple[int, str, list[tuple[str, str, str]]]:
+    """Return (system_no, system_preamble_without_measures, [(measure_n, measure_id, block_text)])."""
+    m_sys = _SYSTEM_HEADING_RE.search(system_md)
+    if not m_sys:
+        raise ValueError("Slice markdown missing '## System N' heading")
+    sys_no = int(m_sys.group(1))
+    matches = list(_MEASURE_HEADING_RE.finditer(system_md))
+    if not matches:
+        return sys_no, system_md.strip(), []
+    preamble = system_md[:matches[0].start()].strip()
+    blocks: list[tuple[str, str, str]] = []
+    for idx, match in enumerate(matches):
+        end = matches[idx + 1].start() if idx + 1 < len(matches) else len(system_md)
+        blocks.append((match.group(1).strip(), match.group(2).strip(), system_md[match.start():end].strip()))
+    return sys_no, preamble, blocks
+
+
+def _rewrite_system_count(preamble: str, count: int) -> str:
+    return re.sub(r"^(## System \d+)\s*\(\d+\s+measures?\)", rf"\1 ({count} measures)", preamble, count=1, flags=re.M)
+
+
+def split_blind_slice_markdown(slice_md: str, *, max_bars: int = 0) -> list[dict[str, Any]]:
+    """Split a Stage 3a slice markdown into balanced chunks by system or by measure.
+
+    - ``max_bars <= 0`` (bisect mode for split-on-timeout): splits into 2 balanced halves
+      (by systems if >=2 systems, otherwise by measures within the single system).
+    - ``max_bars > 0`` (chunk mode): splits any system with > max_bars measures into
+      balanced chunks of at most ``max_bars`` measures each.
+    """
+    parts = re.split(r"(?=^## System \d+\b)", slice_md, flags=re.M)
+    header = parts[0].strip()
+    sys_sections = [p.strip() for p in parts[1:] if p.strip()]
+    if not sys_sections:
+        raise ValueError("No system sections found in slice markdown")
+
+    parsed = [_parse_system_block(sec) for sec in sys_sections]
+
+    def _chunk_from_systems(items: list[tuple[int, str, list[tuple[str, str, str]]]]) -> dict[str, Any]:
+        md_parts = [header] if header else []
+        mids: list[str] = []
+        mns: list[str] = []
+        sys_nums: list[int] = []
+        for sys_no, preamble, blocks in items:
+            sys_nums.append(sys_no)
+            sec_lines = [_rewrite_system_count(preamble, len(blocks))]
+            for mn, mid, blk in blocks:
+                mns.append(mn)
+                mids.append(mid)
+                sec_lines.append(blk)
+            md_parts.append("\n\n".join(sec_lines))
+        label = (
+            f"Sys {sys_nums[0]}-{sys_nums[-1]}"
+            if len(sys_nums) > 1 or not mns
+            else f"Sys {sys_nums[0]} m.{mns[0]}-{mns[-1]}"
+        )
+        return {
+            "markdown": "\n\n".join(md_parts),
+            "measure_ids": mids,
+            "measure_ns": mns,
+            "systems": sys_nums,
+            "part_label": label,
+        }
+
+    if max_bars <= 0:
+        if len(parsed) >= 2:
+            mid = math.ceil(len(parsed) / 2)
+            return [_chunk_from_systems(parsed[:mid]), _chunk_from_systems(parsed[mid:])]
+        sys_no, preamble, blocks = parsed[0]
+        if len(blocks) < 2:
+            return [_chunk_from_systems(parsed)]
+        mid = math.ceil(len(blocks) / 2)
+        return [
+            _chunk_from_systems([(sys_no, preamble, blocks[:mid])]),
+            _chunk_from_systems([(sys_no, preamble, blocks[mid:])]),
+        ]
+
+    chunks: list[dict[str, Any]] = []
+    for sys_no, preamble, blocks in parsed:
+        n = len(blocks)
+        if n <= max_bars:
+            chunks.append(_chunk_from_systems([(sys_no, preamble, blocks)]))
+            continue
+        k = math.ceil(n / max_bars)
+        base, rem = divmod(n, k)
+        pos = 0
+        for idx in range(k):
+            size = base + (1 if idx < rem else 0)
+            chunks.append(_chunk_from_systems([(sys_no, preamble, blocks[pos:pos + size])]))
+            pos += size
+    return chunks
+
+
+def merge_blind_slice_results(
+    parts: list[dict[str, Any]],
+    *,
+    expected_measure_ids: list[str],
+    expected_systems: list[int],
+    expected_stem: str,
+    expected_page: int,
+) -> dict[str, Any]:
+    """Merge validated blind Stage 3a sub-slice results into one unified slice payload."""
+    by_id: dict[str, dict[str, Any]] = {}
+    for part in parts:
+        for meas in part.get("measures") or []:
+            if not isinstance(meas, dict):
+                continue
+            mid = str(meas.get("measure_id") or "")
+            if not mid:
+                continue
+            if mid in by_id:
+                raise RuntimeError(f"Duplicate measure_id {mid!r} when merging Stage 3a sub-slices")
+            by_id[mid] = meas
+    missing = [mid for mid in expected_measure_ids if mid not in by_id]
+    if missing:
+        raise RuntimeError(f"Merged Stage 3a sub-slices missing measure_id(s): {missing}")
+    ordered_measures = [by_id[mid] for mid in expected_measure_ids]
+    extra = [mid for mid in by_id if mid not in set(expected_measure_ids)]
+    if extra:
+        raise RuntimeError(f"Merged Stage 3a sub-slices had unexpected measure_id(s): {extra}")
+
+    m1_in: list[str] = []
+    last_out: list[str] = []
+    summaries: list[str] = []
+    for part in parts:
+        edge = part.get("page_edge_ties") or {}
+        for item in edge.get("m1_incoming") or []:
+            text = str(item).strip()
+            if text and text not in m1_in:
+                m1_in.append(text)
+        for item in edge.get("last_bar_outgoing") or []:
+            text = str(item).strip()
+            if text and text not in last_out:
+                last_out.append(text)
+        summ = str(part.get("summary") or "").strip()
+        if summ:
+            summaries.append(summ)
+
+    return {
+        "bsb_stem": expected_stem,
+        "page": int(expected_page),
+        "systems_audited": sorted(int(s) for s in expected_systems),
+        "bars_checked": len(ordered_measures),
+        "page_edge_ties": {
+            "m1_incoming": m1_in,
+            "last_bar_outgoing": last_out,
+        },
+        "measures": ordered_measures,
+        "summary": " | ".join(summaries),
+    }
+
+
+def merge_child_telemetry_records(
+    records: list[dict[str, Any]],
+    *,
+    stage: str,
+    unit_id: str,
+    scope_id: str,
+    round_label: str,
+    role: str,
+    model: str,
+    model_revision: str | None,
+    parent_conversation_id: str | None,
+    parent_step_index: int | None,
+    status: str = "ok",
+) -> dict[str, Any]:
+    """Combine sub-slice child call telemetry records into one slice-level record."""
+    if len(records) == 1 and records[0].get("status") == status:
+        return records[0]
+    totals = zero_token_breakdown()
+    any_recorded = False
+    image_count = 0
+    image_breakdown: dict[str, int] = {}
+    wall_sum = 0.0
+    started_vals: list[str] = []
+    finished_vals: list[str] = []
+    cids: list[str] = []
+    for rec in records:
+        tok = rec.get("tokens") or {}
+        if tok.get("tokens_recorded"):
+            any_recorded = True
+        totals = add_token_breakdowns(totals, tok)
+        image_count += int(rec.get("image_count") or 0)
+        for k, v in (rec.get("image_breakdown") or {}).items():
+            image_breakdown[k] = image_breakdown.get(k, 0) + int(v or 0)
+        wall_sum += float(rec.get("wall_seconds") or 0.0)
+        if rec.get("started_utc"):
+            started_vals.append(str(rec["started_utc"]))
+        if rec.get("finished_utc"):
+            finished_vals.append(str(rec["finished_utc"]))
+        if rec.get("conversation_id"):
+            cids.append(str(rec["conversation_id"]))
+    tokens_out = {**{k: int(totals[k]) for k in TOKEN_KEYS}, "tokens_recorded": any_recorded}
+    merged = build_child_call_record(
+        stage=stage,
+        unit_id=unit_id,
+        scope_id=scope_id,
+        round_label=round_label,
+        role=role,
+        model=model,
+        model_revision=model_revision,
+        conversation_id=cids[-1] if cids else None,
+        parent_conversation_id=parent_conversation_id,
+        parent_step_index=parent_step_index,
+        tokens=tokens_out,
+        image_count=image_count,
+        image_breakdown=image_breakdown,
+        wall_seconds=wall_sum,
+        started_utc=min(started_vals) if started_vals else None,
+        finished_utc=max(finished_vals) if finished_vals else None,
+        status=status,
+    )
+    merged["sub_calls"] = records
+    merged["sub_conversation_ids"] = cids
+    return merged
 
 
 def parse_printed_json(lines: list[str]) -> dict[str, Any]:

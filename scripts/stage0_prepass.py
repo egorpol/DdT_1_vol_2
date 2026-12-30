@@ -1152,18 +1152,24 @@ def add_staff_ruler_crops(
     unruled = dict(facs_crops["measure_pngs"])
     facs_crops["unruled_measure_pngs"] = unruled
     facs_crops["ruler_measure_pngs"] = {}
+    facs_crops["line_ruler_measure_pngs"] = {}
     facs_crops["staff_ruler"] = {"enabled": enabled}
     if not enabled:
         return
 
     from ai_editorial_loop.notehead_geometry import render_page_staff_ruler_crops
 
+    line_dir = out_dir.parent.parent / "facs_ruler_lines" / out_dir.name
+    line_prefix = f"{prefix[:-6]}_line_ruler" if prefix.endswith("_ruler") else f"{prefix}_lines"
     result = render_page_staff_ruler_crops(
         img_path, mei_path, zone_systems, out_dir, prefix=prefix,
         scale=stage0.staff_ruler_scale, pad_x=stage0.staff_ruler_pad_x, pad_y=stage0.staff_ruler_pad_y,
+        line_ruler_out_dir=line_dir, line_ruler_prefix=line_prefix,
     )
     ruler = result.pop("measure_pngs")
+    line_ruler = result.pop("line_ruler_measure_pngs", {})
     facs_crops["ruler_measure_pngs"] = ruler
+    facs_crops["line_ruler_measure_pngs"] = line_ruler
     facs_crops["measure_pngs"] = {**unruled, **ruler}
     facs_crops["staff_ruler"].update(result)
 

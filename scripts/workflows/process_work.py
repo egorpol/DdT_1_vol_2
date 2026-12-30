@@ -67,7 +67,11 @@ MAX_ROUNDS = int(args.get("max_rounds", 3))
 PASS2_MAX_ROUNDS = int(args.get("pass2_max_rounds", 2))
 MAX_PARALLEL_PAGES = int(args.get("max_parallel_pages", 3))
 MAX_SYSTEMS_PER_SLICE = int(args.get("max_systems_per_slice", 1 if EDITION_CONFIG.vocal else 0))
+MAX_BARS_PER_SLICE = int(args.get("max_bars_per_slice", 4 if EDITION_CONFIG.vocal else 0))
 MAX_AUDIT_SYSTEMS = int(args.get("max_audit_systems", 2))
+AGENT_TIMEOUT_SECONDS = int(args.get("agent_timeout_seconds", 600))
+AUTO_SPLIT_ON_TIMEOUT = bool(args.get("auto_split_on_timeout", True))
+STAGE3_RULER_MODE = str(args.get("stage3_ruler_mode", "line_numbers" if EDITION_CONFIG.vocal else "none"))
 STAGE3A_MODE = str(args.get("stage3a_mode", "blind"))
 BATCH_SIZE = int(args.get("batch_size", 8))
 INCLUDE_MINOR = bool(args.get("include_minor", True))
@@ -144,6 +148,8 @@ async def run_end_to_end() -> dict:
         "max_parallel_pages": MAX_PARALLEL_PAGES,
         "model": MODEL,
         "resume": RESUME,
+        "agent_timeout_seconds": AGENT_TIMEOUT_SECONDS,
+        "stage3_ruler_mode": STAGE3_RULER_MODE,
     }
     if MODEL_REVISION is not None:
         stage2_args["model_revision"] = MODEL_REVISION
@@ -182,6 +188,9 @@ async def run_end_to_end() -> dict:
         "model": MODEL,
         "resume": RESUME,
         "max_systems_per_slice": MAX_SYSTEMS_PER_SLICE,
+        "max_bars_per_slice": MAX_BARS_PER_SLICE,
+        "agent_timeout_seconds": AGENT_TIMEOUT_SECONDS,
+        "auto_split_on_timeout": AUTO_SPLIT_ON_TIMEOUT,
     }
     if MODEL_REVISION is not None:
         stage3a_args["model_revision"] = MODEL_REVISION
@@ -222,6 +231,7 @@ async def run_end_to_end() -> dict:
         "mode": "blind_comparison" if STAGE3A_MODE == "blind" else "anchored",
         "model": MODEL,
         "resume": RESUME,
+        "agent_timeout_seconds": AGENT_TIMEOUT_SECONDS,
     }
     if MODEL_REVISION is not None:
         stage3b_args["model_revision"] = MODEL_REVISION
@@ -328,6 +338,7 @@ async def run_end_to_end() -> dict:
         "commit_ledger": COMMIT_PASS2_LEDGER,
         "skip_audit": SKIP_PASS2_AUDIT,
         "resume": RESUME,
+        "agent_timeout_seconds": AGENT_TIMEOUT_SECONDS,
     }
     if MODEL_REVISION is not None:
         pass2_args["model_revision"] = MODEL_REVISION

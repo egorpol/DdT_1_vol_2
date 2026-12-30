@@ -244,6 +244,7 @@ def build_page_system_bundles(
     facs_sys_by_num = {s["system"]: s for s in (facs_crops or {}).get("systems", [])}
     unruled_meas_pngs = (facs_crops or {}).get("unruled_measure_pngs")
     ruler_meas_pngs = (facs_crops or {}).get("ruler_measure_pngs") or {}
+    line_ruler_meas_pngs = (facs_crops or {}).get("line_ruler_measure_pngs") or {}
     facs_meas_pngs = (facs_crops or {}).get("measure_pngs", {})
     verovio_sys_by_num = {s["system"]: s for s in (verovio_crops or {}).get("systems", [])}
     verovio_meas_pngs = (verovio_crops or {}).get("measure_pngs", {})
@@ -338,6 +339,8 @@ def build_page_system_bundles(
                     "facs_measure_has_ruler": mid in ruler_meas_pngs,
                     **({"facs_measure_unruled_png": unruled_meas_pngs.get(mid) or unruled_meas_pngs.get(z["zone_id"])}
                        if unruled_meas_pngs is not None else {}),
+                    **({"facs_measure_line_ruler_png": line_ruler_meas_pngs.get(mid) or line_ruler_meas_pngs.get(z["zone_id"])}
+                       if line_ruler_meas_pngs and (mid in line_ruler_meas_pngs or z["zone_id"] in line_ruler_meas_pngs) else {}),
                 },
             })
 

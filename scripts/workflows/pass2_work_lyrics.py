@@ -22,6 +22,7 @@ if str(ROOT / "scripts") not in sys.path:
 
 from ai_editorial_loop.lyric_lint import MEI, XML_ID
 from ai_editorial_loop.op_registry import validate_ops
+from ai_editorial_loop.process_work_common import run_with_agent_timeout
 from ai_editorial_loop.pass2_lyrics_common import (
     PASS2_AUDIT_SCHEMA, PASS2_SYSTEM_SCHEMA, PASS2_WORKFLOW_VERSION,
     build_pass2_audit_prompt, build_pass2_retry_prompt, build_pass2_round1_prompt,
@@ -44,6 +45,7 @@ OUT = ROOT / args.get("out_dir", f"validation/runs/{WORK_KEY}/pass2")
 MAX_ROUNDS = int(args.get("max_rounds", 2))
 MAX_PARALLEL = int(args.get("max_parallel_pages", 3))
 MAX_AUDIT_SYSTEMS = int(args.get("max_audit_systems", 2))
+AGENT_TIMEOUT_SECONDS = int(args.get("agent_timeout_seconds", 900))
 RESUME = bool(args.get("resume", True))
 COMMIT = bool(args.get("commit_ledger", True))
 COMMIT_PARTIAL = args.get("commit_partial") is True
@@ -65,6 +67,10 @@ try:
     TOKENS_USED_FN = tokens_used
 except NameError:
     TOKENS_USED_FN = None
+try:
+    WITH_BUDGET_FN = with_budget
+except NameError:
+    WITH_BUDGET_FN = None
 try:
     PARENT_CONVERSATION_ID = CONVERSATION_ID
 except NameError:
@@ -139,25 +145,38 @@ async def agent_call(unit, scope, round_label, prompt, instructions, schema, mod
     start, utc_start = time.monotonic(), utc_now()
     result = error = handle = before = None
     role = f"{stage} {unit} ({scope})"
-    try:
-        handle = agent(instructions, schema=schema, role=role, model=model)
-        if callable(handle):
-            before = read_agent_tokens(handle, tokens_used_fn=TOKENS_USED_FN)
-            result = await handle(prompt)
-        elif inspect.isawaitable(handle):
+    call_state = {"handle": None, "before": None}
+
+    async def _invoke():
+        h = agent(instructions, schema=schema, role=role, model=model)
+        call_state["handle"] = h
+        if callable(h):
+            call_state["before"] = read_agent_tokens(h, tokens_used_fn=TOKENS_USED_FN)
+            return await h(prompt)
+        if inspect.isawaitable(h):
             # Some test runtimes expose one-shot agents instead of conversation handles.
-            if inspect.iscoroutine(handle):
-                handle.close()
-            handle = agent(f"{instructions}\n\n{prompt}", schema=schema, role=role, model=model)
-            result = await handle
-        else:
-            raise TypeError("Pass 2 agent must return a callable handle or awaitable")
+            if inspect.iscoroutine(h):
+                h.close()
+            h2 = agent(f"{instructions}\n\n{prompt}", schema=schema, role=role, model=model)
+            call_state["handle"] = h2
+            return await h2
+        raise TypeError("Pass 2 agent must return a callable handle or awaitable")
+
+    try:
+        result = await run_with_agent_timeout(
+            _invoke,
+            timeout_seconds=AGENT_TIMEOUT_SECONDS,
+            with_budget_fn=WITH_BUDGET_FN,
+            budget_exceeded_cls=BudgetExceeded,
+        )
         validate(result)
     except BudgetExceeded:
         raise
     except Exception as exc:
         error = str(exc) or type(exc).__name__
         log(f"{role}: {error}")
+    handle = call_state["handle"]
+    before = call_state["before"]
     after = read_agent_tokens(handle, tokens_used_fn=TOKENS_USED_FN)
     record = build_child_call_record(
         stage=stage, unit_id=unit, scope_id=scope, round_label=round_label, role=role, model=model,
@@ -388,7 +407,8 @@ async def run():
         ties_path = STAGE3 / "cross_page_ties.json"
     fingerprint = sha256_json({
         "args": {key: value for key, value in args.items()
-                 if key != "resume" and not (key == "cross_page_ties" and value in (None, ""))},
+                 if key not in {"resume", "agent_timeout_seconds"}
+                 and not (key == "cross_page_ties" and value in (None, ""))},
         "workflow_version": PASS2_WORKFLOW_VERSION,
         "stage0_manifest_sha256": sha256_file(STAGE0 / "stage0_manifest.json"),
         "cross_page_ties_sha256": sha256_file(ties_path) if ties_path.is_file() else None,

@@ -41,6 +41,7 @@ from ai_editorial_loop.stage2_workflow_common import (
     run_post_stage2_position_check,
     select_manifest_units,
 )
+from ai_editorial_loop.process_work_common import run_with_agent_timeout
 from edition_pipeline.edition_config import load_edition_config
 from edition_pipeline.receipts import atomic_write_json
 from edition_pipeline.telemetry import (
@@ -67,10 +68,20 @@ MAX_ROUNDS = int(args.get("max_rounds", 3))
 MODEL = str(args.get("model", "inherit"))
 MODEL_REVISION = args.get("model_revision")
 SOFT_LINT_CAP = int(args.get("soft_lint_max_verify_rounds", 0))
+AGENT_TIMEOUT_SECONDS = int(args.get("agent_timeout_seconds", 900))
 try:
     TOKENS_USED_FN = tokens_used
 except NameError:
     TOKENS_USED_FN = None
+try:
+    WITH_BUDGET_FN = with_budget
+except NameError:
+    WITH_BUDGET_FN = None
+try:
+    BudgetExceeded
+except NameError:
+    class BudgetExceeded(Exception):
+        pass
 try:
     PARENT_CONVERSATION_ID = CONVERSATION_ID
 except NameError:
@@ -84,6 +95,7 @@ RETRY_LOW_CONFIDENCE = bool(args.get("retry_low_confidence", True)) and not bool
 MAX_PARALLEL_PAGES = int(args.get("max_parallel_pages", 3))
 RESUME = bool(args.get("resume", True))
 STAGE3_DIR = (ROOT / args["stage3_dir"]) if args.get("stage3_dir") else None
+STAGE3_RULER_MODE = str(args.get("stage3_ruler_mode", "line_numbers" if load_edition_config(ROOT).vocal else "none"))
 
 manifest_path = STAGE0_DIR / "stage0_manifest.json"
 manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -156,7 +168,12 @@ async def repair_single_unit(page_rec: dict) -> dict:
         t0 = time.monotonic()
         status = "ok"
         try:
-            result = await handle(prompt)
+            result = await run_with_agent_timeout(
+                lambda: handle(prompt),
+                timeout_seconds=AGENT_TIMEOUT_SECONDS,
+                with_budget_fn=WITH_BUDGET_FN,
+                budget_exceeded_cls=BudgetExceeded,
+            )
         except Exception:
             status = "error"
             raise
@@ -340,8 +357,10 @@ if STAGE3_DIR is not None:
     cmd = [
         PYTHON,
         str(ROOT / "scripts" / "build_stage3_audit_packet.py"),
+        "--stage0-dir", str(STAGE0_DIR),
         "--stage2-dir", str(OUT_DIR),
         "--stage3-dir", str(STAGE3_DIR),
+        "--ruler-mode", STAGE3_RULER_MODE,
     ]
     completed_ids = {outcome["unit_id"] for outcome in outcomes if outcome["completed"]}
     completed_units = [r for r in selected_units if (r.get("unit_id") or r["bsb_stem"]) in completed_ids]

@@ -48,6 +48,7 @@ from edition_pipeline.telemetry import (
     utc_now,
 )
 
+from ai_editorial_loop.process_work_common import run_with_agent_timeout
 from ai_editorial_loop.stage3_adjudication_common import (
     ADJUDICATION_SCHEMA,
     adjudicator_instructions,
@@ -83,11 +84,16 @@ ALLOW_PACKET_FALLBACK = bool(args.get("allow_packet_fallback", False))
 STRICT_BUNDLES = bool(args.get("strict_bundles", True))
 RESUME = bool(args.get("resume", True))
 MAX_PARALLEL_BATCHES = int(args.get("max_parallel_batches", 0))
+AGENT_TIMEOUT_SECONDS = int(args.get("agent_timeout_seconds", 900))
 TELEMETRY_FILENAME = str(args.get("telemetry_filename", "stage3b_telemetry.json"))
 try:
     TOKENS_USED_FN = tokens_used
 except NameError:
     TOKENS_USED_FN = None
+try:
+    WITH_BUDGET_FN = with_budget
+except NameError:
+    WITH_BUDGET_FN = None
 try:
     PARENT_CONVERSATION_ID = CONVERSATION_ID
 except NameError:
@@ -331,15 +337,28 @@ async def adjudicate_batch(index: int) -> dict:
     started = utc_now()
     t0 = time.monotonic()
     before = None
-    try:
-        handle = agent(
+    call_state = {"handle": None, "before": None}
+
+    async def _invoke():
+        h = agent(
             prompts[index],
             schema=SCHEMA,
             role=f"Stage 3b Adjudicator ({batch['batch_id']})",
             model=MODEL,
         )
-        before = read_agent_tokens(handle, tokens_used_fn=TOKENS_USED_FN)
-        result = await invoke_child(handle, prompts[index])
+        call_state["handle"] = h
+        call_state["before"] = read_agent_tokens(h, tokens_used_fn=TOKENS_USED_FN)
+        return await invoke_child(h, prompts[index])
+
+    try:
+        result = await run_with_agent_timeout(
+            _invoke,
+            timeout_seconds=AGENT_TIMEOUT_SECONDS,
+            with_budget_fn=WITH_BUDGET_FN,
+            budget_exceeded_cls=BudgetExceeded,
+        )
+        handle = call_state["handle"]
+        before = call_state["before"]
         validate_stage3b_result(result, batch)
         wall = time.monotonic() - t0
         after = read_agent_tokens(handle, tokens_used_fn=TOKENS_USED_FN)
@@ -392,6 +411,8 @@ async def adjudicate_batch(index: int) -> dict:
     except BudgetExceeded:
         raise
     except Exception as exc:
+        handle = call_state["handle"]
+        before = call_state["before"]
         wall = time.monotonic() - t0
         after = read_agent_tokens(handle, tokens_used_fn=TOKENS_USED_FN)
         images = _batch_images(batch)
