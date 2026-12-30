@@ -714,6 +714,14 @@ def workflow_code(*, definitions_only=False):
     return compile(tree, str(source), "exec", flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
 
 
+def _parse_workflow_system(prompt, heading):
+    lines = prompt.split(f"\n{heading}\n", 1)[1].splitlines()
+    system = json.loads(lines[0].removeprefix("System "))
+    rows = (line.split("\t") for line in lines[1:] if line.count("\t") == 6 and not line.startswith("note_id"))
+    by_note = {row[0]: json.loads(row[-1]) for row in rows}
+    return system, by_note
+
+
 @pytest.mark.parametrize("commit", [True, False])
 def test_workflow_retries_audits_and_resumes(tmp_path, pass2_work, capsys, commit):
     stage0, _, stage3, _, units = pass2_work
@@ -731,10 +739,9 @@ def test_workflow_retries_audits_and_resumes(tmp_path, pass2_work, capsys, commi
             turns.append(prompt)
             respond.usage = {"input_tokens": 15, "output_tokens": 4}
             if schema == PASS2_AUDIT_SCHEMA:
-                bundles = json.loads(prompt.split("\nSystems\n")[-1])
-                unit = bundles[0]["unit_id"]
+                bundle, by_note = _parse_workflow_system(prompt, "Systems")
+                unit = bundle["unit_id"]
                 active, idle = ("n1", "n2") if unit == units[0] else ("n4", "n3")
-                by_note = {n["note_id"]: n["existing_syl"] for n in _bundle_notes(bundles[0])}
                 assert by_note[idle] == []
                 assert by_note[active] == [
                     {"text": "Be", "wordpos": "i", "con": "d", "verse_n": "1", "fontstyle": "italic"}
@@ -744,7 +751,7 @@ def test_workflow_retries_audits_and_resumes(tmp_path, pass2_work, capsys, commi
                 ops = [set_syl("n4", "atus.", "t")] if unit == units[1] else []
                 return {"unit_id": unit, "systems_audited": [1], "verified_clean": not ops,
                         "findings": [{"note_id": " #n4 "}] if ops else [], "ops": ops, "summary": ""}
-            bundle = json.loads(prompt.split("\nSystem bundle\n")[-1])
+            bundle, _ = _parse_workflow_system(prompt, "System bundle")
             if bundle["unit_id"] == units[0]:
                 result = system_result(1, "m27", "n1", "Be", "i", con="d")
                 result["measures"][0]["syllables"][0]["fontstyle"] = "italic"
@@ -820,7 +827,7 @@ def test_workflow_does_not_commit_partial_work_without_opt_in(pass2_work, capsys
 
     def agent(_, **_options):
         async def respond(prompt):
-            bundle = json.loads(prompt.split("\nSystem bundle\n")[-1])
+            bundle, _ = _parse_workflow_system(prompt, "System bundle")
             if bundle["unit_id"] == units[0]:
                 return system_result(1, "m27", "n1", "Beatus", "s")
             return system_result(1, "m28", "n3", "vir", "s")  # A tied continuation.

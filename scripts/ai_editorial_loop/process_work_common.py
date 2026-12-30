@@ -14,6 +14,7 @@ import os
 import re
 import subprocess
 import xml.etree.ElementTree as ET
+from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
@@ -26,13 +27,17 @@ from edition_pipeline.cross_page_ties import (
     _parent_map,
 )
 from edition_pipeline.edition_config import EditionConfig, load_edition_config
-from edition_pipeline.fingerprints import sha256_file
+from edition_pipeline.fingerprints import sha256_file, sha256_json
 from edition_pipeline.ledger import LEDGER_FILENAME, verify_ledger_chain
 from edition_pipeline.receipts import atomic_write_bytes, atomic_write_json
 from edition_pipeline.telemetry import TOKEN_KEYS, add_token_breakdowns, build_child_call_record, zero_token_breakdown
 from edition_pipeline.work_spec import validate_cross_page_ties
 
 _STAFF_MENTION_RE = re.compile(r"(?:\bstaff\s*|\bs)(\d+)\b", re.I)
+_NEGATED_TIE_RE = re.compile(
+    r"\b(?:none|untied|no\s+(?:(?:incoming|outgoing|visible|cross.page)\s+)*ties?\b"
+    r"|not\s+(?:visibly\s+)?tied\b|ties?\s+(?:not\s+visible|absent))\b", re.I,
+)
 _STRAY_CONTROL_TAGS = ("dir", "dynam", "fermata", "artic", "hairpin")
 _SYSTEM_HEADING_RE = re.compile(r"^## System (\d+)\b([^\n]*)$", re.M)
 _MEASURE_HEADING_RE = re.compile(r"^### m\.([^\s(]+)\s*\(`([^`]+)`[^\n]*$", re.M)
@@ -42,12 +47,46 @@ class AgentTimeoutError(RuntimeError):
     """Raised when a single child agent exceeds its per-call wall-clock timeout."""
 
 
+def parse_bool_arg(args: dict, key: str, default: bool) -> bool:
+    value = args.get(key, default)
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        value = value.strip().lower()
+        if value in {"true", "1", "yes"}:
+            return True
+        if value in {"false", "0", "no"}:
+            return False
+    raise ValueError(f"{key} must be a boolean or true/false, 1/0, yes/no")
+
+
+def resolve_model_revision(
+    model: str, explicit_revision: str | None = None, *,
+    parent_conversation_id: str | None = None, cost_runner: Any = None,
+) -> str | None:
+    if isinstance(explicit_revision, str) and explicit_revision.strip():
+        return explicit_revision.strip()
+    if not parent_conversation_id or (model != "inherit" and cost_runner is None):
+        return None
+    from edition_pipeline.telemetry import _default_cost_runner, _revision_from_cost
+    try:
+        payload = (cost_runner or _default_cost_runner)(parent_conversation_id)
+        revision = payload if isinstance(payload, str) else _revision_from_cost(payload)
+        revision = revision.strip() if revision else ""
+        if revision and "," not in revision and revision not in {"inherit", "pro", "flash", "flash_lite"}:
+            return revision
+    except (OSError, LookupError, ValueError, TypeError, RuntimeError, subprocess.SubprocessError):
+        pass
+    return None
+
+
 async def run_with_agent_timeout(
     run_fn: Any,
     *,
     timeout_seconds: float,
     with_budget_fn: Any = None,
     budget_exceeded_cls: type[BaseException] | None = None,
+    max_call_tokens: int = 0,
 ) -> Any:
     """Run an async zero-arg child-agent factory under an optional wall-clock timeout.
 
@@ -56,16 +95,42 @@ async def run_with_agent_timeout(
     Never swallows ``asyncio.CancelledError`` or outer ``BudgetExceeded`` exceptions.
     """
     limit = float(timeout_seconds or 0)
+    exc_types = (budget_exceeded_cls,) if budget_exceeded_cls is not None else ()
+    if with_budget_fn is not None:
+        options = {"max_seconds": limit} if limit > 0 else {}
+        if max_call_tokens > 0:
+            try:
+                inspect.signature(with_budget_fn).bind(run_fn, **options, max_tokens=max_call_tokens)
+            except (TypeError, ValueError):
+                pass
+            else:
+                options["max_tokens"] = max_call_tokens
+        if options:
+            inner_exc = None
+
+            async def invoke():
+                nonlocal inner_exc
+                try:
+                    return await run_fn()
+                except exc_types as exc:
+                    inner_exc = exc
+                    raise
+
+            try:
+                return await with_budget_fn(invoke, **options)
+            except exc_types as exc:
+                if exc is inner_exc:
+                    raise
+                if "max_tokens" in options:
+                    timeout = f"timeout={limit:g}s, " if limit > 0 else ""
+                    raise AgentTimeoutError(f"Agent exceeded per-call budget ({timeout}max_tokens={max_call_tokens}): {exc}") from exc
+                raise AgentTimeoutError(f"Agent exceeded wall-clock timeout ({limit:g}s): {exc}") from exc
     if limit <= 0:
         return await run_fn()
-    if with_budget_fn is not None:
-        exc_types = (budget_exceeded_cls,) if budget_exceeded_cls is not None else ()
-        try:
-            return await with_budget_fn(run_fn, max_seconds=limit)
-        except exc_types as exc:
-            raise AgentTimeoutError(f"Agent exceeded wall-clock timeout ({limit:g}s): {exc}") from exc
     try:
         return await asyncio.wait_for(run_fn(), timeout=limit)
+    except exc_types:
+        raise
     except asyncio.TimeoutError as exc:
         raise AgentTimeoutError(f"Agent exceeded wall-clock timeout ({limit:g}s)") from exc
 
@@ -190,19 +255,22 @@ def merge_blind_slice_results(
     if extra:
         raise RuntimeError(f"Merged Stage 3a sub-slices had unexpected measure_id(s): {extra}")
 
-    m1_in: list[str] = []
-    last_out: list[str] = []
+    m1_in: list[Any] = []
+    last_out: list[Any] = []
     summaries: list[str] = []
     for part in parts:
         edge = part.get("page_edge_ties") or {}
-        for item in edge.get("m1_incoming") or []:
-            text = str(item).strip()
-            if text and text not in m1_in:
-                m1_in.append(text)
-        for item in edge.get("last_bar_outgoing") or []:
-            text = str(item).strip()
-            if text and text not in last_out:
-                last_out.append(text)
+        ids = {m.get("measure_id") for m in part.get("measures") or [] if isinstance(m, dict)}
+        if expected_measure_ids:
+            for mid, key, target in (
+                (expected_measure_ids[0], "m1_incoming", m1_in),
+                (expected_measure_ids[-1], "last_bar_outgoing", last_out),
+            ):
+                if mid in ids:
+                    for item in edge.get(key) or []:
+                        item = item.strip() if isinstance(item, str) else item
+                        if item and item not in target:
+                            target.append(item)
         summ = str(part.get("summary") or "").strip()
         if summ:
             summaries.append(summ)
@@ -356,8 +424,103 @@ async def run_subworkflow_script(
     return parse_printed_json(captured), "\n".join(captured)
 
 
-def stage3_has_pending_review(patch_plan: dict[str, Any]) -> tuple[bool, list[str]]:
+def _stage3_review_items(plan: dict[str, Any]) -> list[dict[str, Any]]:
+    if "review_items" in plan:
+        return plan["review_items"]
+    # Older plans only identify the measure on escalation records and some ops.
+    items = {}
+    for entry in plan.get("escalations") or []:
+        items[entry.get("stem"), entry.get("measure_id")] = {**entry, "proposed_ops": []}
+    for stem, ops in (plan.get("proposed_ops_by_unit") or {}).items():
+        for op in ops:
+            mid = op.get("measure_id")
+            item = items.setdefault((stem, mid), {"stem": stem, "measure_id": mid, "proposed_ops": []})
+            item["proposed_ops"].append(op)
+    for tie in plan.get("proposed_cross_page_ties") or []:
+        stem, mid = tie.get("stem"), tie.get("measure_id")
+        item = items.setdefault((stem, mid), {"stem": stem, "measure_id": mid, "proposed_ops": []})
+        item["proposed_ops"].append({
+            "op": "add_cross_page_tie",
+            **{k: v for k, v in tie.items() if k not in {"stem", "measure_id"}},
+        })
+    return list(items.values())
+
+
+def _stage3_editor_resolutions(plan: dict[str, Any], stage3_dir: Path):
+    from ai_editorial_loop.op_registry import validate_ops
+
+    items = _stage3_review_items(plan)
+    path = stage3_dir / "decisions.json"
+    if not path.is_file():
+        return [], [f"Stage 3b review required for {item.get('stem')} / {item.get('measure_id')}" for item in items]
+    data = json.loads(path.read_bytes())
+    decisions = data.get("decisions") if isinstance(data, dict) else data
+    if not isinstance(decisions, list):
+        raise ValueError(f"{path} must contain a list of editor decisions")
+    by_measure = {}
+    for decision in decisions:
+        if not isinstance(decision, dict):
+            raise ValueError(f"{path}: each editor decision must be an object")
+        key = (decision.get("stem"), decision.get("measure_id"))
+        if not all(isinstance(part, str) and part for part in key) or key in by_measure:
+            raise ValueError(f"{path}: expected unique decisions keyed by stem and measure_id")
+        by_measure[key] = decision
+
+    resolved, reasons = [], []
+    plan_hash = sha256_json(plan)
+    for item in items:
+        key = item.get("stem"), item.get("measure_id")
+        label = f"{key[0]} / {key[1]}"
+        decision = by_measure.get(key)
+        if decision is None:
+            reasons.append(f"Stage 3b review required for {label}")
+            continue
+        hashes = {
+            "plan_sha256": {plan_hash, sha256_json({k: v for k, v in item.items() if k != "plan_sha256"})},
+            "readings_sha256": {item.get("readings_sha256")},
+            "evidence_sha256": {item.get("evidence_sha256")},
+        }
+        supplied = {field: decision[field] for field in hashes if field in decision}
+        if not supplied or any(
+            not isinstance(value, str) or not re.fullmatch(r"[a-f0-9]{64}", value)
+            or value not in hashes[field] for field, value in supplied.items()
+        ):
+            reasons.append(f"Stale Stage 3b editor decision for {label}: review hash differs or is missing")
+            continue
+        disposition = decision.get("disposition")
+        if disposition in ("keep_stage2", "waived"):
+            resolved.append((key, []))
+            continue
+        ops = item.get("proposed_ops") if disposition == "apply_proposed" else decision.get("ops")
+        try:
+            if disposition not in ("apply_proposed", "custom_ops") or not ops:
+                raise ValueError("expected a valid disposition with executable ops")
+            for op in ops:
+                scope = "cross_page" if op.get("op") == "add_cross_page_tie" else "page"
+                validate_ops([op], stage="stage3b", scope=scope)
+                if op.get("measure_id", key[1]) != key[1]:
+                    raise ValueError("op targets a different measure")
+        except (ValueError, TypeError, AttributeError) as exc:
+            reasons.append(f"Invalid Stage 3b editor decision for {label}: {exc}")
+            continue
+        resolved.append((key, ops))
+    review_keys = {(item.get("stem"), item.get("measure_id")) for item in items}
+    for escalation in plan.get("escalations") or []:
+        key = escalation.get("stem"), escalation.get("measure_id")
+        if key not in review_keys:
+            label = " / ".join(str(part) for part in key if part is not None) or "whole work"
+            detail = escalation.get("evidence") or escalation.get("escalation_reason") or "unresolved escalation"
+            reasons.append(f"Stage 3b escalation requires review for {label}: {detail}")
+    return resolved, reasons
+
+
+def stage3_has_pending_review(
+    patch_plan: dict[str, Any], *, stage3_dir: Path | None = None,
+) -> tuple[bool, list[str]]:
     """Return (needs_review, reasons) for a Stage 3b patch plan."""
+    if stage3_dir is not None and (stage3_dir / "decisions.json").is_file():
+        _, reasons = _stage3_editor_resolutions(patch_plan, stage3_dir)
+        return bool(reasons), reasons
     reasons: list[str] = []
     escalations = list(patch_plan.get("escalations") or [])
     if escalations:
@@ -374,6 +537,26 @@ def stage3_has_pending_review(patch_plan: dict[str, Any]) -> tuple[bool, list[st
     return bool(reasons), reasons
 
 
+def apply_stage3_editor_decisions(patch_plan: dict[str, Any], *, stage3_dir: Path) -> dict[str, Any]:
+    """Return the executable plan, keeping the adjudicator's receipt artifacts intact."""
+    if not (stage3_dir / "decisions.json").is_file():
+        return patch_plan
+    resolved, _ = _stage3_editor_resolutions(patch_plan, stage3_dir)
+    effective = deepcopy(patch_plan)
+    ops_by_unit = effective.setdefault("ops_by_unit", {})
+    ops_files = effective.setdefault("per_unit_ops_files", {})
+    editor_ties = effective.setdefault("editor_cross_page_ties", [])
+    for (stem, _), ops in sorted(resolved):
+        for op in ops:
+            if op["op"] == "add_cross_page_tie":
+                editor_ties.append({k: v for k, v in op.items() if k != "op" and v is not None})
+            elif op not in ops_by_unit.setdefault(stem, []):
+                ops_by_unit[stem].append(op)
+                digest = sha256_json(ops_by_unit[stem])
+                ops_files[stem] = str(stage3_dir / "editor_ops" / f"{stem}_{digest}.json")
+    return effective
+
+
 def initialize_and_apply_stage3_units(
     *,
     root: Path,
@@ -385,6 +568,7 @@ def initialize_and_apply_stage3_units(
     patch_plan: dict[str, Any],
     author: str = "stage3b_adjudicate_findings",
     model_revision: str | None = None,
+    allow_overwrite_divergent: bool = False,
 ) -> dict[str, Any]:
     """Idempotently initialize Stage 3 MEIs from Stage 2 and apply accepted Stage 3b ops via ledger."""
     root = Path(root)
@@ -413,6 +597,16 @@ def initialize_and_apply_stage3_units(
         stage2_sha = sha256_file(stage2_mei)
         ops_list = list(ops_by_unit.get(uid) or [])
         prior = existing_by_unit[uid]
+        ops_path = root / per_unit_ops_files[uid] if per_unit_ops_files.get(uid) else (stage3_dir / f"stage3_ops_{uid}.json")
+        if ops_path.is_file():
+            try:
+                stored = json.loads(ops_path.read_bytes())
+                if isinstance(stored, dict) and stored.get("stem") == uid:
+                    stored = stored.get("ops")
+                if sha256_json(stored) != sha256_json(ops_list):
+                    raise ValueError("canonical JSON differs")
+            except (OSError, ValueError, TypeError) as exc:
+                raise RuntimeError(f"{uid}: ops file {ops_path} differs from the Stage 3 patch plan") from exc
 
         if prior:
             if not stage3_mei.is_file():
@@ -442,7 +636,10 @@ def initialize_and_apply_stage3_units(
             }
             continue
 
-        if not stage3_mei.is_file() or sha256_file(stage3_mei) != stage2_sha:
+        divergent = stage3_mei.is_file() and sha256_file(stage3_mei) != stage2_sha
+        if divergent and not allow_overwrite_divergent:
+            raise RuntimeError(f"{uid}: refusing to overwrite divergent unledgered Stage 3 MEI {stage3_mei}")
+        if not stage3_mei.is_file() or divergent:
             atomic_write_bytes(stage3_mei, stage2_mei.read_bytes())
 
         if not ops_list:
@@ -455,7 +652,6 @@ def initialize_and_apply_stage3_units(
             }
             continue
 
-        ops_path = Path(per_unit_ops_files[uid]) if per_unit_ops_files.get(uid) else (stage3_dir / f"stage3_ops_{uid}.json")
         if not ops_path.is_file():
             atomic_write_json(ops_path, ops_list)
 
@@ -498,24 +694,43 @@ def initialize_and_apply_stage3_units(
     }
 
 
-def _extract_staff_mentions(entries: list[str]) -> tuple[list[str], list[str]]:
-    """Return (unique_staff_numbers, unparseable_entries) from page_edge_ties strings."""
-    staves: list[str] = []
-    seen: set[str] = set()
-    unparsed: list[str] = []
+def _extract_staff_mentions(entries: list[Any]) -> tuple[dict[str, set[str]], list[Any]]:
+    """Collect all reported tie states per staff, including contradictory reports."""
+    staves: dict[str, set[str]] = {}
+    unparsed: list[Any] = []
     for raw in entries:
+        if isinstance(raw, dict):
+            staff, state = raw.get("staff"), raw.get("state")
+            if isinstance(staff, str) and re.fullmatch(r"[1-9]\d*", staff) and state in ("tied", "not_tied", "unclear"):
+                staves.setdefault(staff, set()).add(state)
+            else:
+                unparsed.append(raw)
+            continue
         text = str(raw or "").strip()
         if not text:
             continue
-        found = [m.group(1) or m.group(2) for m in _STAFF_MENTION_RE.finditer(text)]
+        found = _STAFF_MENTION_RE.findall(text)
+        negated = bool(_NEGATED_TIE_RE.search(text))
         if not found:
-            unparsed.append(text)
+            if not negated:
+                unparsed.append(text)
             continue
+        state = "not_tied" if negated else "unclear" if re.search(r"\bunclear\b", text, re.I) else "tied"
         for staff in found:
-            if staff not in seen:
-                seen.add(staff)
-                staves.append(staff)
+            staves.setdefault(staff, set()).add(state)
     return staves, unparsed
+
+
+def read_tie_decisions(stage3_dir: Path, *, pages: list[int]) -> list[dict[str, Any]] | None:
+    path = stage3_dir / "tie_decisions.json"
+    if not path.is_file():
+        return None
+    data = json.loads(path.read_bytes())
+    if isinstance(data, dict):
+        if data.get("reviewed") is not True:
+            raise ValueError(f"{path}: reviewed must be true")
+        data = data.get("ties")
+    return validate_cross_page_ties(data, pages=pages)
 
 
 def _edge_event_for_staff(
@@ -553,39 +768,59 @@ def resolve_cross_page_ties(
     blind_readings_path: Path | None = None,
     edition_config: EditionConfig | None = None,
     write_file: bool = True,
+    editor_ties: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Resolve cross-page tie candidates deterministically from Stage 3a page_edge_ties + Stage 3 MEIs."""
     stage3_dir = Path(stage3_dir)
     ties_path = stage3_dir / "cross_page_ties.json"
     ordered_pages = [int(rec["bsb_image_number"]) for rec in unit_records]
 
-    if ties_path.is_file():
-        existing = json.loads(ties_path.read_text(encoding="utf-8"))
-        if isinstance(existing, list) and existing:
-            validate_cross_page_ties(existing, pages=ordered_pages)
-            return {
-                "source": "existing",
-                "ties": existing,
-                "ambiguous": [],
-                "path": str(ties_path),
-            }
+    decisions = read_tie_decisions(stage3_dir, pages=ordered_pages)
+    if decisions is not None:
+        return {"source": "tie_decisions", "ties": decisions, "ambiguous": [],
+                "path": str(stage3_dir / "tie_decisions.json")}
+
+    existing = json.loads(ties_path.read_bytes()) if ties_path.is_file() else []
+    approved = validate_cross_page_ties(editor_ties or [], pages=ordered_pages)
+
+    def finish(ties, ambiguous):
+        if approved:
+            by_seam = {(rec["from_page"], rec["to_page"], rec["startid"], rec["endid"]): rec
+                       for rec in validate_cross_page_ties(ties, pages=ordered_pages) + approved}
+            return {"source": "decisions", "ties": validate_cross_page_ties(list(by_seam.values()), pages=ordered_pages),
+                    "ambiguous": ambiguous, "path": None}
+        if ties and write_file and not ambiguous:
+            atomic_write_json(ties_path, ties)
+        return {"source": "resolved" if ties else "none", "ties": ties, "ambiguous": ambiguous,
+                "path": str(ties_path) if ties and write_file and not ambiguous else None}
+
+    if isinstance(existing, list) and existing:
+        if approved:
+            return finish(existing, [])
+        validate_cross_page_ties(existing, pages=ordered_pages)
+        return {
+            "source": "existing",
+            "ties": existing,
+            "ambiguous": [],
+            "path": str(ties_path),
+        }
 
     if len(unit_records) < 2:
-        return {"source": "none", "ties": [], "ambiguous": [], "path": None}
+        return finish([], [])
 
     readings_path = blind_readings_path or (stage3_dir / "stage3_blind_readings.json")
     if not readings_path.is_file():
         anchored_path = stage3_dir / "stage3_audit_findings.json"
         readings_path = anchored_path if anchored_path.is_file() else readings_path
     if not readings_path.is_file():
-        return {"source": "none", "ties": [], "ambiguous": [], "path": None}
+        return finish([], [])
 
     slices = json.loads(readings_path.read_text(encoding="utf-8"))
     if not isinstance(slices, list):
-        return {"source": "none", "ties": [], "ambiguous": [], "path": None}
+        return finish([], [])
 
-    incoming_by_unit: dict[str, list[str]] = {}
-    outgoing_by_unit: dict[str, list[str]] = {}
+    incoming_by_unit: dict[str, list[Any]] = {}
+    outgoing_by_unit: dict[str, list[Any]] = {}
     for sl in slices:
         if not isinstance(sl, dict):
             continue
@@ -594,9 +829,9 @@ def resolve_cross_page_ties(
         if not isinstance(edge, dict):
             continue
         for item in edge.get("m1_incoming") or []:
-            incoming_by_unit.setdefault(stem, []).append(str(item))
+            incoming_by_unit.setdefault(stem, []).append(item)
         for item in edge.get("last_bar_outgoing") or []:
-            outgoing_by_unit.setdefault(stem, []).append(str(item))
+            outgoing_by_unit.setdefault(stem, []).append(item)
 
     resolved: list[dict[str, Any]] = []
     ambiguous: list[dict[str, Any]] = []
@@ -618,7 +853,21 @@ def resolve_cross_page_ties(
         for raw in in_unparsed:
             ambiguous.append({"seam": f"{prev_unit}->{next_unit}", "side": "incoming", "reason": "unparseable staff", "raw": raw})
 
-        candidate_staves = list(dict.fromkeys([*out_staves, *in_staves]))
+        candidate_staves = []
+        approved_staves = {tie.get("staff") for tie in approved
+                           if (tie["from_page"], tie["to_page"]) == (from_page, to_page)}
+        for staff in dict.fromkeys([*out_staves, *in_staves]):
+            if staff in approved_staves:
+                continue
+            outgoing, incoming = out_staves.get(staff, set()), in_staves.get(staff, set())
+            if outgoing == incoming == {"tied"}:
+                candidate_staves.append(staff)
+            elif (outgoing | incoming) & {"tied", "unclear"}:
+                reason = "unilateral/one-sided tie report requires confirmation in tie_decisions.json"
+                if "unclear" in (outgoing | incoming) or len(outgoing) > 1 or len(incoming) > 1:
+                    reason = "unclear or conflicting tie report requires confirmation in tie_decisions.json"
+                ambiguous.append({"seam": f"{prev_unit}->{next_unit}", "staff": staff,
+                                  "reason": reason, "outgoing": out_mentions, "incoming": in_mentions})
         if not candidate_staves:
             continue
 
@@ -696,15 +945,7 @@ def resolve_cross_page_ties(
 
     if resolved:
         validate_cross_page_ties(resolved, pages=ordered_pages)
-        if write_file and not ambiguous:
-            atomic_write_json(ties_path, resolved)
-
-    return {
-        "source": "resolved" if resolved else "none",
-        "ties": resolved,
-        "ambiguous": ambiguous,
-        "path": str(ties_path) if (resolved and write_file and not ambiguous) else None,
-    }
+    return finish(resolved, ambiguous)
 
 
 def scan_stage3_hygiene(

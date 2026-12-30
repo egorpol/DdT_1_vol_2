@@ -8,15 +8,23 @@ import re
 from pathlib import Path
 
 from edition_pipeline.edition_config import EditionConfig, edition_root_for, load_edition_config
+from edition_pipeline.telemetry import extract_markdown_png_paths
 
-_INCOMING_ALLOWLIST = ("clefs", "key_sig", "meter")
+_INCOMING_ALLOWLIST = ("key_sig", "meter")
 _BLIND_FORBIDDEN = (
     "Verovio",
     "stage2_edit_mode",
     "Gate findings",
     "active_cross_bar_ties",
+    "- Kritische Bemerkungen:",
 )
 _STAFF_DSL_RE = re.compile(r"^- Staff \d+ DSL:", re.M)
+_INCOMING_STATE_RE = re.compile(r"^- Incoming State:[ \t]*(?:`([^`]+)`|([^\n]+))", re.M | re.I)
+
+
+def is_pitch_ruler(path: str) -> bool:
+    crop = Path(path.lower())
+    return "facs_ruler" in crop.parts or ("_ruler_" in crop.name and "_line_ruler_" not in crop.name)
 
 
 def validate_blind_audit_packet(text: str) -> None:
@@ -28,6 +36,11 @@ def validate_blind_audit_packet(text: str) -> None:
             raise ValueError(f"Blind audit packet contains forbidden Stage-2 anchor {token!r}")
     if _STAFF_DSL_RE.search(text):
         raise ValueError("Blind audit packet contains forbidden Stage-2 Staff DSL anchors")
+    states = _INCOMING_STATE_RE.findall(text)
+    if any(re.search(r'["\']clefs["\']\s*:', quoted or unquoted, re.I) for quoted, unquoted in states):
+        raise ValueError("Blind audit packet contains clefs in Incoming State")
+    if any(is_pitch_ruler(path) for path in extract_markdown_png_paths(text)):
+        raise ValueError("Blind audit packet contains a pitch-ruler image path")
 
 
 def _staff_sort_key(staff_n: str) -> tuple[int, int] | tuple[int, str]:
@@ -39,26 +52,21 @@ def _blind_incoming_state(incoming: dict | None) -> dict:
     return {key: src[key] for key in _INCOMING_ALLOWLIST if key in src}
 
 
-def _ensure_line_ruler_crops(
-    *,
-    stem: str,
-    stage0_dir: Path | None,
-    stage2_dir: Path,
-    stage3_dir: Path,
-    cfg: EditionConfig,
-) -> dict[str, str]:
-    """Lazily render clef-blind L1..L5 staff-line ruler crops for an existing Stage 0 run."""
-    s0 = stage0_dir if stage0_dir is not None else (stage2_dir.parent / "stage0")
-    manifest_path = s0 / "stage0_manifest.json"
+def _stage0_record(stage0_dir: Path, stem: str) -> dict:
+    manifest_path = stage0_dir / "stage0_manifest.json"
     if not manifest_path.is_file():
         return {}
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    rec = next(
+    return next(
         (r for r in manifest.get("pages") or [] if (r.get("unit_id") or r.get("bsb_stem")) == stem),
-        None,
+        {},
     )
-    if not rec:
-        return {}
+
+
+def _ensure_line_ruler_crops(
+    *, stem: str, rec: dict, stage3_dir: Path, cfg: EditionConfig,
+) -> dict[str, str]:
+    """Lazily render clef-blind L1..L5 staff-line ruler crops for an existing Stage 0 run."""
     facs = rec.get("facs_crops") or {}
     existing = facs.get("line_ruler_measure_pngs") or {}
     if existing and all(Path(p).is_file() for p in existing.values()):
@@ -122,6 +130,8 @@ def build_audit_packet(
     resolved_ruler_mode = ruler_mode if ruler_mode is not None else ("pitch" if use_ruler_crops else "none")
     if resolved_ruler_mode not in ("none", "line_numbers", "pitch"):
         raise ValueError(f"Unsupported ruler_mode: {resolved_ruler_mode!r}")
+    if mode == "blind" and resolved_ruler_mode == "pitch":
+        raise ValueError("Blind audit packets cannot use pitch rulers")
     cfg = edition_config or load_edition_config(edition_root_for(stage2_dir))
     stem = unit or cfg.page_stem(int(page))
     rep_path = stage2_dir / f"{stem}_stage2_report.json"
@@ -129,6 +139,8 @@ def build_audit_packet(
     page_num = int(page if page is not None else rep["page"])
     final_sum = rep["final_summary"]
     bundles = json.loads((bundles_override or Path(final_sum["bundles_json"])).read_text(encoding="utf-8"))
+    stage0_rec = _stage0_record(stage0_dir or stage2_dir.parent / "stage0", stem) if mode == "blind" else {}
+    unruled = (stage0_rec.get("facs_crops") or {}).get("unruled_measure_pngs") or {}
     lazy_line_rulers: dict[str, str] = {}
     if mode == "blind" and resolved_ruler_mode == "line_numbers":
         has_all = all(
@@ -140,8 +152,7 @@ def build_audit_packet(
         if not has_all:
             lazy_line_rulers = _ensure_line_ruler_crops(
                 stem=stem,
-                stage0_dir=stage0_dir,
-                stage2_dir=stage2_dir,
+                rec=stage0_rec,
                 stage3_dir=stage3_dir,
                 cfg=cfg,
             )
@@ -179,7 +190,7 @@ def build_audit_packet(
             lines.append(
                 f"- Incoming State: `{json.dumps(_blind_incoming_state(b.get('incoming_state')), ensure_ascii=False)}`"
             )
-        if b.get("kritische_bemerkungen"):
+        if mode == "anchored" and b.get("kritische_bemerkungen"):
             lines.append(f"- Kritische Bemerkungen: `{json.dumps(b['kritische_bemerkungen'], ensure_ascii=False)}`")
         lines.append("")
         for m in b["measures"]:
@@ -193,15 +204,16 @@ def build_audit_packet(
             crops = m["crops"]
             zoom_path = crops.get("facs_measure_png")
             if mode == "blind":
+                candidates = []
                 if resolved_ruler_mode == "line_numbers":
-                    zoom_path = (
-                        crops.get("facs_measure_line_ruler_png")
-                        or lazy_line_rulers.get(mid)
-                        or crops.get("facs_measure_unruled_png")
-                        or zoom_path
+                    candidates.extend(
+                        path for path in (crops.get("facs_measure_line_ruler_png"), lazy_line_rulers.get(mid))
+                        if path and Path(path).is_file()
                     )
-                elif resolved_ruler_mode == "none":
-                    zoom_path = crops.get("facs_measure_unruled_png") or zoom_path
+                candidates.extend((crops.get("facs_measure_unruled_png"), unruled.get(mid), zoom_path))
+                zoom_path = next((path for path in candidates if path and not is_pitch_ruler(path)), None)
+                if zoom_path is None and any(candidates):
+                    raise ValueError(f"{stem} {mid}: blind audit requires a line ruler or unruled facsimile")
             lines.append(f"- Zoomed BSB PNG: `{zoom_path}`")
             if mode == "anchored":
                 lines.append(f"- Zoomed Stage-2 Verovio PNG: `{m['crops'].get('verovio_measure_png')}`")
@@ -211,10 +223,13 @@ def build_audit_packet(
                     lines.append(f"- Gate findings: `{json.dumps(m['findings'], ensure_ascii=False)}`")
             lines.append("")
 
+    packet = "\n".join(lines)
+    if mode == "blind":
+        validate_blind_audit_packet(packet)
     stage3_dir.mkdir(parents=True, exist_ok=True)
     out_name = f"stage3_audit_packet_{unit}.md" if unit else f"stage3_audit_packet_{page_num:0{cfg.source.page_digits}d}.md"
     out = stage3_dir / out_name
-    out.write_text("\n".join(lines), encoding="utf-8")
+    out.write_text(packet, encoding="utf-8")
     return out
 
 

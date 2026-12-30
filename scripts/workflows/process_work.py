@@ -36,6 +36,9 @@ if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
 from ai_editorial_loop.process_work_common import (
+    apply_stage3_editor_decisions,
+    parse_bool_arg,
+    resolve_model_revision,
     initialize_and_apply_stage3_units,
     resolve_cross_page_ties,
     run_subworkflow_script,
@@ -62,25 +65,28 @@ EDITION_CONFIG = load_edition_config(ROOT)
 WORK_CONTEXT = str(args.get("work_context", EDITION_CONFIG.edition.display_name))
 MODEL = str(args.get("model", "inherit"))
 AUDIT_MODEL = str(args.get("audit_model", MODEL))
-MODEL_REVISION = args.get("model_revision")
+MODEL_REVISION = resolve_model_revision(
+    MODEL, args.get("model_revision"), parent_conversation_id=globals().get("CONVERSATION_ID"),
+)
 MAX_ROUNDS = int(args.get("max_rounds", 3))
 PASS2_MAX_ROUNDS = int(args.get("pass2_max_rounds", 2))
 MAX_PARALLEL_PAGES = int(args.get("max_parallel_pages", 3))
-MAX_SYSTEMS_PER_SLICE = int(args.get("max_systems_per_slice", 1 if EDITION_CONFIG.vocal else 0))
-MAX_BARS_PER_SLICE = int(args.get("max_bars_per_slice", 4 if EDITION_CONFIG.vocal else 0))
+STAGE3A_MODE = str(args.get("stage3a_mode", "blind"))
+BLIND_VOCAL = STAGE3A_MODE == "blind" and EDITION_CONFIG.vocal
+MAX_SYSTEMS_PER_SLICE = int(args.get("max_systems_per_slice", 1 if BLIND_VOCAL else 0))
+MAX_BARS_PER_SLICE = int(args.get("max_bars_per_slice", 4 if BLIND_VOCAL else 0))
 MAX_AUDIT_SYSTEMS = int(args.get("max_audit_systems", 2))
 AGENT_TIMEOUT_SECONDS = int(args.get("agent_timeout_seconds", 600))
-AUTO_SPLIT_ON_TIMEOUT = bool(args.get("auto_split_on_timeout", True))
+AUTO_SPLIT_ON_TIMEOUT = parse_bool_arg(args, "auto_split_on_timeout", True)
 STAGE3_RULER_MODE = str(args.get("stage3_ruler_mode", "line_numbers" if EDITION_CONFIG.vocal else "none"))
-STAGE3A_MODE = str(args.get("stage3a_mode", "blind"))
 BATCH_SIZE = int(args.get("batch_size", 8))
-INCLUDE_MINOR = bool(args.get("include_minor", True))
-SKIP_PASS2 = bool(args.get("skip_pass2", False))
-SKIP_PASS2_AUDIT = bool(args.get("skip_pass2_audit", False))
-COMMIT_PASS2_LEDGER = bool(args.get("commit_ledger", True))
-STOP_ON_ESCALATIONS = bool(args.get("stop_on_escalations", True))
-STOP_ON_AMBIGUOUS_TIES = bool(args.get("stop_on_ambiguous_ties", True))
-RESUME = bool(args.get("resume", True))
+INCLUDE_MINOR = parse_bool_arg(args, "include_minor", True)
+SKIP_PASS2 = parse_bool_arg(args, "skip_pass2", False)
+SKIP_PASS2_AUDIT = parse_bool_arg(args, "skip_pass2_audit", False)
+COMMIT_PASS2_LEDGER = parse_bool_arg(args, "commit_ledger", True)
+STOP_ON_ESCALATIONS = parse_bool_arg(args, "stop_on_escalations", True)
+STOP_ON_AMBIGUOUS_TIES = parse_bool_arg(args, "stop_on_ambiguous_ties", True)
+RESUME = parse_bool_arg(args, "resume", True)
 CROSS_PAGE_TIES_ARG = args.get("cross_page_ties")
 
 WORKFLOW_T0 = time.monotonic()
@@ -108,7 +114,7 @@ def _rel(path: Path) -> str:
 
 
 async def run_end_to_end() -> dict:
-    if bool(args.get("dry_run", False)):
+    if parse_bool_arg(args, "dry_run", False):
         return {
             "work_key": WORK_KEY,
             "status": "dry_run_ok",
@@ -150,6 +156,7 @@ async def run_end_to_end() -> dict:
         "resume": RESUME,
         "agent_timeout_seconds": AGENT_TIMEOUT_SECONDS,
         "stage3_ruler_mode": STAGE3_RULER_MODE,
+        "stage3a_mode": STAGE3A_MODE,
     }
     if MODEL_REVISION is not None:
         stage2_args["model_revision"] = MODEL_REVISION
@@ -191,6 +198,10 @@ async def run_end_to_end() -> dict:
         "max_bars_per_slice": MAX_BARS_PER_SLICE,
         "agent_timeout_seconds": AGENT_TIMEOUT_SECONDS,
         "auto_split_on_timeout": AUTO_SPLIT_ON_TIMEOUT,
+        "min_split_bars": int(args.get("min_split_bars", 2)),
+        "max_call_tokens": int(args.get("max_call_tokens", 0)),
+        "escalate_terminal_timeout": parse_bool_arg(args, "escalate_terminal_timeout", True),
+        "terminal_timeout_retries": int(args.get("terminal_timeout_retries", 1)),
     }
     if MODEL_REVISION is not None:
         stage3a_args["model_revision"] = MODEL_REVISION
@@ -219,6 +230,12 @@ async def run_end_to_end() -> dict:
         "comparison_findings": stage3a_out.get("comparison_findings"),
         "out_path": stage3a_out.get("out_path"),
     }
+    if open_items := stage3a_out.get("open_items"):
+        summary["stages"]["stage3a"]["open_items"] = open_items
+        summary["status"] = "needs_stage3_review"
+        summary["stopped_before"] = "stage3b"
+        summary["stop_reasons"] = [f"{len(open_items)} Stage 3a audit slice(s) timed out"]
+        return summary
 
     # --- 3. Stage 3b Isolated Zoomed-PNG Adjudication ---
     phase(f"[3/5] Stage 3b Zoomed-PNG Adjudication ({WORK_KEY})")
@@ -227,6 +244,7 @@ async def run_end_to_end() -> dict:
         "stage2_dir": _rel(STAGE2_DIR),
         "work_context": WORK_CONTEXT,
         "batch_size": BATCH_SIZE,
+        "max_bars_per_slice": MAX_BARS_PER_SLICE,
         "include_minor": INCLUDE_MINOR,
         "mode": "blind_comparison" if STAGE3A_MODE == "blind" else "anchored",
         "model": MODEL,
@@ -259,7 +277,7 @@ async def run_end_to_end() -> dict:
     phase(f"[4/5] Stage 3 Ledger Apply & Cross-Page Tie Bridge ({WORK_KEY})")
     patch_plan_path = STAGE3_DIR / "stage3_patch_plan.json"
     patch_plan = json.loads(patch_plan_path.read_text(encoding="utf-8"))
-    needs_review, review_reasons = stage3_has_pending_review(patch_plan)
+    needs_review, review_reasons = stage3_has_pending_review(patch_plan, stage3_dir=STAGE3_DIR)
     if needs_review and STOP_ON_ESCALATIONS:
         summary["status"] = "needs_stage3_review"
         summary["stopped_before"] = "stage3_apply"
@@ -268,6 +286,7 @@ async def run_end_to_end() -> dict:
         return summary
 
     t0 = time.monotonic()
+    effective_plan = apply_stage3_editor_decisions(patch_plan, stage3_dir=STAGE3_DIR)
     apply_out = initialize_and_apply_stage3_units(
         root=ROOT,
         python_bin=PYTHON,
@@ -275,17 +294,19 @@ async def run_end_to_end() -> dict:
         unit_ids=unit_ids,
         stage2_dir=STAGE2_DIR,
         stage3_dir=STAGE3_DIR,
-        patch_plan=patch_plan,
+        patch_plan=effective_plan,
         model_revision=MODEL_REVISION,
+        allow_overwrite_divergent=parse_bool_arg(args, "allow_overwrite_divergent", False),
     )
-    if CROSS_PAGE_TIES_ARG:
-        ties_out = {"source": "arg", "ties": CROSS_PAGE_TIES_ARG, "ambiguous": [], "path": str(CROSS_PAGE_TIES_ARG)}
+    if CROSS_PAGE_TIES_ARG is not None and not (STAGE3_DIR / "tie_decisions.json").is_file():
+        ties_out = {"source": "arg", "ties": CROSS_PAGE_TIES_ARG, "ambiguous": [], "path": None}
     else:
         ties_out = resolve_cross_page_ties(
             unit_records=selected_units,
             stage3_dir=STAGE3_DIR,
             edition_config=EDITION_CONFIG,
             write_file=True,
+            editor_ties=effective_plan.get("editor_cross_page_ties"),
         )
     hygiene = scan_stage3_hygiene(
         unit_ids=unit_ids,
@@ -346,10 +367,12 @@ async def run_end_to_end() -> dict:
         pass2_args["units"] = unit_ids
     else:
         pass2_args["pages"] = resolved_pages
-    if CROSS_PAGE_TIES_ARG:
-        pass2_args["cross_page_ties"] = CROSS_PAGE_TIES_ARG
+    if ties_out["source"] in {"arg", "tie_decisions", "decisions"}:
+        pass2_args["cross_page_ties"] = ties_out["ties"]
     elif ties_out.get("path"):
         pass2_args["cross_page_ties"] = _rel(Path(ties_out["path"]))
+    elif ties_out["ties"]:
+        pass2_args["cross_page_ties"] = ties_out["ties"]
 
     t0 = time.monotonic()
     pass2_out, _ = await run_subworkflow_script(

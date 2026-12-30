@@ -64,6 +64,19 @@ PASS2_AUDIT_SCHEMA = _object(
 )
 
 
+def normalize_lyric_op(op: dict) -> dict:
+    normalized = dict(op)
+    if normalized.get("op") == "set_syl":
+        wordpos = normalized.get("wordpos")
+        if wordpos in {"i", "m"} and normalized.get("con") in {None, ""}:
+            normalized["con"] = "d"
+        elif wordpos in {"s", "t"}:
+            normalized["con"] = None
+        if normalized.get("fontstyle") in {None, "", "normal"}:
+            normalized.pop("fontstyle", None)
+    return normalized
+
+
 def flatten_system_lyrics_to_ops(sys_result) -> list[dict]:
     ops = []
     seen = set()
@@ -75,16 +88,10 @@ def flatten_system_lyrics_to_ops(sys_result) -> list[dict]:
             if key in seen:
                 raise ValueError(f"Duplicate syllable for {key!r}")
             seen.add(key)
-            wordpos = syl["wordpos"]
-            raw_con = syl.get("con")
-            con = None if wordpos in {"s", "t"} else ("d" if raw_con in {None, ""} else raw_con)
-            op = {
-                "op": "set_syl", "note_id": note_id, "text": syl["text"], "wordpos": wordpos,
-                "verse_n": verse_n, "con": con,
-            }
-            if syl.get("fontstyle") not in {None, "normal", ""}:
-                op["fontstyle"] = syl["fontstyle"]
-            ops.append(op)
+            ops.append(normalize_lyric_op({
+                "op": "set_syl", "note_id": note_id, "text": syl["text"], "wordpos": syl["wordpos"],
+                "verse_n": verse_n, "con": syl.get("con"), "fontstyle": syl.get("fontstyle"),
+            }))
     return validate_ops(ops, scope="page", stage="pass2")
 
 
@@ -268,7 +275,22 @@ def pass2_audit_standing_instructions(cfg) -> str:
 
 
 def _json(value) -> str:
-    return json.dumps(value, ensure_ascii=False, indent=2)
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+
+
+def _bundle_table(bundle) -> str:
+    lines = ["System " + _json({k: v for k, v in bundle.items() if k not in {"measures", "work_context"}})]
+    for measure in bundle["measures"]:
+        lines.append("Measure " + _json({k: v for k, v in measure.items() if k != "staves"}))
+        for staff in measure["staves"]:
+            for layer in staff["layers"]:
+                lines.append(f"Staff {staff['staff_n']} ({staff.get('role') or '-'}) / layer {layer['layer_n']}")
+                lines.append("note_id\tpitch\tdur\tdots\tonset\tflags\texisting_syl")
+                for note in layer["notes"]:
+                    values = [str(note[key]) for key in ("note_id", "pitch", "dur", "dots", "onset")]
+                    flags = ",".join(key for key in ("tie_in", "tie_out", "after_rest") if note[key])
+                    lines.append("\t".join([*values, flags or "-", _json(note["existing_syl"])]))
+    return "\n".join(lines)
 
 
 def build_pass2_round1_prompt(bundle, *, work_context) -> str:
@@ -276,7 +298,8 @@ def build_pass2_round1_prompt(bundle, *, work_context) -> str:
         "Read the facs_system_png and each facs_measure_png using read_file. Compare with "
         "verovio_system_png to align the text to notes. Return every listed measure in order, "
         "even when it has no syllables. Return a complete reading for this system.\n"
-        f"Work context\n{_json(work_context)}\nSystem bundle\n{_json(bundle)}"
+        "Note flags list the true values of tie_in, tie_out, and after_rest.\n"
+        f"Work context\n{_json(work_context)}\nSystem bundle\n{_bundle_table(bundle)}"
     )
 
 
@@ -294,5 +317,7 @@ def build_pass2_audit_prompt(bundles, *, reconstructed_text, warnings, work_cont
         "Verify this slice independently. Report all findings, marking verified_clean only if each "
         "assigned system is correct. Return set_syl or clear_syl operations for confirmed fixes.\n"
         f"Work context\n{_json(work_context)}\nVoice texts\n{_json(reconstructed_text)}\n"
-        f"Lyric lint warnings\n{_json(warnings)}\nSystems\n{_json(bundles)}"
+        f"Lyric lint warnings\n{_json(warnings)}\n"
+        "Note flags list the true values of tie_in, tie_out, and after_rest.\n"
+        "Systems\n" + "\n".join(_bundle_table(bundle) for bundle in bundles)
     )

@@ -347,11 +347,16 @@ def test_real_stage0_default_ruler_retry_and_blind_audit(tmp_path, monkeypatch):
 
     (stage2 / f"{stem}_stage2_report.json").write_text(json.dumps({
         "final_summary": {"bundles_json": str(retry_path)},
+        "rounds_executed": 2,
     }), encoding="utf-8")
     stage3 = tmp_path / "stage3"
     packet = build_audit_packet(27, stage2, stage3).read_text(encoding="utf-8")
     assert crops["facs_measure_unruled_png"] in packet and crops["facs_measure_png"] not in packet
-    ruled_packet = build_audit_packet(27, stage2, stage3, use_ruler_crops=True).read_text(encoding="utf-8")
+    with pytest.raises(ValueError, match="pitch rulers"):
+        build_audit_packet(27, stage2, stage3, mode="blind", use_ruler_crops=True)
+    ruled_packet = build_audit_packet(
+        27, stage2, stage3, mode="anchored", use_ruler_crops=True,
+    ).read_text(encoding="utf-8")
     assert crops["facs_measure_png"] in ruled_packet
 
     opt_out = tmp_path / "opt_out"

@@ -203,7 +203,7 @@ def test_resolve_cross_page_ties_matches_all_completed_band2_motets():
     """Validate deterministic cross-page tie resolver against all finalized Hassler motets."""
     runs_dir = ROOT / "validation" / "runs"
     specs_dir = ROOT / "validation" / "work_specs"
-    checked = 0
+    checked = set()
     for work_dir in sorted(runs_dir.glob("no0*")):
         stage0_manifest = work_dir / "stage0" / "stage0_manifest.json"
         stage3_dir = work_dir / "stage3"
@@ -245,12 +245,21 @@ def test_resolve_cross_page_ties_matches_all_completed_band2_motets():
                 and str(item.get("staff") or "") in cross_page_slur_staves
             )
         ]
+        number = work_dir.name.split("_", 1)[0]
+        if number in {"no04", "no05", "no07"}:
+            assert out["ties"] == []
+            assert len(unexpected_ambiguous) == len(expected) == 1
+            assert "unilateral" in unexpected_ambiguous[0]["reason"]
+            assert unexpected_ambiguous[0]["staff"] == expected[0]["staff"]
+            checked.add(number)
+            continue
         assert unexpected_ambiguous == [], f"{work_dir.name}: unexpected ambiguous ties {unexpected_ambiguous}"
+        assert bool(expected) == (number in {"no01", "no03", "no06", "no08"})
         got_keys = [(t["from_page"], t["to_page"], t["staff"], t["startid"], t["endid"]) for t in out["ties"]]
         exp_keys = [(t["from_page"], t["to_page"], t["staff"], t["startid"], t["endid"]) for t in expected]
         assert got_keys == exp_keys, f"{work_dir.name}: got {got_keys} != expected {exp_keys}"
-        checked += 1
-    assert checked >= 8
+        checked.add(number)
+    assert checked == {f"no{n:02}" for n in range(1, 9)}
 
 
 def test_resolve_cross_page_ties_flags_pitch_mismatch_as_ambiguous(tmp_path: Path):
@@ -512,7 +521,7 @@ def test_split_and_merge_blind_slice_markdown():
         "Mode: blind\n\n"
         "## System 2 (7 measures)\n"
         "- BSB Facsimile System PNG: `/tmp/sys02.png`\n"
-        "- Incoming State: `{\"clefs\": {\"1\": \"C1\"}}`\n\n"
+        "- Incoming State: `{}`\n\n"
         + "\n\n".join(
             f"### m.{n} (`id{n}`)\n- Zoomed BSB PNG: `/tmp/m{n:03d}.png`"
             for n in range(8, 15)
@@ -575,7 +584,7 @@ def test_stage3a_auto_split_on_timeout_and_checkpoint_resume(tmp_path: Path):
         "Mode: blind\n\n"
         "## System 2 (7 measures)\n"
         f"- BSB Facsimile System PNG: `{img_dir / 'sys02.png'}`\n"
-        "- Incoming State: `{\"clefs\": {\"1\": \"C1\"}}`\n\n"
+        "- Incoming State: `{}`\n\n"
         + "\n\n".join(
             f"### m.{n} (`mid{n}`)\n- Zoomed BSB PNG: `{img_dir / f'm{n:03d}.png'}`"
             for n in range(8, 15)
@@ -597,8 +606,6 @@ def test_stage3a_auto_split_on_timeout_and_checkpoint_resume(tmp_path: Path):
             async def _coro():
                 mids = re.findall(r"^### m\.(\d+)\s*\(`([^`]+)`\)", self.prompt, flags=re.M)
                 seen_counts.append(len(mids))
-                if len(mids) > 4:
-                    raise _BudgetExceeded("simulated 900s timeout on 7-bar slice")
                 return {
                     "bsb_stem": "bsb00023111_00042",
                     "page": 22,
@@ -625,6 +632,9 @@ def test_stage3a_auto_split_on_timeout_and_checkpoint_resume(tmp_path: Path):
         return _Handle(prompt, call_idx[0])
 
     async def _with_budget(fn, *, max_seconds):
+        if not seen_counts:
+            seen_counts.append(7)
+            raise _BudgetExceeded("simulated leaf timeout on 7-bar slice")
         return await fn()
 
     async def _parallel(items, fn):

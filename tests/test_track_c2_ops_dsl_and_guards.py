@@ -520,8 +520,8 @@ def test_add_cross_page_tie_stage3_and_patch_ops(tmp_path: Path) -> None:
         }]}],
         batches=batches, total_input_findings=1, stage3_dir=stage3_dir, root=tmp_path,
     )
-    assert empty["cross_page_ties"] == []
-    assert not (stage3_dir / "cross_page_ties.json").exists()
+    assert empty["cross_page_ties"] == rollup["cross_page_ties"]
+    assert json.loads((stage3_dir / "cross_page_ties.json").read_bytes()) == rollup["cross_page_ties"]
 
     conflict_dir = tmp_path / "conflict"
     s3c.aggregate_adjudications(
@@ -1278,7 +1278,7 @@ def test_round3_stage3_scope_edges_stage0_and_lint(tmp_path: Path) -> None:
         batches=batches101, total_input_findings=0, stage3_dir=stage3_dir, root=tmp_path,
         audited_stems=["bsb00023111_00101"],
     )
-    assert not (stage3_dir / "cross_page_ties.json").exists()
+    assert json.loads((stage3_dir / "cross_page_ties.json").read_bytes()) == seeded
 
     page_dir = tmp_path / "stage2"
     page_dir.mkdir()

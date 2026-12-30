@@ -123,7 +123,7 @@ def stage_isolated_workdir(
         listing = " ".join(p.name for p in tmp.iterdir())
         _assert_blind_text(listing, "workdir listing")
         return tmp, prompt_path, copied, schema_path
-    except Exception:
+    except BaseException:
         shutil.rmtree(tmp, ignore_errors=True)
         raise
 
@@ -168,39 +168,53 @@ def build_bwrap_codex_command(
         found = shutil.which("codex")
         resolved_codex = Path(found) if found else Path("codex")
     home = Path(codex_home) if codex_home is not None else Path(os.environ.get("CODEX_HOME") or (Path.home() / ".codex"))
-    cmd = ["bwrap"]
+    auth = home / "auth.json"
+    home_root = home.resolve()
+    cmd = ["bwrap", "--clearenv", "--unshare-pid"]
     bound: list[Path] = []
+    path_dirs = ["/usr/bin", "/bin", "/usr/local/bin"]
+    inner_executable = "codex"
     for raw in SYSTEM_RO_PATHS:
         path = Path(raw)
         if path.exists():
             cmd.extend(["--ro-bind", str(path), str(path)])
             bound.append(path)
+    cmd.extend(["--tmpfs", "/tmp"])
     if resolved_codex.is_absolute() or resolved_codex.exists():
-        parent = resolved_codex.resolve().parent if resolved_codex.exists() else resolved_codex.parent
-        under_usr = False
-        try:
-            parent.resolve().relative_to(Path("/usr"))
-            under_usr = True
-        except (ValueError, OSError):
-            under_usr = str(parent).startswith("/usr/")
-        if not under_usr and not _path_contains_repo(parent):
-            cmd.extend(["--ro-bind-try", str(parent), str(parent)])
-            bound.append(parent)
-    if not _path_contains_repo(home):
-        cmd.extend(["--ro-bind-try", str(home), str(home)])
-        bound.append(home)
+        executable = resolved_codex.resolve()
+        if not executable.is_relative_to("/usr"):
+            try:
+                with executable.open("rb") as stream:
+                    is_elf = stream.read(4) == b"\x7fELF"
+            except OSError:
+                is_elf = True
+            parent = executable.parent
+            if (is_elf or executable.is_relative_to(home_root) or home_root.is_relative_to(parent)
+                    or _path_contains_repo(parent)):
+                cmd.extend(["--ro-bind-try", str(executable), "/vendor/bin/codex"])
+                bound.append(executable)
+                path_dirs.insert(0, "/vendor/bin")
+            else:
+                cmd.extend(["--ro-bind-try", str(parent), str(parent)])
+                bound.append(parent)
+                path_dirs.insert(0, str(parent))
+                inner_executable = str(executable)
+    bound.extend((auth, workdir))
+    _assert_bind_paths_safe(bound)
     cmd.extend([
+        "--tmpfs", "/codex_home",
+        "--ro-bind-try", str(auth), "/codex_home/auth.json",
+        "--setenv", "HOME", "/work",
+        "--setenv", "CODEX_HOME", "/codex_home",
+        "--setenv", "PATH", ":".join(path_dirs),
         "--dev", "/dev",
         "--proc", "/proc",
-        "--tmpfs", "/tmp",
         "--die-with-parent",
         "--bind", str(workdir), "/work",
         "--chdir", "/work",
     ])
-    bound.append(workdir)
-    _assert_bind_paths_safe([p for p in bound if p != workdir])
     inner_images = [Path("/work") / Path(image).name for image in images]
-    inner = ["codex", "exec", "--skip-git-repo-check", "--json"]
+    inner = [inner_executable, "exec", "--skip-git-repo-check", "--json"]
     if model:
         inner.extend(["-m", str(model)])
     for image in inner_images:
@@ -261,16 +275,37 @@ def _parse_jsonl_telemetry(stdout: str) -> tuple[dict[str, Any] | None, str | No
     return tokens, revision, thread_id
 
 
-def _validate_result(payload: Any, schema: dict[str, Any]) -> None:
+def _validate_result(payload: Any, schema: dict[str, Any], path: str = "$") -> None:
     expected_type = schema.get("type")
-    if expected_type == "object" and not isinstance(payload, dict):
-        raise SystemExit("Vendor result is not a JSON object")
-    if expected_type == "array" and not isinstance(payload, list):
-        raise SystemExit("Vendor result is not a JSON array")
+    types = {
+        "object": (dict,), "array": (list,), "string": (str,), "integer": (int,),
+        "number": (int, float), "boolean": (bool,), "null": (type(None),),
+    }
+    if "anyOf" in schema:
+        for option in schema["anyOf"]:
+            try:
+                _validate_result(payload, option, path)
+            except SystemExit:
+                continue
+            break
+        else:
+            raise SystemExit(f"Vendor result at {path} does not match any allowed schema")
+    if expected_type:
+        options = [expected_type] if isinstance(expected_type, str) else expected_type
+        if not any(type(payload) in types.get(option, ()) for option in options):
+            raise SystemExit(f"Vendor result at {path} must have JSON type {expected_type}")
+    if "enum" in schema and payload not in schema["enum"]:
+        raise SystemExit(f"Vendor result at {path} is outside the schema enum")
     if isinstance(payload, dict):
         missing = [key for key in (schema.get("required") or []) if key not in payload]
         if missing:
-            raise SystemExit(f"Vendor result missing required keys: {missing}")
+            raise SystemExit(f"Vendor result at {path} missing required keys: {missing}")
+        for key, subschema in (schema.get("properties") or {}).items():
+            if key in payload:
+                _validate_result(payload[key], subschema, f"{path}.{key}")
+    if isinstance(payload, list) and isinstance(schema.get("items"), dict):
+        for index, value in enumerate(payload):
+            _validate_result(value, schema["items"], f"{path}[{index}]")
 
 
 def _resolve_prompt(args: argparse.Namespace) -> str:
@@ -312,6 +347,7 @@ def run_adapter(args: argparse.Namespace) -> dict[str, Any]:
         started = utc_now()
         t0 = time.monotonic()
         status = "ok"
+        error = None
         tokens = None
         revision = args.model_revision
         conversation_id = args.conversation_id
@@ -339,19 +375,30 @@ def run_adapter(args: argparse.Namespace) -> dict[str, Any]:
         else:
             if shutil.which("bwrap") is None:
                 raise SystemExit("bwrap is required for live vendor execution; refusing unisolated run")
-            proc = subprocess.run(cmd, cwd=str(workdir), capture_output=True, text=True, input=prompt)
-            if proc.returncode != 0:
-                status = "error"
-                raise SystemExit(f"codex exec failed rc={proc.returncode}: {proc.stderr}")
-            parsed_tokens, parsed_rev, thread_id = _parse_jsonl_telemetry(proc.stdout)
+            try:
+                proc = subprocess.run(cmd, cwd=str(workdir), capture_output=True, text=True, input=prompt,
+                                      timeout=args.timeout)
+                stdout = proc.stdout
+                if proc.returncode != 0:
+                    status = "error"
+                    error = f"codex exec failed rc={proc.returncode}: {proc.stderr}"
+            except subprocess.TimeoutExpired as exc:
+                status = "timeout"
+                error = f"codex exec timed out after {args.timeout}s"
+                stdout = exc.stdout
+            if isinstance(stdout, bytes):
+                stdout = stdout.decode("utf-8", errors="replace")
+            parsed_tokens, parsed_rev, thread_id = _parse_jsonl_telemetry(stdout)
             if parsed_tokens:
                 tokens = parsed_tokens
             if parsed_rev:
                 revision = parsed_rev
             if not conversation_id and thread_id:
                 conversation_id = thread_id
-            result_payload = json.loads(out_json.read_text(encoding="utf-8"))
-        _validate_result(result_payload, schema_obj)
+            if error is None:
+                result_payload = json.loads(out_json.read_text(encoding="utf-8"))
+        if error is None:
+            _validate_result(result_payload, schema_obj)
         wall = time.monotonic() - t0
         images_doc = count_prompt_images([str(p) for p in copied])
         record = build_child_call_record(
@@ -382,9 +429,13 @@ def run_adapter(args: argparse.Namespace) -> dict[str, Any]:
             "telemetry": record,
             "workdir": str(workdir),
         }
+        if error is not None:
+            payload["error"] = error
         if args.out:
             atomic_write_json(Path(args.out), payload)
         print(json.dumps(payload, indent=2, ensure_ascii=False))
+        if error is not None:
+            raise SystemExit(error)
         return payload
     finally:
         if workdir is not None and not args.keep_workdir:
@@ -410,6 +461,7 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--round-label")
     ap.add_argument("--role")
     ap.add_argument("--keep-workdir", action="store_true")
+    ap.add_argument("--timeout", type=int, default=600)
     return ap
 
 

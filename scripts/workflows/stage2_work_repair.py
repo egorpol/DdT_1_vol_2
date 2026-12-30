@@ -41,7 +41,7 @@ from ai_editorial_loop.stage2_workflow_common import (
     run_post_stage2_position_check,
     select_manifest_units,
 )
-from ai_editorial_loop.process_work_common import run_with_agent_timeout
+from ai_editorial_loop.process_work_common import parse_bool_arg, resolve_model_revision, run_with_agent_timeout
 from edition_pipeline.edition_config import load_edition_config
 from edition_pipeline.receipts import atomic_write_json
 from edition_pipeline.telemetry import (
@@ -66,9 +66,11 @@ PAGES = [int(p) for p in args.get("pages", [])] if args.get("pages") else None
 UNITS = [str(u) for u in args.get("units", [])] if args.get("units") else None
 MAX_ROUNDS = int(args.get("max_rounds", 3))
 MODEL = str(args.get("model", "inherit"))
-MODEL_REVISION = args.get("model_revision")
+MODEL_REVISION = resolve_model_revision(
+    MODEL, args.get("model_revision"), parent_conversation_id=globals().get("CONVERSATION_ID"),
+)
 SOFT_LINT_CAP = int(args.get("soft_lint_max_verify_rounds", 0))
-AGENT_TIMEOUT_SECONDS = int(args.get("agent_timeout_seconds", 900))
+AGENT_TIMEOUT_SECONDS = int(args.get("agent_timeout_seconds", 600))
 try:
     TOKENS_USED_FN = tokens_used
 except NameError:
@@ -91,9 +93,9 @@ try:
 except NameError:
     PARENT_STEP_INDEX = None
 WORKFLOW_T0 = time.monotonic()
-RETRY_LOW_CONFIDENCE = bool(args.get("retry_low_confidence", True)) and not bool(args.get("no_retry_low_confidence", False))
+RETRY_LOW_CONFIDENCE = parse_bool_arg(args, "retry_low_confidence", True) and not parse_bool_arg(args, "no_retry_low_confidence", False)
 MAX_PARALLEL_PAGES = int(args.get("max_parallel_pages", 3))
-RESUME = bool(args.get("resume", True))
+RESUME = parse_bool_arg(args, "resume", True)
 STAGE3_DIR = (ROOT / args["stage3_dir"]) if args.get("stage3_dir") else None
 STAGE3_RULER_MODE = str(args.get("stage3_ruler_mode", "line_numbers" if load_edition_config(ROOT).vocal else "none"))
 
@@ -124,7 +126,7 @@ async def repair_single_unit(page_rec: dict) -> dict:
     if RESUME:
         existing = is_unit_already_converged(
             OUT_DIR, unit_stem, root=ROOT, stage0_mei=stage0_mei, model=MODEL, expected_context=context,
-            allow_legacy_without_receipt=bool(args.get("allow_legacy_without_receipt", False)),
+            allow_legacy_without_receipt=parse_bool_arg(args, "allow_legacy_without_receipt", False),
         )
         if existing is not None:
             log(f"[{unit_stem}] Skipping — already converged in {OUT_DIR / (unit_stem + '_stage2_report.json')}")
@@ -361,6 +363,7 @@ if STAGE3_DIR is not None:
         "--stage2-dir", str(OUT_DIR),
         "--stage3-dir", str(STAGE3_DIR),
         "--ruler-mode", STAGE3_RULER_MODE,
+        "--mode", str(args.get("stage3a_mode", args.get("mode", "blind"))),
     ]
     completed_ids = {outcome["unit_id"] for outcome in outcomes if outcome["completed"]}
     completed_units = [r for r in selected_units if (r.get("unit_id") or r["bsb_stem"]) in completed_ids]

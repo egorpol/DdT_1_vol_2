@@ -86,7 +86,7 @@ def test_blind_packet_omits_stage2_anchors_and_anchored_preserves_legacy(tmp_pat
     assert "Mode: blind" in text
     assert "BSB Facsimile System PNG" in text
     assert "Zoomed BSB PNG" in text
-    assert "Kritische Bemerkungen" in text
+    assert "Kritische Bemerkungen" not in text
     assert "### m.1 (`m1`)" in text
     for leak in (
         "Stage-2 Verovio System PNG",
@@ -102,7 +102,7 @@ def test_blind_packet_omits_stage2_anchors_and_anchored_preserves_legacy(tmp_pat
     ):
         assert leak not in text
     incoming = json.loads(text.split("Incoming State: `", 1)[1].split("`", 1)[0])
-    assert set(incoming) <= {"clefs", "key_sig", "meter"}
+    assert set(incoming) <= {"key_sig", "meter"}
 
     anchored = pkt.build_audit_packet(None, stage2, stage3, unit="unit", mode="anchored")
     legacy = anchored.read_text(encoding="utf-8")

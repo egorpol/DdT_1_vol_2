@@ -413,6 +413,22 @@ class ReviewRequestHandler(SimpleHTTPRequestHandler):
     def _api_error(self, status: int, error: str) -> None:
         self._json(status, {"error": error, "server": True})
 
+    def _host_allowed(self) -> bool:
+        hosts = self.headers.get_all("Host", [])
+        if len(hosts) != 1:
+            return False
+        host = hosts[0].lower()
+        return any(host in (name, f"{name}:{self.server.server_port}")
+                   for name in ("localhost", "127.0.0.1", "[::1]"))
+
+    def parse_request(self) -> bool:
+        if not super().parse_request():
+            return False
+        if not self._host_allowed():
+            self.send_error(403, "Loopback Host required")
+            return False
+        return True
+
     def _origin_allowed(self) -> bool:
         origins = self.headers.get_all("Origin", [])
         if not origins:

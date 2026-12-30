@@ -30,6 +30,8 @@ if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
 from ai_editorial_loop.process_work_common import (
+    parse_bool_arg,
+    resolve_model_revision,
     AgentTimeoutError,
     merge_blind_slice_results,
     merge_child_telemetry_records,
@@ -55,6 +57,7 @@ from edition_pipeline.telemetry import (
     extract_markdown_png_paths,
     extract_packet_image_map,
     read_agent_tokens,
+    resumed_call_wrapper,
     utc_now,
 )
 
@@ -70,17 +73,22 @@ if MODE not in ("blind", "anchored"):
 _DEFAULT_OUT = "stage3_blind_readings.json" if MODE == "blind" else "stage3_audit_findings.json"
 OUT_FILENAME = str(args.get("out_filename", _DEFAULT_OUT))
 MODEL = str(args.get("model", "inherit"))
-MODEL_REVISION = args.get("model_revision")
+MODEL_REVISION = resolve_model_revision(
+    MODEL, args.get("model_revision"), parent_conversation_id=globals().get("CONVERSATION_ID"),
+)
 EXPLICIT_SLICES = args.get("slices")
 STAGE2_DIR = (ROOT / args["stage2_dir"]) if args.get("stage2_dir") else None
-RESUME = bool(args.get("resume", True))
+RESUME = parse_bool_arg(args, "resume", True)
 MAX_PARALLEL_SLICES = int(args.get("max_parallel_slices", 0))
 _DEFAULT_MAX_SYSTEMS_PER_SLICE = 1 if (MODE == "blind" and EDITION_CONFIG.vocal) else 0
 MAX_SYSTEMS_PER_SLICE = int(args.get("max_systems_per_slice", _DEFAULT_MAX_SYSTEMS_PER_SLICE))
 AGENT_TIMEOUT_SECONDS = int(args.get("agent_timeout_seconds", 600))
-AUTO_SPLIT_ON_TIMEOUT = bool(args.get("auto_split_on_timeout", MODE == "blind"))
+AUTO_SPLIT_ON_TIMEOUT = parse_bool_arg(args, "auto_split_on_timeout", MODE == "blind")
 MIN_SPLIT_BARS = max(1, int(args.get("min_split_bars", 2)))
-MAX_BARS_PER_SLICE = int(args.get("max_bars_per_slice", 0))
+MAX_BARS_PER_SLICE = int(args.get("max_bars_per_slice", 4 if MODE == "blind" and EDITION_CONFIG.vocal else 0))
+MAX_CALL_TOKENS = max(0, int(args.get("max_call_tokens", 0)))
+ESCALATE_TERMINAL_TIMEOUT = parse_bool_arg(args, "escalate_terminal_timeout", False)
+TERMINAL_TIMEOUT_RETRIES = max(0, int(args.get("terminal_timeout_retries", 1)))
 TELEMETRY_FILENAME = str(args.get("telemetry_filename", "stage3a_telemetry.json"))
 try:
     TOKENS_USED_FN = tokens_used
@@ -180,6 +188,17 @@ AUDIT_SCHEMA = {
     ],
 }
 
+EDGE_TIE_ITEM = {
+    "anyOf": [
+        {"type": "string"},
+        {"type": "object", "properties": {
+            "staff": {"type": "string"},
+            "state": {"type": "string", "enum": ["tied", "not_tied", "unclear"]},
+            "note": {"type": "string"},
+        }, "required": ["staff", "state", "note"]},
+    ],
+}
+
 BLIND_AUDIT_SCHEMA = {
     "type": "object",
     "properties": {
@@ -190,8 +209,8 @@ BLIND_AUDIT_SCHEMA = {
         "page_edge_ties": {
             "type": "object",
             "properties": {
-                "m1_incoming": {"type": "array", "items": {"type": "string"}},
-                "last_bar_outgoing": {"type": "array", "items": {"type": "string"}},
+                "m1_incoming": {"type": "array", "items": EDGE_TIE_ITEM},
+                "last_bar_outgoing": {"type": "array", "items": EDGE_TIE_ITEM},
             },
             "required": ["m1_incoming", "last_bar_outgoing"],
         },
@@ -272,7 +291,7 @@ STRICT BLIND AUDIT PROTOCOL:
 3. For EVERY system, first read printed system-initial clefs directly from `facs_system_png`. Treat `incoming_state` only as a fallback for meter or key signature when those are not reprinted at the system start.
 4. Transcribe EVERY measure independently in Voice DSL from its zoomed BSB crop (`facs_measure_png`). Read pitches against the active clef, including mid-bar clef changes.
 5. Record non-DSL printed elements (slurs, directions, fermatas, headings, fingerings) in `non_dsl_notes`. Record uncertainties (smudges, ambiguous accidentals/ties/clefs) in `doubts`.
-6. If your slice includes the first measure of the page, record incoming ties from the previous page in `page_edge_ties.m1_incoming`; if it includes the last bar, record outgoing ties in `page_edge_ties.last_bar_outgoing` (otherwise `[]`).
+6. If your slice includes the first measure of the page, record incoming ties from the previous page in `page_edge_ties.m1_incoming`; if it includes the last bar, record outgoing ties in `page_edge_ties.last_bar_outgoing` (otherwise `[]`). For each reported staff, give its number as a string, a state of tied/not_tied/unclear, and a short note.
 7. Return one `measures[]` entry per bar in the slice, with `staff_dsl` mapping staff numbers to layer DSL lists, plus barlines, metcon, confidence, doubts, and non_dsl_notes.
 8. **Neutral staff-line overlay & single-pass discipline (CRITICAL)**:
    - Zoomed BSB crops may display a clef-blind blue/teal staff-line overlay labeled `L1` (bottom line) through `L5` (top line) on both margins, with NO pitch letters. Read each notehead directly against `L1`–`L5` and translate to pitch using the system's printed clef from `facs_system_png`.
@@ -462,9 +481,7 @@ def _format_slice_prompt(
 
 
 receipt_path = STAGE3_DIR / "stage3a_audit_receipt.json"
-receipt_path.unlink(missing_ok=True)
 CHECKPOINT_DIR = STAGE3_DIR / str(args.get("checkpoint_dir") or "checkpoints/stage3a")
-CHECKPOINT_DIR.mkdir(parents=True, exist_ok=True)
 packet_paths = sorted({packet_for(sl) for sl in SLICES})
 if MODE == "blind":
     for path in packet_paths:
@@ -536,10 +553,16 @@ def validate_stage3a_result(
         raise RuntimeError("Stage 3a result systems_audited does not match the slice")
     if MODE == "blind":
         expected = expected_measure_ids if expected_measure_ids is not None else expected_slice_measure_ids(sl)
-        got = [str(m.get("measure_id") or "") for m in (result.get("measures") or []) if isinstance(m, dict)]
-        missing = [mid for mid in expected if mid not in got]
-        if missing:
-            raise RuntimeError(f"Stage 3a blind result missing measure_id(s): {missing}")
+        measures = result.get("measures")
+        if not isinstance(measures, list) or not all(isinstance(m, dict) for m in measures):
+            raise RuntimeError("Stage 3a blind result measures must be an array of objects")
+        got = [m.get("measure_id") for m in measures]
+        if got != expected or len(set(got)) != len(got):
+            raise RuntimeError(f"Stage 3a blind result measure_ids must match the slice in order: {expected} != {got}")
+        if int(result["bars_checked"]) != len(expected):
+            raise RuntimeError("Stage 3a blind result bars_checked does not match the slice")
+        if int(result["page"]) != int(sl["printed_page"]):
+            raise RuntimeError("Stage 3a blind result page does not match the printed page")
 
 
 async def invoke_child(handle, prompt: str):
@@ -562,6 +585,11 @@ for i, sl in enumerate(SLICES):
     fp = {
         "mode": MODE,
         "model": MODEL,
+        "model_revision": MODEL_REVISION,
+        "max_bars_per_slice": MAX_BARS_PER_SLICE,
+        "min_split_bars": MIN_SPLIT_BARS,
+        "max_call_tokens": MAX_CALL_TOKENS,
+        "auto_split_on_timeout": AUTO_SPLIT_ON_TIMEOUT,
         "work_context": WORK_CONTEXT,
         "slice": {
             "page": sl["page"],
@@ -576,8 +604,6 @@ for i, sl in enumerate(SLICES):
         "packet_sha256": packet_hashes[packet_path],
         "image_hashes": hashes,
     }
-    if MODEL_REVISION is not None:
-        fp["model_revision"] = MODEL_REVISION
     fingerprints.append(fp)
 
 results_by_index: dict[int, dict] = {}
@@ -650,390 +676,370 @@ def _delta_tokens(after, before) -> dict:
     }
 
 
-async def audit_slice(index: int) -> dict:
+open_items = []
+partial_telemetry = {i: [] for i in pending_indices}
+failed_attempts = []
+
+
+def write_attempts():
+    atomic_write_json(STAGE3_DIR / "stage3a_attempts.json", {
+        "schema_version": 1,
+        "stage": "stage3a",
+        "failures": failed_attempts,
+        "open_items": open_items,
+        "calls": [rec for records in partial_telemetry.values() for rec in records],
+    })
+
+
+async def audit_slice(index: int) -> dict | None:
     sl = SLICES[index]
     full_md = slice_markdown(sl)
     full_ids = expected_slice_measure_ids(sl)
     stem = slice_stem(sl)
     slice_role = f"Stage 3 Auditor ({sl['label']})"
+    records = partial_telemetry[index]
 
-    async def _run_subslice(
-        sub_md: str,
-        sub_label: str,
-        expected_ids: list[str],
-        expected_systems: list[int],
-        sub_measure_ns: list[str] | None,
-        *,
-        depth: int = 0,
-    ) -> tuple[dict, list[dict]]:
-        prompt_text = (
-            prompts[index]
-            if not sub_measure_ns and sub_md == full_md
-            else _format_slice_prompt(
-                sl, sub_md, sub_systems=expected_systems, sub_measure_ns=sub_measure_ns,
-            )
+    async def run_chunks(chunks, expected_ids, expected_systems, depth):
+        async def run_chunk(chunk):
+            try:
+                return await run_subslice(
+                    chunk["markdown"], f"p.{sl['printed_page']} {chunk['part_label']}",
+                    chunk["measure_ids"], chunk["systems"], chunk["measure_ns"], depth,
+                )
+            except BudgetExceeded:
+                raise
+            except Exception as exc:
+                # Let siblings finish and persist before propagating a failed leaf.
+                return exc
+
+        outputs = await parallel(chunks, run_chunk)
+        for output in outputs:
+            if isinstance(output, Exception):
+                raise output
+        if any(output is None for output in outputs):
+            return None
+        return merge_blind_slice_results(
+            outputs, expected_measure_ids=expected_ids, expected_systems=expected_systems,
+            expected_stem=stem, expected_page=int(sl["printed_page"]),
         )
-        sub_role = f"Stage 3 Auditor ({sub_label})"
-        started = utc_now()
-        t0 = time.monotonic()
-        call_state = {"handle": None, "before": None}
 
-        async def _invoke():
-            h = agent(
-                prompt_text,
-                schema=ACTIVE_SCHEMA,
-                role=sub_role,
-                model=MODEL,
-            )
-            call_state["handle"] = h
-            call_state["before"] = read_agent_tokens(h, tokens_used_fn=TOKENS_USED_FN)
-            return await invoke_child(h, prompt_text)
+    async def run_subslice(sub_md, label, expected_ids, expected_systems, measure_ns=None, depth=0):
+        prompt = prompts[index] if measure_ns is None else _format_slice_prompt(
+            sl, sub_md, sub_systems=expected_systems, sub_measure_ns=measure_ns,
+        )
+        role = f"Stage 3 Auditor ({label})"
+        fingerprint = {
+            "parent": fingerprints[index], "measure_ids": expected_ids, "systems": expected_systems,
+            "prompt_sha256": sha256_text(prompt), "depth": depth,
+        }
+        key = sha256_json(fingerprint)
+        path = CHECKPOINT_DIR / "subslices" / f"{key}.json"
+        chunks = (
+            split_blind_slice_markdown(sub_md, max_bars=0)
+            if MODE == "blind" and AUTO_SPLIT_ON_TIMEOUT and len(expected_ids) > MIN_SPLIT_BARS and depth < 3
+            else []
+        )
 
-        try:
-            result = await run_with_agent_timeout(
-                _invoke,
-                timeout_seconds=AGENT_TIMEOUT_SECONDS,
-                with_budget_fn=WITH_BUDGET_FN,
-                budget_exceeded_cls=BudgetExceeded,
+        def validate(result):
+            if not isinstance(result, dict) or not REQUIRED_RESULT_KEYS <= result.keys():
+                raise RuntimeError("Stage 3a result omitted required fields")
+            validate_stage3a_result(result, sl, expected_systems=expected_systems, expected_measure_ids=expected_ids)
+
+        if RESUME:
+            cached, _ = load_valid_stage_checkpoint(
+                path, stage="stage3a", key=key, expected_fingerprint=fingerprint, required_result_keys=set(),
             )
-            validate_stage3a_result(
-                result,
-                sl,
-                expected_systems=expected_systems,
-                expected_measure_ids=expected_ids,
-            )
-            wall = time.monotonic() - t0
-            handle = call_state["handle"]
+            if cached is not None:
+                if cached["result"] == {"split": True} and len(chunks) > 1:
+                    return await run_chunks(chunks, expected_ids, expected_systems, depth + 1)
+                try:
+                    validate(cached["result"])
+                except (RuntimeError, ValueError, TypeError, KeyError) as exc:
+                    log(f"Invalidated sub-slice {label}: {exc}")
+                else:
+                    records.append(resumed_call_wrapper(
+                        cached["telemetry"], parent_conversation_id=PARENT_CONVERSATION_ID,
+                        parent_step_index=PARENT_STEP_INDEX,
+                    ))
+                    return cached["result"]
+
+        images = count_prompt_images(extract_packet_image_map(sub_md))
+        retries = TERMINAL_TIMEOUT_RETRIES if len(chunks) < 2 else 0
+        for attempt in range(retries + 1):
+            started = utc_now()
+            t0 = time.monotonic()
+            handle = before = error = None
+
+            async def invoke():
+                nonlocal handle, before
+                handle = agent(prompt, schema=ACTIVE_SCHEMA, role=role, model=MODEL)
+                before = read_agent_tokens(handle, tokens_used_fn=TOKENS_USED_FN)
+                return await invoke_child(handle, prompt)
+
+            try:
+                result = await run_with_agent_timeout(
+                    invoke, timeout_seconds=AGENT_TIMEOUT_SECONDS, with_budget_fn=WITH_BUDGET_FN,
+                    budget_exceeded_cls=BudgetExceeded, max_call_tokens=MAX_CALL_TOKENS,
+                )
+                validate(result)
+            except (Exception, BudgetExceeded) as exc:
+                error = exc
             after = read_agent_tokens(handle, tokens_used_fn=TOKENS_USED_FN)
-            images = count_prompt_images(extract_packet_image_map(sub_md))
-            rec = build_child_call_record(
-                stage="stage3a",
-                unit_id=SLICE_KEYS[index],
-                scope_id=f"{SLICE_KEYS[index]}:{sub_label}" if sub_measure_ns else SLICE_KEYS[index],
-                round_label="slice",
-                role=sub_role,
-                model=MODEL,
-                model_revision=MODEL_REVISION,
-                conversation_id=getattr(handle, "conversation_id", None),
-                parent_conversation_id=PARENT_CONVERSATION_ID,
-                parent_step_index=PARENT_STEP_INDEX,
-                tokens=_delta_tokens(after, call_state["before"]),
-                image_count=images["image_count"],
-                image_breakdown=images["image_breakdown"],
-                wall_seconds=wall,
-                started_utc=started,
-                finished_utc=utc_now(),
-                status="ok",
-                agent_handle=handle,
+            record = build_child_call_record(
+                stage="stage3a", unit_id=SLICE_KEYS[index], scope_id=f"{SLICE_KEYS[index]}:{label}",
+                round_label="slice", role=role, model=MODEL, model_revision=MODEL_REVISION,
+                parent_conversation_id=PARENT_CONVERSATION_ID, parent_step_index=PARENT_STEP_INDEX,
+                tokens=_delta_tokens(after, before), image_count=images["image_count"],
+                image_breakdown=images["image_breakdown"], wall_seconds=time.monotonic() - t0,
+                started_utc=started, finished_utc=utc_now(), agent_handle=handle,
+                status="error" if error is not None else "ok",
             )
-            return result, [rec]
-        except AgentTimeoutError:
-            wall = time.monotonic() - t0
-            handle = call_state["handle"]
-            after = read_agent_tokens(handle, tokens_used_fn=TOKENS_USED_FN)
-            images = count_prompt_images(extract_packet_image_map(sub_md))
-            timeout_rec = build_child_call_record(
-                stage="stage3a",
-                unit_id=SLICE_KEYS[index],
-                scope_id=f"{SLICE_KEYS[index]}:{sub_label}" if sub_measure_ns else SLICE_KEYS[index],
-                round_label="slice",
-                role=sub_role,
-                model=MODEL,
-                model_revision=MODEL_REVISION,
-                conversation_id=getattr(handle, "conversation_id", None),
-                parent_conversation_id=PARENT_CONVERSATION_ID,
-                parent_step_index=PARENT_STEP_INDEX,
-                tokens=_delta_tokens(after, call_state["before"]),
-                image_count=images["image_count"],
-                image_breakdown=images["image_breakdown"],
-                wall_seconds=wall,
-                started_utc=started,
-                finished_utc=utc_now(),
-                status="timeout",
-                agent_handle=handle,
-            )
-            if MODE == "blind" and AUTO_SPLIT_ON_TIMEOUT and len(expected_ids) > MIN_SPLIT_BARS and depth < 3:
-                chunks = split_blind_slice_markdown(sub_md, max_bars=0)
-                if len(chunks) > 1:
-                    log(
-                        f"Stage 3a timeout ({AGENT_TIMEOUT_SECONDS}s) on {sub_label} "
-                        f"({len(expected_ids)} bars); auto-splitting into {len(chunks)} halves: "
-                        + ", ".join(c["part_label"] for c in chunks)
-                    )
-                    sub_outputs = await parallel(
-                        chunks,
-                        lambda ch, d=depth + 1: _run_subslice(
-                            ch["markdown"],
-                            f"p.{sl['printed_page']} {ch['part_label']}",
-                            ch["measure_ids"],
-                            ch["systems"],
-                            ch["measure_ns"],
-                            depth=d,
-                        ),
-                    )
-                    merged = merge_blind_slice_results(
-                        [out[0] for out in sub_outputs],
-                        expected_measure_ids=expected_ids,
-                        expected_systems=expected_systems,
-                        expected_stem=stem,
-                        expected_page=int(sl["printed_page"]),
-                    )
-                    all_recs = [timeout_rec]
-                    for _, recs in sub_outputs:
-                        all_recs.extend(recs)
-                    return merged, all_recs
-            raise
-
-    started_top = utc_now()
-    t0_top = time.monotonic()
-    try:
-        if MODE == "blind" and MAX_BARS_PER_SLICE > 0 and len(full_ids) > MAX_BARS_PER_SLICE:
-            chunks = split_blind_slice_markdown(full_md, max_bars=MAX_BARS_PER_SLICE)
+            if error is not None:
+                record.update(error_class=type(error).__name__, error_message=str(error))
+            records.append(record)
+            if error is None:
+                write_stage_checkpoint(path, stage="stage3a", key=key, fingerprint=fingerprint,
+                                       result=result, telemetry=record)
+                return result
+            if not isinstance(error, AgentTimeoutError):
+                raise error
             if len(chunks) > 1:
-                log(
-                    f"Splitting blind slice {sl['label']} ({len(full_ids)} bars) into {len(chunks)} parts "
-                    f"(max_bars_per_slice={MAX_BARS_PER_SLICE}): "
-                    + ", ".join(c["part_label"] for c in chunks)
-                )
-                sub_outputs = await parallel(
-                    chunks,
-                    lambda ch: _run_subslice(
-                        ch["markdown"],
-                        f"p.{sl['printed_page']} {ch['part_label']}",
-                        ch["measure_ids"],
-                        ch["systems"],
-                        ch["measure_ns"],
-                        depth=0,
-                    ),
-                )
-                result = merge_blind_slice_results(
-                    [out[0] for out in sub_outputs],
-                    expected_measure_ids=full_ids,
-                    expected_systems=sl["systems"],
-                    expected_stem=stem,
-                    expected_page=int(sl["printed_page"]),
-                )
-                sub_recs = [rec for _, recs in sub_outputs for rec in recs]
-            else:
-                result, sub_recs = await _run_subslice(full_md, sl["label"], full_ids, sl["systems"], None, depth=0)
+                log(f"Stage 3a timeout on {label}. Splitting {len(expected_ids)} bars into {len(chunks)} parts")
+                write_stage_checkpoint(path, stage="stage3a", key=key, fingerprint=fingerprint,
+                                       result={"split": True}, telemetry=record)
+                return await run_chunks(chunks, expected_ids, expected_systems, depth + 1)
+            if attempt < retries:
+                log(f"Stage 3a timeout on {label}. Retrying the terminal slice")
+                continue
+            if not ESCALATE_TERMINAL_TIMEOUT:
+                raise error
+            open_items.append({
+                "key": SLICE_KEYS[index], "unit": stem, "page": sl["printed_page"], "label": label,
+                "measure_ids": expected_ids, "systems": expected_systems, "attempts": attempt + 1,
+                "reason": str(error),
+            })
+            return None
+
+    try:
+        chunks = (
+            split_blind_slice_markdown(full_md, max_bars=MAX_BARS_PER_SLICE)
+            if MODE == "blind" and MAX_BARS_PER_SLICE > 0 and len(full_ids) > MAX_BARS_PER_SLICE
+            else []
+        )
+        if len(chunks) > 1:
+            result = await run_chunks(chunks, full_ids, sl["systems"], 0)
         else:
-            result, sub_recs = await _run_subslice(full_md, sl["label"], full_ids, sl["systems"], None, depth=0)
+            result = await run_subslice(full_md, sl["label"], full_ids, sl["systems"])
+        if result is None:
+            return None
 
         validate_stage3a_result(result, sl)
+        if MODE == "blind":
+            # Other top-level slices of the same packet may cover the actual page edges.
+            packet_ids = _MEASURE_ID_RE.findall(packet_for(sl).read_text(encoding="utf-8"))
+            if packet_ids and full_ids:
+                edge = dict(result["page_edge_ties"])
+                if full_ids[0] != packet_ids[0]:
+                    edge["m1_incoming"] = []
+                if full_ids[-1] != packet_ids[-1]:
+                    edge["last_bar_outgoing"] = []
+                result = {**result, "page_edge_ties": edge}
         record = merge_child_telemetry_records(
-            sub_recs,
-            stage="stage3a",
-            unit_id=SLICE_KEYS[index],
-            scope_id=SLICE_KEYS[index],
-            round_label="slice",
-            role=slice_role,
-            model=MODEL,
-            model_revision=MODEL_REVISION,
-            parent_conversation_id=PARENT_CONVERSATION_ID,
-            parent_step_index=PARENT_STEP_INDEX,
-            status="ok",
+            records, stage="stage3a", unit_id=SLICE_KEYS[index], scope_id=SLICE_KEYS[index],
+            round_label="slice", role=slice_role, model=MODEL, model_revision=MODEL_REVISION,
+            parent_conversation_id=PARENT_CONVERSATION_ID, parent_step_index=PARENT_STEP_INDEX, status="ok",
         )
         write_stage_checkpoint(
-            checkpoint_path_for(CHECKPOINT_DIR, SLICE_KEYS[index]),
-            stage="stage3a",
-            key=SLICE_KEYS[index],
-            fingerprint=fingerprints[index],
-            result=result,
-            telemetry=record,
+            checkpoint_path_for(CHECKPOINT_DIR, SLICE_KEYS[index]), stage="stage3a", key=SLICE_KEYS[index],
+            fingerprint=fingerprints[index], result=result, telemetry=record,
         )
         telemetry_by_index[index] = record
         return result
-    except asyncio.CancelledError:
-        raise
     except BudgetExceeded:
         raise
     except Exception as exc:
-        wall = time.monotonic() - t0_top
-        images = count_prompt_images(extract_packet_image_map(full_md))
-        record = build_child_call_record(
-            stage="stage3a",
-            unit_id=SLICE_KEYS[index],
-            scope_id=SLICE_KEYS[index],
-            round_label="slice",
-            role=slice_role,
-            model=MODEL,
-            model_revision=MODEL_REVISION,
-            conversation_id=None,
-            parent_conversation_id=PARENT_CONVERSATION_ID,
-            parent_step_index=PARENT_STEP_INDEX,
-            tokens={"input_tokens": 0, "cache_read_tokens": 0, "output_tokens": 0, "total_tokens": 0, "tokens_recorded": False},
-            image_count=images["image_count"],
-            image_breakdown=images["image_breakdown"],
-            wall_seconds=wall,
-            started_utc=started_top,
-            finished_utc=utc_now(),
-            status="error",
-        )
-        telemetry_by_index[index] = record
-        return {"_wave_error": str(exc), "_exc": exc, "_index": index}
+        return {"_wave_error": str(exc), "_exc": exc}
 
+
+
+def finish_audit():
+    results = [results_by_index[i] for i in range(len(SLICES))]
+
+    out_path = STAGE3_DIR / OUT_FILENAME
+    atomic_write_json(out_path, results)
+    if any(sha256_file(path) != digest for path, digest in packet_hashes.items()):
+        raise RuntimeError("Stage 3a audit packets changed during review")
+    for i, sl in enumerate(SLICES):
+        live_hashes = image_hashes_for(slice_image_paths(sl))
+        if live_hashes != slice_image_hash_maps[i]:
+            raise RuntimeError(f"Stage 3a image hashes changed during review for {SLICE_KEYS[i]}")
+
+    artifacts = {path.stem: path for path in packet_paths}
+    findings_path = None
+    local_phases = []
+    if MODE == "blind":
+        artifacts = {"readings": out_path, **artifacts}
+        if STAGE2_DIR is not None:
+            from compare_readings import compare_readings_files
+            findings_path = STAGE3_DIR / "stage3_comparison_findings.json"
+            cmp_t0 = time.monotonic()
+            compare_readings_files(
+                stage2_dir=STAGE2_DIR,
+                stage3_dir=STAGE3_DIR,
+                readings_path=out_path,
+                out_path=findings_path,
+            )
+            local_phases.append({"name": "compare_readings_files", "wall_seconds": time.monotonic() - cmp_t0})
+            artifacts["findings"] = findings_path
+    else:
+        artifacts = {"findings": out_path, **artifacts}
+
+    telemetry_doc = aggregate_telemetry_records(
+        [telemetry_by_index[i] for i in range(len(SLICES))],
+        local_phases=local_phases,
+        workflow_wall_seconds=time.monotonic() - workflow_t0,
+        stage="stage3a",
+        metadata={"mode": MODE, "model": MODEL, "model_revision": MODEL_REVISION},
+    )
+    telemetry_path = STAGE3_DIR / TELEMETRY_FILENAME
+    atomic_write_json(telemetry_path, telemetry_doc)
+    artifacts["telemetry"] = telemetry_path
+
+    if any(sha256_file(path) != digest for path, digest in packet_hashes.items()):
+        raise RuntimeError("Stage 3a audit packets changed during review")
+    for i, sl in enumerate(SLICES):
+        live_hashes = image_hashes_for(slice_image_paths(sl))
+        if live_hashes != slice_image_hash_maps[i]:
+            raise RuntimeError(f"Stage 3a image hashes changed during review for {SLICE_KEYS[i]}")
+
+    receipt = build_stage3a_receipt(
+        root=ROOT,
+        artifacts=artifacts,
+        context={
+            "mode": MODE,
+            "model": MODEL,
+            "schema_sha256": sha256_json(ACTIVE_SCHEMA),
+            "prompt_sha256": sha256_json([sha256_text(prompt) for prompt in prompts]),
+        },
+    )
+    for path, digest in packet_hashes.items():
+        art = (receipt.get("artifacts") or {}).get(path.stem) or {}
+        if art.get("sha256") != digest:
+            raise RuntimeError(f"Stage 3a receipt packet hash mismatch for {path.name}")
+    write_receipt(receipt_path, receipt)
+
+    total_bars = 0
+    summary_rows = []
+    if MODE == "blind":
+        total_measures = 0
+        for r in results:
+            total_bars += int(r["bars_checked"])
+            total_measures += len(r.get("measures") or [])
+            summary_rows.append({
+                "bsb_stem": r["bsb_stem"],
+                "printed_page": r["page"],
+                "systems": r["systems_audited"],
+                "bars": r["bars_checked"],
+                "measures": len(r.get("measures") or []),
+                "page_edge_ties": r["page_edge_ties"],
+            })
+            log(
+                f"{r['bsb_stem']} (p.{r['page']}) Sys {r['systems_audited']}: "
+                f"{r['bars_checked']} bars, {len(r.get('measures') or [])} readings, "
+                f"edge_ties={r['page_edge_ties']}"
+            )
+        print(json.dumps({
+            "out_path": str(out_path),
+            "mode": MODE,
+            "slices_completed": len(results),
+            "total_bars_checked": total_bars,
+            "total_measures_read": total_measures,
+            "comparison_findings": str(findings_path) if findings_path else None,
+            "slices_resumed": slices_resumed,
+            "slices_executed": slices_executed,
+            "telemetry_json": str(telemetry_path),
+            "telemetry": compact_telemetry_summary(telemetry_doc),
+            "slices": summary_rows,
+        }, indent=2))
+    else:
+        total_findings = 0
+        by_sev = {"critical": 0, "major": 0, "minor": 0}
+        for r in results:
+            f_list = r["findings"]
+            total_bars += int(r["bars_checked"])
+            total_findings += len(f_list)
+            counts = {"critical": 0, "major": 0, "minor": 0}
+            for f in f_list:
+                sev = f["severity"]
+                counts[sev] = counts.get(sev, 0) + 1
+                by_sev[sev] = by_sev.get(sev, 0) + 1
+            summary_rows.append({
+                "bsb_stem": r["bsb_stem"],
+                "printed_page": r["page"],
+                "systems": r["systems_audited"],
+                "bars": r["bars_checked"],
+                "findings": len(f_list),
+                "by_severity": counts,
+                "page_edge_ties": r["page_edge_ties"],
+            })
+            log(
+                f"{r['bsb_stem']} (p.{r['page']}) Sys {r['systems_audited']}: "
+                f"{r['bars_checked']} bars, {len(f_list)} findings ({counts}), "
+                f"edge_ties={r['page_edge_ties']}"
+            )
+        print(json.dumps({
+            "out_path": str(out_path),
+            "mode": MODE,
+            "slices_completed": len(results),
+            "total_bars_checked": total_bars,
+            "total_findings": total_findings,
+            "by_severity": by_sev,
+            "slices_resumed": slices_resumed,
+            "slices_executed": slices_executed,
+            "telemetry_json": str(telemetry_path),
+            "telemetry": compact_telemetry_summary(telemetry_doc),
+            "slices": summary_rows,
+        }, indent=2))
 
 wave_size = len(pending_indices) if MAX_PARALLEL_SLICES <= 0 else max(1, MAX_PARALLEL_SLICES)
 waves = [pending_indices[i:i + wave_size] for i in range(0, len(pending_indices), wave_size)] if pending_indices else []
-failed_attempts = []
-first_wave_error = None
+open_items_path = STAGE3_DIR / "stage3a_open_items.json"
+CHECKPOINT_DIR.mkdir(parents=True, exist_ok=True)
+receipt_path.unlink(missing_ok=True)
 for wave in waves:
-    wave_results = await parallel(wave, audit_slice)
+    try:
+        wave_results = await parallel(wave, audit_slice)
+    except BaseException:
+        write_attempts()
+        raise
+    first_wave_error = None
     for index, result in zip(wave, wave_results):
-        if isinstance(result, dict) and "_wave_error" in result:
+        if result is None:
+            continue
+        if "_wave_error" in result:
             failed_attempts.append({
-                "index": index,
-                "key": SLICE_KEYS[index],
-                "error": result["_wave_error"],
-                "telemetry": telemetry_by_index.get(index),
+                "index": index, "key": SLICE_KEYS[index], "error": result["_wave_error"],
+                "telemetry": partial_telemetry[index],
             })
             if first_wave_error is None:
-                first_wave_error = result.get("_exc") or RuntimeError(result["_wave_error"])
+                first_wave_error = result["_exc"]
         else:
             results_by_index[index] = result
             slices_executed += 1
     if first_wave_error is not None:
-        atomic_write_json(STAGE3_DIR / "stage3a_attempts.json", {
-            "schema_version": 1,
-            "stage": "stage3a",
-            "failures": failed_attempts,
-        })
+        write_attempts()
+        if open_items:
+            atomic_write_json(open_items_path, open_items)
         raise first_wave_error
 
-results = [results_by_index[i] for i in range(len(SLICES))]
-
-out_path = STAGE3_DIR / OUT_FILENAME
-atomic_write_json(out_path, results)
-if any(sha256_file(path) != digest for path, digest in packet_hashes.items()):
-    raise RuntimeError("Stage 3a audit packets changed during review")
-for i, sl in enumerate(SLICES):
-    live_hashes = image_hashes_for(slice_image_paths(sl))
-    if live_hashes != slice_image_hash_maps[i]:
-        raise RuntimeError(f"Stage 3a image hashes changed during review for {SLICE_KEYS[i]}")
-
-artifacts = {path.stem: path for path in packet_paths}
-findings_path = None
-local_phases = []
-if MODE == "blind":
-    artifacts = {"readings": out_path, **artifacts}
-    if STAGE2_DIR is not None:
-        from compare_readings import compare_readings_files
-        findings_path = STAGE3_DIR / "stage3_comparison_findings.json"
-        cmp_t0 = time.monotonic()
-        compare_readings_files(
-            stage2_dir=STAGE2_DIR,
-            stage3_dir=STAGE3_DIR,
-            readings_path=out_path,
-            out_path=findings_path,
-        )
-        local_phases.append({"name": "compare_readings_files", "wall_seconds": time.monotonic() - cmp_t0})
-        artifacts["findings"] = findings_path
-else:
-    artifacts = {"findings": out_path, **artifacts}
-
-telemetry_doc = aggregate_telemetry_records(
-    [telemetry_by_index[i] for i in range(len(SLICES))],
-    local_phases=local_phases,
-    workflow_wall_seconds=time.monotonic() - workflow_t0,
-    stage="stage3a",
-    metadata={"mode": MODE, "model": MODEL, "model_revision": MODEL_REVISION},
-)
-telemetry_path = STAGE3_DIR / TELEMETRY_FILENAME
-atomic_write_json(telemetry_path, telemetry_doc)
-artifacts["telemetry"] = telemetry_path
-
-if any(sha256_file(path) != digest for path, digest in packet_hashes.items()):
-    raise RuntimeError("Stage 3a audit packets changed during review")
-for i, sl in enumerate(SLICES):
-    live_hashes = image_hashes_for(slice_image_paths(sl))
-    if live_hashes != slice_image_hash_maps[i]:
-        raise RuntimeError(f"Stage 3a image hashes changed during review for {SLICE_KEYS[i]}")
-
-receipt = build_stage3a_receipt(
-    root=ROOT,
-    artifacts=artifacts,
-    context={
-        "mode": MODE,
-        "model": MODEL,
-        "schema_sha256": sha256_json(ACTIVE_SCHEMA),
-        "prompt_sha256": sha256_json([sha256_text(prompt) for prompt in prompts]),
-    },
-)
-for path, digest in packet_hashes.items():
-    art = (receipt.get("artifacts") or {}).get(path.stem) or {}
-    if art.get("sha256") != digest:
-        raise RuntimeError(f"Stage 3a receipt packet hash mismatch for {path.name}")
-write_receipt(receipt_path, receipt)
-
-total_bars = 0
-summary_rows = []
-if MODE == "blind":
-    total_measures = 0
-    for r in results:
-        total_bars += int(r["bars_checked"])
-        total_measures += len(r.get("measures") or [])
-        summary_rows.append({
-            "bsb_stem": r["bsb_stem"],
-            "printed_page": r["page"],
-            "systems": r["systems_audited"],
-            "bars": r["bars_checked"],
-            "measures": len(r.get("measures") or []),
-            "page_edge_ties": r["page_edge_ties"],
-        })
-        log(
-            f"{r['bsb_stem']} (p.{r['page']}) Sys {r['systems_audited']}: "
-            f"{r['bars_checked']} bars, {len(r.get('measures') or [])} readings, "
-            f"edge_ties={r['page_edge_ties']}"
-        )
+if open_items:
+    open_items.sort(key=lambda item: (item["key"], item["measure_ids"]))
+    atomic_write_json(open_items_path, open_items)
+    write_attempts()
     print(json.dumps({
-        "out_path": str(out_path),
-        "mode": MODE,
-        "slices_completed": len(results),
-        "total_bars_checked": total_bars,
-        "total_measures_read": total_measures,
-        "comparison_findings": str(findings_path) if findings_path else None,
-        "slices_resumed": slices_resumed,
-        "slices_executed": slices_executed,
-        "telemetry_json": str(telemetry_path),
-        "telemetry": compact_telemetry_summary(telemetry_doc),
-        "slices": summary_rows,
+        "mode": MODE, "slices_completed": len(results_by_index), "slices_executed": slices_executed,
+        "slices_resumed": slices_resumed, "open_items": open_items, "open_items_json": str(open_items_path),
     }, indent=2))
 else:
-    total_findings = 0
-    by_sev = {"critical": 0, "major": 0, "minor": 0}
-    for r in results:
-        f_list = r["findings"]
-        total_bars += int(r["bars_checked"])
-        total_findings += len(f_list)
-        counts = {"critical": 0, "major": 0, "minor": 0}
-        for f in f_list:
-            sev = f["severity"]
-            counts[sev] = counts.get(sev, 0) + 1
-            by_sev[sev] = by_sev.get(sev, 0) + 1
-        summary_rows.append({
-            "bsb_stem": r["bsb_stem"],
-            "printed_page": r["page"],
-            "systems": r["systems_audited"],
-            "bars": r["bars_checked"],
-            "findings": len(f_list),
-            "by_severity": counts,
-            "page_edge_ties": r["page_edge_ties"],
-        })
-        log(
-            f"{r['bsb_stem']} (p.{r['page']}) Sys {r['systems_audited']}: "
-            f"{r['bars_checked']} bars, {len(f_list)} findings ({counts}), "
-            f"edge_ties={r['page_edge_ties']}"
-        )
-    print(json.dumps({
-        "out_path": str(out_path),
-        "mode": MODE,
-        "slices_completed": len(results),
-        "total_bars_checked": total_bars,
-        "total_findings": total_findings,
-        "by_severity": by_sev,
-        "slices_resumed": slices_resumed,
-        "slices_executed": slices_executed,
-        "telemetry_json": str(telemetry_path),
-        "telemetry": compact_telemetry_summary(telemetry_doc),
-        "slices": summary_rows,
-    }, indent=2))
+    open_items_path.unlink(missing_ok=True)
+    finish_audit()

@@ -1338,7 +1338,7 @@ def test_bwrap_command_structure_and_optional_live_isolation(tmp_path: Path):
         assert shutil_which is None
 
 
-def test_vendor_strips_icc_and_cleans_rejected_staging(tmp_path: Path):
+def test_vendor_strips_icc_and_cleans_rejected_staging(tmp_path: Path, monkeypatch):
     from PIL import Image
     src = tmp_path / "icc.png"
     Image.new("RGB", (4, 4), (12, 34, 56)).save(src, format="PNG", icc_profile=b"fake-icc-profile")
@@ -1357,15 +1357,20 @@ def test_vendor_strips_icc_and_cleans_rejected_staging(tmp_path: Path):
             assert not staged.info.get("icc_profile")
     finally:
         __import__("shutil").rmtree(work, ignore_errors=True)
+    staging = tmp_path / "staging"
+    staging.mkdir()
+    monkeypatch.setenv("TMPDIR", str(staging))
+    corrupt = tmp_path / "corrupt.png"
+    corrupt.write_bytes(b"corrupt")
     proc = subprocess.run(
         [sys.executable, str(ROOT / "scripts/benchmark_external_vendor.py"),
-         "--prompt", f"See {ROOT}", "--image", str(src), "--dry-run"],
+         "--prompt-text", "Inspect both images.", "--image", str(src), "--image", str(corrupt), "--dry-run"],
         cwd=str(ROOT), capture_output=True, text=True,
     )
     assert proc.returncode != 0
-    leftovers = list(Path(tempfile_mod := __import__("tempfile").gettempdir()).glob("vendor_blind_*"))
-    # staging must not keep rejected workdirs around
-    assert all(not p.exists() or True for p in leftovers)
+    assert "corrupt.png" in proc.stderr
+    leftovers = list(staging.glob("vendor_blind_*"))
+    assert leftovers == []
 
 
 def test_enrich_rejects_aliased_and_symlink_out_path(tmp_path: Path):

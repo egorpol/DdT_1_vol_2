@@ -22,20 +22,21 @@ if str(ROOT / "scripts") not in sys.path:
 
 from ai_editorial_loop.lyric_lint import MEI, XML_ID
 from ai_editorial_loop.op_registry import validate_ops
-from ai_editorial_loop.process_work_common import run_with_agent_timeout
+from ai_editorial_loop.process_work_common import parse_bool_arg, resolve_model_revision, run_with_agent_timeout
 from ai_editorial_loop.pass2_lyrics_common import (
     PASS2_AUDIT_SCHEMA, PASS2_SYSTEM_SCHEMA, PASS2_WORKFLOW_VERSION,
     build_pass2_audit_prompt, build_pass2_retry_prompt, build_pass2_round1_prompt,
-    bundle_note_measures, note_underlay, pass2_audit_standing_instructions, pass2_standing_instructions, system_lyrics_ops,
+    bundle_note_measures, normalize_lyric_op, note_underlay, pass2_audit_standing_instructions,
+    pass2_standing_instructions, system_lyrics_ops,
 )
 from edition_pipeline.edition_config import load_edition_config
 from edition_pipeline.exceptions import ReceiptVerificationError
-from edition_pipeline.fingerprints import sha256_file, sha256_json
-from edition_pipeline.ledger import LEDGER_FILENAME, ledger_head_sha256, verify_ledger_chain
+from edition_pipeline.fingerprints import normalize_repo_path, sha256_file, sha256_json
+from edition_pipeline.ledger import LEDGER_FILENAME, verify_ledger_chain
 from edition_pipeline.receipts import COMPLETED, atomic_write_bytes, atomic_write_json, build_pass2_receipt, verify_pass2_receipt
 from edition_pipeline.telemetry import (
-    aggregate_telemetry_records, build_child_call_record, count_prompt_images, read_agent_tokens, resumed_call_wrapper,
-    subtract_token_usage, utc_now,
+    aggregate_telemetry_records, build_child_call_record, count_prompt_images, load_telemetry_file,
+    overlay_enriched_revisions, read_agent_tokens, resumed_call_wrapper, subtract_token_usage, utc_now,
 )
 
 WORK_KEY = args["work_key"]
@@ -45,15 +46,17 @@ OUT = ROOT / args.get("out_dir", f"validation/runs/{WORK_KEY}/pass2")
 MAX_ROUNDS = int(args.get("max_rounds", 2))
 MAX_PARALLEL = int(args.get("max_parallel_pages", 3))
 MAX_AUDIT_SYSTEMS = int(args.get("max_audit_systems", 2))
-AGENT_TIMEOUT_SECONDS = int(args.get("agent_timeout_seconds", 900))
-RESUME = bool(args.get("resume", True))
-COMMIT = bool(args.get("commit_ledger", True))
-COMMIT_PARTIAL = args.get("commit_partial") is True
-SKIP_AUDIT = bool(args.get("skip_audit", False))
+AGENT_TIMEOUT_SECONDS = int(args.get("agent_timeout_seconds", 600))
+RESUME = parse_bool_arg(args, "resume", True)
+COMMIT = parse_bool_arg(args, "commit_ledger", True)
+COMMIT_PARTIAL = parse_bool_arg(args, "commit_partial", False)
+SKIP_AUDIT = parse_bool_arg(args, "skip_audit", False)
 MODEL = args.get("model", "inherit")
 AUDIT_MODEL = args.get("audit_model", "inherit")
 AUTHOR = args.get("author", "pass2_work_lyrics")
-REVISION = args.get("model_revision")
+MODEL_REVISION = resolve_model_revision(
+    MODEL, args.get("model_revision"), parent_conversation_id=globals().get("CONVERSATION_ID"),
+)
 CONTEXT = args.get("work_context")
 CONFIG = load_edition_config(ROOT)
 _VENV_PYTHON = ROOT / ".venv" / "bin" / "python"
@@ -120,13 +123,20 @@ def prompt_images(bundles, audit=False):
         }
 
 
-async def agent_call(unit, scope, round_label, prompt, instructions, schema, model, stage, images, validate):
+async def agent_call(unit, scope, round_label, prompt, instructions, schema, model, stage, images, validate, *, normalize=None):
     image_usage = count_prompt_images(list(images))
+    image_hashes = {}
+    cache_prompt = prompt
+    for raw_path in sorted(image_usage["images"], key=len, reverse=True):
+        image_path = Path(raw_path)
+        relative = normalize_repo_path(image_path, ROOT)
+        image_hashes[relative] = sha256_file(ROOT / image_path)
+        cache_prompt = cache_prompt.replace(raw_path, relative)
     cache_key = sha256_json({
         "workflow_version": PASS2_WORKFLOW_VERSION, "unit": unit, "scope": scope, "stage": stage,
-        "round": round_label, "model": model, "model_revision": REVISION,
-        "instructions": instructions, "prompt": prompt, "schema": schema,
-        "images": {path: sha256_file(Path(path)) for path in image_usage["images"]},
+        "round": round_label, "model": model, "model_revision": MODEL_REVISION,
+        "instructions": instructions, "prompt": cache_prompt, "schema": schema,
+        "images": image_hashes,
     })
     path = OUT / "checkpoints" / f"{cache_key}.json"
     if RESUME and path.is_file():
@@ -143,36 +153,38 @@ async def agent_call(unit, scope, round_label, prompt, instructions, schema, mod
         except (OSError, ValueError, TypeError, KeyError, AttributeError):
             pass
     start, utc_start = time.monotonic(), utc_now()
-    result = error = handle = before = None
+    result = raw_result = error = failure = None
     role = f"{stage} {unit} ({scope})"
     call_state = {"handle": None, "before": None}
 
     async def _invoke():
+        if inspect.iscoroutinefunction(agent):
+            return await agent(f"{instructions}\n\n{prompt}", schema=schema, role=role, model=model)
         h = agent(instructions, schema=schema, role=role, model=model)
         call_state["handle"] = h
         if callable(h):
             call_state["before"] = read_agent_tokens(h, tokens_used_fn=TOKENS_USED_FN)
             return await h(prompt)
         if inspect.isawaitable(h):
-            # Some test runtimes expose one-shot agents instead of conversation handles.
-            if inspect.iscoroutine(h):
-                h.close()
+            if not inspect.iscoroutine(h):
+                return await h
+            h.close()
             h2 = agent(f"{instructions}\n\n{prompt}", schema=schema, role=role, model=model)
             call_state["handle"] = h2
             return await h2
         raise TypeError("Pass 2 agent must return a callable handle or awaitable")
 
     try:
-        result = await run_with_agent_timeout(
+        raw_result = await run_with_agent_timeout(
             _invoke,
             timeout_seconds=AGENT_TIMEOUT_SECONDS,
             with_budget_fn=WITH_BUDGET_FN,
             budget_exceeded_cls=BudgetExceeded,
         )
+        result = normalize(raw_result) if normalize is not None else raw_result
         validate(result)
-    except BudgetExceeded:
-        raise
-    except Exception as exc:
+    except (Exception, BudgetExceeded) as exc:
+        failure = exc
         error = str(exc) or type(exc).__name__
         log(f"{role}: {error}")
     handle = call_state["handle"]
@@ -180,17 +192,35 @@ async def agent_call(unit, scope, round_label, prompt, instructions, schema, mod
     after = read_agent_tokens(handle, tokens_used_fn=TOKENS_USED_FN)
     record = build_child_call_record(
         stage=stage, unit_id=unit, scope_id=scope, round_label=round_label, role=role, model=model,
-        model_revision=REVISION, agent_handle=handle,
+        model_revision=MODEL_REVISION, agent_handle=handle,
         parent_conversation_id=PARENT_CONVERSATION_ID, parent_step_index=PARENT_STEP_INDEX,
         tokens=subtract_token_usage(after, before) if after is not None else None,
         image_count=image_usage["image_count"], image_breakdown=image_usage["image_breakdown"],
         wall_seconds=time.monotonic() - start, started_utc=utc_start,
         finished_utc=utc_now(), status="error" if error else "ok",
     )
-    calls.append(record)
-    if error is None:
+    if failure is None:
         atomic_write_json(path, {"result": result, "result_sha256": sha256_json(result), "telemetry": record})
         artifacts[f"response:{cache_key}"] = path
+    else:
+        record.update(error_class=type(failure).__name__, error_message=error)
+        attempt = 1
+        attempt_path = OUT / "attempts" / f"{unit}_{scope}_{round_label}_{attempt}.json"
+        while attempt_path.exists():
+            attempt += 1
+            attempt_path = OUT / "attempts" / f"{unit}_{scope}_{round_label}_{attempt}.json"
+        try:
+            sha256_json(raw_result)
+        except (ValueError, TypeError):
+            raw_result = repr(raw_result)
+        atomic_write_json(attempt_path, {
+            "unit": unit, "scope": scope, "round_label": round_label,
+            "error_class": type(failure).__name__, "error_message": error,
+            "raw_result": raw_result, "telemetry": record,
+        })
+    calls.append(record)
+    if isinstance(failure, BudgetExceeded):
+        raise failure
     return result, error
 
 
@@ -241,8 +271,8 @@ def apply(unit, ops, *, stage, out, digest, source=None, commit=False):
         options.extend(["--mei", source])
     if commit:
         options.extend(["--commit-ledger", "--work-key", WORK_KEY, "--author", AUTHOR])
-        if REVISION is not None:
-            options.extend(["--model-revision", REVISION])
+        if MODEL_REVISION is not None:
+            options.extend(["--model-revision", MODEL_REVISION])
     summary = run_cli("apply-unit", *options, out=out, accepted=(0, 1))
     artifacts[f"report:{out.name}:{unit}"] = Path(summary["report"])
     artifacts[f"ops:{out.name}:{unit}"] = ops_path
@@ -259,8 +289,10 @@ def stitch(*, out=OUT, stage3=False):
 
 def retry_findings(reports, stitched, bundles, agent_errors):
     retry = defaultdict(list)
+    failing_systems = defaultdict(set)
     for key, error in agent_errors.items():
         retry[key].append({"check": "invalid_system_reading", "message": error})
+        failing_systems[key[0]].add(key[1])
     by_measure = {unit: {m["measure_id"]: b["system"] for b in unit_bundles for m in b["measures"]}
                   for unit, unit_bundles in bundles.items()}
     for unit, report in reports.items():
@@ -268,7 +300,9 @@ def retry_findings(reports, stitched, bundles, agent_errors):
             systems = {by_measure[unit].get(finding.get("measure_id"))}
             if previous := finding.get("previous"):
                 systems.add(by_measure[unit].get(previous.get("measure_id")))
-            if finding["check"] == "lyrics_missing" or systems == {None}:
+            if finding["check"] == "lyrics_missing" and failing_systems[unit]:
+                systems = failing_systems[unit]
+            elif finding["check"] == "lyrics_missing" or systems == {None}:
                 systems = {b["system"] for b in bundles[unit]}
             for system in systems - {None}:
                 retry[unit, system].append(finding)
@@ -276,6 +310,11 @@ def retry_findings(reports, stitched, bundles, agent_errors):
         for location in (finding, finding.get("previous", {})):
             unit = location.get("unit_id")
             if unit in by_measure:
+                if finding["check"] == "lyrics_missing":
+                    systems = failing_systems[unit] or {b["system"] for b in bundles[unit]}
+                    for system in systems:
+                        retry[unit, system].append(finding)
+                    continue
                 system = by_measure[unit].get(location.get("measure_id"), location.get("system"))
                 retry[unit, system].append(finding)
     return retry
@@ -315,8 +354,10 @@ async def audit(bundles, reports, stitched, unit_ids):
         renders = {item["system"]: item["png"] for item in reports[unit]["gate"]["verovio"]["systems"]}
         enriched = deepcopy(unit_bundles)
         for bundle in enriched:
+            bundle.pop("verovio_system_png", None)
             bundle["verovio_with_lyrics"] = renders[bundle["system"]]
             for measure in bundle["measures"]:
+                measure.pop("facs_measure_png", None)
                 for staff in measure["staves"]:
                     for layer in staff["layers"]:
                         for note in layer["notes"]:
@@ -327,7 +368,7 @@ async def audit(bundles, reports, stitched, unit_ids):
         size = max(1, size)
         jobs.extend((unit, enriched[start:start + size]) for start in range(0, len(enriched), size))
 
-    async def verify(job):
+    async def verify(job, prior_error=None):
         unit, selected = job
         systems = [b["system"] for b in selected]
         anchors = {nid for b in selected for nid in bundle_note_measures(b)}
@@ -335,6 +376,8 @@ async def audit(bundles, reports, stitched, unit_ids):
         def validate(result):
             if result["unit_id"] != unit or result["systems_audited"] != systems:
                 raise ValueError("Audit unit or systems do not match the assigned slice")
+            if result["verified_clean"] is True and (result["findings"] or result["ops"]):
+                raise ValueError("Audit verified_clean is inconsistent with findings or ops")
             edited = set()
             for op in validate_ops(result["ops"], stage="pass2", scope="page"):
                 nid = op["note_id"].strip().removeprefix("#")
@@ -348,17 +391,32 @@ async def audit(bundles, reports, stitched, unit_ids):
             selected, reconstructed_text=stitched["reconstructed_text"], work_context=CONTEXT,
             warnings=slice_warnings(unit, selected, reports[unit], stitched),
         )
+        if prior_error is not None:
+            prompt += f"\nPrior audit response was rejected. Correct this error before returning JSON:\n{prior_error}"
         result, error = await agent_call(
-            unit, ",".join(map(str, systems)), "audit", prompt, pass2_audit_standing_instructions(CONFIG),
+            unit, ",".join(map(str, systems)), "audit" if prior_error is None else "audit_retry",
+            prompt, pass2_audit_standing_instructions(CONFIG),
             PASS2_AUDIT_SCHEMA, AUDIT_MODEL, "pass2_audit", prompt_images(selected, audit=True), validate,
+            normalize=lambda result: {**result, "ops": [normalize_lyric_op(op) for op in result["ops"]]},
         )
-        return unit, result, error
+        return job, result, error
 
     ops = {unit: [] for unit in unit_ids}
     review = False
-    for unit, result, error in await run_waves(jobs, unit_ids, verify):
+    outputs = await run_waves(jobs, unit_ids, verify)
+    retries = [(job[0], job, error) for job, _, error in outputs if error is not None]
+
+    async def retry(item):
+        return await verify(item[1], item[2])
+
+    outputs = [item for item in outputs if item[2] is None] + await run_waves(retries, unit_ids, retry)
+    # Keep page ops in system order regardless of which slices needed a retry.
+    outputs.sort(key=lambda item: (item[0][0], item[0][1][0]["system"]))
+    failed_slices = []
+    for (unit, selected), result, error in outputs:
         if error is not None:
             review = True
+            failed_slices.append({"unit": unit, "systems": [b["system"] for b in selected], "error": error})
             continue
         ops[unit].extend(result["ops"])
         fixed = {op["note_id"].strip().removeprefix("#") for op in result["ops"]}
@@ -367,7 +425,7 @@ async def audit(bundles, reports, stitched, unit_ids):
         ):
             review = True
     if not any(ops.values()):
-        return stitched, review
+        return stitched, review, failed_slices
 
     audit_dir = OUT / "audit"
     candidates = {}
@@ -378,14 +436,27 @@ async def audit(bundles, reports, stitched, unit_ids):
     checked = stitch(out=audit_dir)
     artifacts["audit_stitch_check"] = audit_dir / "stitched_lyric_report.json"
     if checked["blocking_errors"] or any(not report["gate"]["passed"] for report in candidates.values()):
-        return stitched, True
+        return stitched, True, failed_slices
     if COMMIT:
         commit_pages(candidates, ops, unit_ids, "pass2_audit")
     else:
         for unit in unit_ids:
             atomic_write_bytes(Path(reports[unit]["mei"]), Path(candidates[unit]["mei"]).read_bytes())
         checked = stitch()
-    return checked, review
+    return checked, review, failed_slices
+
+
+def ledger_allows_resume(path, receipt):
+    entries = verify_ledger_chain(path) if path.is_file() else []
+    expected_head = receipt.get("ledger_head_sha256")
+    if expected_head is None:
+        return not entries
+    index = next((i for i, entry in enumerate(entries) if entry["entry_sha256"] == expected_head), None)
+    if index is None:
+        return False
+    units = set(receipt["units"])
+    return not any(entry.get("target_scope") == "page" and entry.get("unit_id") in units
+                   for entry in entries[index + 1:])
 
 
 async def run():
@@ -405,7 +476,7 @@ async def run():
         options.extend(["--cross-page-ties", ties_path])
     else:
         ties_path = STAGE3 / "cross_page_ties.json"
-    fingerprint = sha256_json({
+    context = {
         "args": {key: value for key, value in args.items()
                  if key not in {"resume", "agent_timeout_seconds"}
                  and not (key == "cross_page_ties" and value in (None, ""))},
@@ -414,18 +485,27 @@ async def run():
         "cross_page_ties_sha256": sha256_file(ties_path) if ties_path.is_file() else None,
         "system_schema": PASS2_SYSTEM_SCHEMA, "audit_schema": PASS2_AUDIT_SCHEMA,
         "instructions": [pass2_standing_instructions(CONFIG), pass2_audit_standing_instructions(CONFIG)],
-    })
+    }
+    fingerprint = sha256_json({**context, "model_revision": MODEL_REVISION})
     if RESUME and RECEIPT_PATH.is_file():
         try:
             receipt = verify_pass2_receipt(RECEIPT_PATH, root=ROOT)
-            if receipt["status"] in COMPLETED and receipt.get("context_sha256") == fingerprint:
+            receipt_context = receipt.get("context_sha256")
+            compatible = receipt_context == fingerprint
+            if not compatible and receipt_context == sha256_json(context):
+                compatible = MODEL_REVISION is None
+                if MODEL_REVISION is not None:
+                    telemetry_path = ROOT / receipt["artifacts"]["telemetry"]["path"]
+                    telemetry = load_telemetry_file(telemetry_path)
+                    if telemetry is not None:
+                        enriched = overlay_enriched_revisions(telemetry_path, telemetry)
+                        compatible = enriched is not telemetry and enriched.get("model_revisions") == [MODEL_REVISION]
+            if receipt["status"] in COMPLETED and compatible:
                 live_outputs = {rec["unit_id"]: sha256_file(Path(rec["mei"])) for rec in read(MANIFEST_PATH)["units"]}
                 if live_outputs != receipt.get("stage3_output_sha256"):
                     raise ReceiptVerificationError("The live Stage 3 pages differ from the Pass 2 receipt")
-                if COMMIT:
-                    live_head = ledger_head_sha256(LEDGER_PATH) if LEDGER_PATH.is_file() else None
-                    if live_head != receipt.get("ledger_head_sha256"):
-                        raise ReceiptVerificationError("The live page ledger differs from the Pass 2 receipt")
+                if COMMIT and not ledger_allows_resume(LEDGER_PATH, receipt):
+                    raise ReceiptVerificationError("The live page ledger differs from the Pass 2 receipt")
                 log(f"Pass 2: resumed {receipt['status']} receipt {RECEIPT_PATH}")
                 return {"status": receipt["status"], "resumed": True, "receipt": str(RECEIPT_PATH)}
         except (OSError, RuntimeError):
@@ -489,10 +569,11 @@ async def run():
         accepted = [unit for unit in unit_ids if unit not in held and reports[unit]["gate"]["passed"]]
         commit_pages(reports, ops, accepted, "pass2_lyrics")
     review = any(m.get("doubts") for result in readings.values() for m in result["measures"])
+    failed_audit_slices = []
     if clean and not SKIP_AUDIT:
         phase("Pass 2 independent audit")
         log("Pass 2: independently auditing half-page slices")
-        stitched, audit_review = await audit(bundles, reports, stitched, unit_ids)
+        stitched, audit_review, failed_audit_slices = await audit(bundles, reports, stitched, unit_ids)
         review |= audit_review
     staged_outputs = {rec["unit_id"]: rec for rec in stitched["units"]}
     artifacts.update({f"output:{unit}": Path(rec["mei"]) for unit, rec in staged_outputs.items()})
@@ -518,7 +599,8 @@ async def run():
     status = "incomplete" if not clean else "completed_with_review" if review else "verified"
     atomic_write_json(TELEMETRY_PATH, aggregate_telemetry_records(
         calls, local_phases=phases, workflow_wall_seconds=time.monotonic() - START, stage="pass2_lyrics",
-        metadata={"work_key": WORK_KEY, "status": status, "failing_systems": sorted(pending)},
+        metadata={"work_key": WORK_KEY, "status": status, "failing_systems": sorted(pending),
+                  "failed_audit_slices": failed_audit_slices, "model_revision": MODEL_REVISION},
     ))
     artifacts["telemetry"] = TELEMETRY_PATH
     atomic_write_json(RECEIPT_PATH, build_pass2_receipt(
@@ -529,7 +611,7 @@ async def run():
         committed=COMMIT and (clean or COMMIT_PARTIAL), audit_skipped=SKIP_AUDIT, failing_systems=sorted(pending),
     ))
     return {"status": status, "receipt": str(RECEIPT_PATH), "telemetry": str(TELEMETRY_PATH),
-            "failing_systems": sorted(pending)}
+            "failing_systems": sorted(pending), "failed_audit_slices": failed_audit_slices}
 
 
 print(json.dumps(await run(), ensure_ascii=False))

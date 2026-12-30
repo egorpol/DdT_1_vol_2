@@ -10,11 +10,12 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import xml.etree.ElementTree as ET
 from fractions import Fraction
 from pathlib import Path
 from typing import Any, Callable
 
-from ai_editorial_loop.dsl import DSLSyntaxError, compile_layer_dsl, compile_measure_dsl
+from ai_editorial_loop.dsl import DSLSyntaxError, MEI, XML_ID, compile_layer_dsl, compile_measure_dsl, mei_measure_to_dsl
 from ai_editorial_loop.op_registry import (
     KNOWN_PATCH_OPS,
     OpValidationError,
@@ -179,11 +180,18 @@ DECISION RULES:
 5. Verify layer duration arithmetic in `layer_duration_check` before choosing a replacement reading.
 6. Keep `evidence` concise (1–3 sentences citing the zoomed BSB crop).
 
-CLEF LANDMARKS (bottom to top):
-- C2 lines a3,c4,e4,g4,b4 and spaces b3,d4,f4,a4.
-- F3 lines b2,d3,f3,a3,c4 and spaces c3,e3,g3,b3.
 In readings and custom Voice DSL, `@edit` identifies an above-staff editorial accidental, as in `fn5:4@edit`.
 """
+
+CLEF_LANDMARKS = {
+    "G2": ("e4,g4,b4,d5,f5", "f4,a4,c5,e5"),
+    "C1": ("c4,e4,g4,b4,d5", "d4,f4,a4,c5"),
+    "C2": ("a3,c4,e4,g4,b4", "b3,d4,f4,a4"),
+    "C3": ("f3,a3,c4,e4,g4", "g3,b3,d4,f4"),
+    "C4": ("d3,f3,a3,c4,e4", "e3,g3,b3,d4"),
+    "F3": ("b2,d3,f3,a3,c4", "c3,e3,g3,b3"),
+    "F4": ("g2,b2,d3,f3,a3", "a2,c3,e3,g3"),
+}
 
 _PACKET_SYS_RE = re.compile(r"^## System (\d+)\b", re.M)
 _PACKET_MEAS_RE = re.compile(r"^### m\.([^\s(]+)\s+\(`([^`]+)`", re.M)
@@ -261,9 +269,6 @@ def select_stage3_findings_json(
     root: Path = REPO_ROOT,
 ) -> str:
     """Choose the Stage 3b findings file from explicit mode and a verified Stage 3a receipt."""
-    if findings_json is not None:
-        return str(findings_json)
-
     receipt_path = stage3_dir / "stage3a_audit_receipt.json"
     receipt = None
     if receipt_path.is_file():
@@ -284,22 +289,26 @@ def select_stage3_findings_json(
         return None
 
     def _fail_if_stale_blind_comparison() -> None:
-        if not receipt or receipt.get("mode") != "blind":
+        if not receipt:
             return
         artifacts = receipt.get("artifacts") or {}
         if not comparison.is_file():
-            if "findings" not in artifacts:
+            if receipt.get("mode") == "blind" and "findings" not in artifacts:
                 raise ValueError(
                     "Verified blind Stage 3a receipt has readings but no comparison findings; "
                     "refusing to adjudicate a stale or missing comparison file"
                 )
             return
-        if readings.is_file() and comparison.stat().st_mtime_ns < readings.stat().st_mtime_ns:
+        if ((receipt.get("mode") == "blind" or findings_json == comparison.name)
+                and readings.is_file() and comparison.stat().st_mtime_ns < readings.stat().st_mtime_ns):
             raise ValueError(
                 "stage3_comparison_findings.json is older than stage3_blind_readings.json; "
                 "refusing to adjudicate a stale comparison file"
             )
 
+    if findings_json is not None:
+        _fail_if_stale_blind_comparison()
+        return str(findings_json)
     if mode == "anchored":
         return "stage3_audit_findings.json"
     if mode == "blind_comparison":
@@ -413,8 +422,12 @@ def load_stage2_bundle_index(
                         "facs_system_png": sys_crops.get("facs_system_png"),
                         "verovio_system_png": sys_crops.get("verovio_system_png"),
                         "facs_measure_png": mc.get("facs_measure_png"),
+                        "facs_measure_line_ruler_png": mc.get("facs_measure_line_ruler_png"),
+                        "facs_measure_unruled_png": mc.get("facs_measure_unruled_png"),
                         "verovio_measure_png": mc.get("verovio_measure_png"),
                         "dsl_with_ids": m.get("dsl_with_ids") or m.get("dsl") or {},
+                        "left": m.get("left_barline"),
+                        "metcon": m.get("metcon"),
                         "incoming_state": b.get("incoming_state") or {},
                         "meter": m.get("meter") or {},
                         "clefs_entering": m.get("clefs_entering") or {},
@@ -440,6 +453,7 @@ def load_stage2_bundle_index(
                 except (OSError, ValueError):
                     controls_by_mid = {}
                 for rec in ordered:
+                    rec["stage2_mei"] = str(mei_path)
                     ctrls = list(controls_by_mid.get(rec["measure_id"]) or [])
                     rec["stage2_non_dsl_controls"] = ctrls
                     rec["stage2_has_non_dsl_controls"] = bool(ctrls)
@@ -528,6 +542,7 @@ def build_adjudication_batches(
     seed: str = "stage3b-default",
     mode: str | None = None,
     strict_bundles: bool = True,
+    stage3_dir: Path | None = None,
 ) -> tuple[list[dict[str, Any]], int]:
     """Group Stage 3a findings by (stem, measure_id), enrich with crops/DSL, and chunk into batches.
 
@@ -537,6 +552,22 @@ def build_adjudication_batches(
     grouped: dict[str, dict[str, dict[str, Any]]] = {}
     stem_order: list[str] = []
     total_findings = 0
+
+    def facsimile(meta, stem):
+        if blind:
+            if line_ruler := meta.get("facs_measure_line_ruler_png"):
+                return line_ruler
+            if stage3_dir is not None:
+                # Lazy crops are numbered in the same measure order as the Stage 2 bundles.
+                for index, measure in enumerate((bundle_index.get(stem) or {}).get("ordered") or [], start=1):
+                    if measure["measure_id"] == meta.get("measure_id"):
+                        path = stage3_dir / "line_rulers" / stem / f"{stem}_line_ruler_{index:03d}.png"
+                        if path.is_file():
+                            return str(path)
+                        break
+            if unruled := meta.get("facs_measure_unruled_png"):
+                return unruled
+        return meta.get("facs_measure_png")
 
     for sl in audit_slices:
         stem = str(sl.get("bsb_stem") or sl.get("unit_id") or "")
@@ -562,9 +593,10 @@ def build_adjudication_batches(
                     "measure_n": mn or meta.get("measure_n", ""),
                     "facs_system_png": meta.get("facs_system_png"),
                     "verovio_system_png": None if blind else meta.get("verovio_system_png"),
-                    "facs_measure_png": meta.get("facs_measure_png"),
+                    "facs_measure_png": facsimile(meta, stem),
                     "verovio_measure_png": None if blind else meta.get("verovio_measure_png"),
-                    "dsl_with_ids": {} if blind else (meta.get("dsl_with_ids") or {}),
+                    "dsl_with_ids": meta.get("dsl_with_ids") or {},
+                    "stage2_mei": meta.get("stage2_mei") or (bundle_index.get(stem) or {}).get("stage2_mei"),
                     "incoming_state": (
                         {k: incoming[k] for k in ("clefs", "key_sig", "meter") if k in incoming}
                         if blind else incoming
@@ -573,6 +605,8 @@ def build_adjudication_batches(
                     "clefs_entering": meta.get("clefs_entering") or incoming.get("clefs") or {},
                     "key_sig": incoming.get("key_sig"),
                     "right_barline": meta.get("right_barline"),
+                    "left": meta.get("left"),
+                    "metcon": meta.get("metcon"),
                     "kritische_bemerkungen": meta.get("kritische_bemerkungen") or [],
                     "neighbor_crops": [],
                     "findings": [],
@@ -624,7 +658,7 @@ def build_adjudication_batches(
                                 "relation": rel_label,
                                 "measure_n": nb["measure_n"],
                                 "measure_id": nb["measure_id"],
-                                "facs_measure_png": nb.get("facs_measure_png"),
+                                "facs_measure_png": facsimile(nb, stem),
                             }
                             if not blind:
                                 rec["verovio_measure_png"] = nb.get("verovio_measure_png")
@@ -701,6 +735,14 @@ def build_adjudication_prompt(batch: dict[str, Any], work_context: str) -> str:
             "and return strict JSON via finish.",
             "",
         ]
+        clefs = {str(clef).upper() for item in batch["measures"]
+                 for clef in (item.get("clefs_entering") or {}).values()}
+        if clefs & CLEF_LANDMARKS.keys():
+            lines.append("CLEF LANDMARKS (bottom to top):")
+            for clef, (staves, spaces) in CLEF_LANDMARKS.items():
+                if clef in clefs:
+                    lines.append(f"- {clef} lines {staves} and spaces {spaces}.")
+            lines.append("")
         for item in batch["measures"]:
             cats = item.get("dispute_categories") or sorted({
                 str(f.get("category") or "") for f in item.get("findings") or [] if f.get("category")
@@ -1003,7 +1045,8 @@ def _cross_page_record(op: dict[str, Any]) -> dict[str, Any]:
 
 
 def _cross_page_key(rec: dict[str, Any]) -> tuple[int, str, int, str]:
-    return (int(rec["from_page"]), str(rec["startid"]), int(rec["to_page"]), str(rec["endid"]))
+    return (int(rec["from_page"]), str(rec["startid"]).removeprefix("#"),
+            int(rec["to_page"]), str(rec["endid"]).removeprefix("#"))
 
 
 def _cross_page_attrs(rec: dict[str, Any]) -> tuple[Any, ...]:
@@ -1246,6 +1289,95 @@ def _replacement_would_drop_controls(ops: list[dict[str, Any]], meta: dict[str, 
     return bool(meta.get("stage2_has_non_dsl_controls"))
 
 
+_DSL_ID = re.compile(r"\{([A-Za-z_][\w.\-]*)\}")
+_DSL_NOTE_ANCHOR = re.compile(
+    r"(?<![^\s[(,])~?[a-g](?:##|bb|[#bn])?[0-8]"
+    r"(?=[:~@{\s,)\]]|$)[^\s\[\](),|{}]*(?:\{([A-Za-z_][\w.\-]*)\})?"
+)
+
+
+def _pitch_only_replacement(op: dict[str, Any], meta: dict[str, Any]) -> list[dict[str, Any]] | None:
+    """Prove that a whole-measure replacement can be expressed as edits to existing notes."""
+    mid = op["measure_id"]
+    source = meta.get("stage2_executable_reading") or {}
+    staff_dsl = meta.get("dsl_with_ids")
+    attrs = {key: source.get(key, _stage2_attr(meta, key, "right_barline" if key == "right" else None))
+             for key in ("right", "left", "metcon")}
+    try:
+        if mei := meta.get("stage2_mei"):
+            page = ET.parse(mei).getroot()
+            measure = next((m for m in page.iter(f"{MEI}measure") if m.get(XML_ID) == mid), None)
+            if measure is not None:
+                staff_dsl = mei_measure_to_dsl(measure, all_ties=list(page.iter(f"{MEI}tie")), include_ids=True)
+                attrs = {key: measure.get(key) for key in attrs}
+        staff_dsl = staff_dsl or _reading_staff_dsl(source)
+        if not staff_dsl or any(key in op and (op[key] or None) != (value or None) for key, value in attrs.items()):
+            return None
+
+        def compile_reading(dsl):
+            bare = {}
+            anchors = {}
+            for staff, layers in dsl.items():
+                layers = [layers] if isinstance(layers, str) else layers
+                bare[staff] = []
+                for index, layer in enumerate(layers, start=1):
+                    anchors[staff, str(index)] = _DSL_NOTE_ANCHOR.findall(layer)
+                    bare[staff].append(_DSL_ID.sub("", layer))
+            compiled = compile_measure_dsl(bare, measure_id=mid, measure_n=str(meta.get("measure_n") or ""),
+                                           meter_quarters=_meter_quarters(meta.get("meter")))
+            ids = {}
+            for staff in compiled.measure.findall(f"{MEI}staff"):
+                for layer in staff.findall(f"{MEI}layer"):
+                    notes = list(layer.iter(f"{MEI}note"))
+                    declared = anchors[staff.get("n"), layer.get("n")]
+                    if len(notes) != len(declared):
+                        raise ValueError("DSL note anchors could not be aligned")
+                    ids.update((id(note), anchor) for note, anchor in zip(notes, declared))
+            return compiled, ids
+
+        before, before_ids = compile_reading(staff_dsl)
+        after, after_ids = compile_reading(op["staff_dsl"])
+        before_nodes, after_nodes = list(before.measure.iter()), list(after.measure.iter())
+        if len(before_nodes) != len(after_nodes):
+            return None
+        if before.open_ties_in != after.open_ties_in or before.open_ties_out != after.open_ties_out:
+            return None
+
+        def skeleton(nodes):
+            ids = {node.get(XML_ID): str(index) for index, node in enumerate(nodes) if node.get(XML_ID)}
+            return [
+                (node.tag, len(node), node.text, {
+                    k: " ".join("#" + ids.get(ref[1:], ref[1:]) for ref in v.split())
+                    if k in {"startid", "endid", "plist"} and all(ref.startswith("#") for ref in v.split())
+                    else v
+                    for k, v in node.attrib.items()
+                    if k != XML_ID and (node.tag != f"{MEI}note" or k not in {"pname", "oct"})
+                })
+                for node in nodes
+            ]
+
+        if skeleton(before_nodes) != skeleton(after_nodes):
+            return None
+        chord_notes = {id(note) for chord in after.measure.iter(f"{MEI}chord") for note in chord}
+        edits = []
+        seen = set()
+        for old, new in zip(before_nodes, after_nodes):
+            if new.tag != f"{MEI}note":
+                continue
+            nid = before_ids.get(id(old))
+            if not nid or nid in seen:
+                return None
+            seen.add(nid)
+            new_id = after_ids.get(id(new))
+            if (new_id and new_id != nid) or (not new_id and id(new) in chord_notes):
+                return None
+            if (old.get("pname"), old.get("oct")) != (new.get("pname"), new.get("oct")):
+                edits.append({"op": "set_pitch", "note_id": nid, "pname": new.get("pname"), "oct": new.get("oct")})
+        return edits or None
+    except (DSLSyntaxError, ValueError, TypeError, KeyError, OSError, ET.ParseError):
+        return None
+
+
 def aggregate_adjudications(
     batch_results: list[dict[str, Any]],
     *,
@@ -1421,7 +1553,13 @@ def aggregate_adjudications(
                 ops = []
 
             if verdict == "confirmed" and _replacement_would_drop_controls(ops, meta):
-                escalation_reason = "replace_measure_dsl_would_drop_non_dsl_controls"
+                surgical = _pitch_only_replacement(ops[0], meta) if len(ops) == 1 and ops[0]["op"] == "replace_measure_dsl" else None
+                if surgical:
+                    ops = surgical
+                else:
+                    escalation_reason = "replace_measure_dsl_would_drop_non_dsl_controls"
+            if blind_mode and chosen == "custom" and confidence == "medium" and verdict == "confirmed":
+                escalation_reason = "medium_confidence_custom_reading"
 
             page_ops: list[dict[str, Any]] = []
             cross_ops: list[dict[str, Any]] = []
@@ -1614,6 +1752,8 @@ def aggregate_adjudications(
     rejected_decisions = []
     accepted_cross_page_ties = []
     proposed_cross_page_ties = []
+    review_items = []
+    escalation_keys = {(entry.get("stem"), entry.get("measure_id")) for entry in escalations}
     for compact in compact_decisions:
         verdict = compact.get("verdict")
         if verdict not in counts_by_verdict:
@@ -1636,6 +1776,28 @@ def aggregate_adjudications(
             proposed_cross_page_ties.extend(compact.get("_cross_ops") or [])
         if compact.get("_retained_proposed"):
             proposed_cross_page_ties.extend(compact.get("_retained_proposed") or [])
+        mid = compact["measure_id"]
+        if tier == "proposed" or (stem, mid) in escalation_keys:
+            meta = meta_lookup[stem, str(mid)]
+            readings_hash = sha256_json({
+                key: meta.get(key) for key in ("stage2_reading", "stage3a_reading", "stage2_executable_reading",
+                                              "stage3a_executable_reading", "dsl_with_ids")
+            })
+            item = {
+                **{k: v for k, v in compact.items() if not k.startswith("_")},
+                "readings_sha256": readings_hash,
+                "proposed_ops": [
+                    *(compact.get("_proposed_page_ops") or []),
+                    *({"op": "add_cross_page_tie", **rec}
+                      for rec in (compact.get("_cross_ops") or compact.get("_retained_proposed") or [])
+                      if tier != "accepted"),
+                ],
+            }
+            item["evidence_sha256"] = sha256_json({
+                "readings_sha256": readings_hash, "findings": meta.get("findings"), "evidence": item["evidence"],
+            })
+            item["plan_sha256"] = sha256_json(item)
+            review_items.append(item)
         if tier == "rejected":
             rejected_decisions.append({k: v for k, v in compact.items() if not str(k).startswith("_")})
         compact.pop("_page_ops", None)
@@ -1661,33 +1823,18 @@ def aggregate_adjudications(
             stale = stage3_dir / f"stage3_ops_{stem}.json"
             stale.unlink(missing_ok=True)
 
-    audited_pages: set[int] = set()
-    cfg = load_edition_config(edition_root_for(stage3_dir))
-    for cleanup_stem in cleanup_stems:
-        page = cfg.parse_page_number(str(cleanup_stem))
-        if page is not None:
-            audited_pages.add(page)
-    preserved_cross_page_ties: list[dict[str, Any]] = []
-    existing_ties_path = stage3_dir / "cross_page_ties.json"
-    if existing_ties_path.is_file():
-        try:
-            existing_records = json.loads(existing_ties_path.read_text(encoding="utf-8"))
-        except (OSError, ValueError, TypeError):
-            existing_records = []
-        if isinstance(existing_records, list):
-            for rec in existing_records:
-                if not isinstance(rec, dict):
-                    continue
-                try:
-                    from_page = int(rec["from_page"])
-                    to_page = int(rec["to_page"])
-                except (KeyError, TypeError, ValueError):
-                    continue
-                if audited_pages and from_page not in audited_pages and to_page not in audited_pages:
-                    preserved_cross_page_ties.append(rec)
-    cross_page_ties, _cross_conflicts = _dedupe_cross_page_ties(
-        [*preserved_cross_page_ties, *accepted_cross_page_ties],
-    )
+    cross_page_ties_path = stage3_dir / "cross_page_ties.json"
+    ties_existed = cross_page_ties_path.is_file()
+    existing_records = json.loads(cross_page_ties_path.read_bytes()) if ties_existed else []
+    if not isinstance(existing_records, list):
+        raise ValueError(f"{cross_page_ties_path} must contain a list of ties")
+    by_seam = {_cross_page_key(rec): rec for rec in existing_records}
+    for rec in accepted_cross_page_ties:
+        by_seam[_cross_page_key(rec)] = rec
+    cross_page_ties = list(by_seam.values()) if accepted_cross_page_ties else existing_records
+    declared_ids = [rec["id"] for rec in cross_page_ties if rec.get("id")]
+    if len(set(declared_ids)) != len(declared_ids):
+        raise ValueError("An accepted Stage 3b tie reuses the ID of an existing cross-page tie on another seam")
     proposed_cross_page_ties, proposed_conflicts = _dedupe_cross_page_ties(
         proposed_cross_page_ties, keep_conflicts=True,
     )
@@ -1704,11 +1851,8 @@ def aggregate_adjudications(
                 "evidence": f"conflicting proposed add_cross_page_tie for {_cross_page_key(rec)}",
                 "escalation_reason": "conflicting_cross_page_tie",
             })
-    cross_page_ties_path = stage3_dir / "cross_page_ties.json"
-    if cross_page_ties:
+    if cross_page_ties != existing_records:
         atomic_write_json(cross_page_ties_path, cross_page_ties)
-    else:
-        cross_page_ties_path.unlink(missing_ok=True)
 
     schema = BLIND_ADJUDICATION_SCHEMA if blind_mode else ADJUDICATION_SCHEMA
     patch_plan = {
@@ -1722,6 +1866,7 @@ def aggregate_adjudications(
         "rejected_decisions": rejected_decisions,
         "per_unit_ops_files": per_unit_ops_files,
         "escalations": escalations,
+        "review_items": review_items,
         "cross_page_ties": cross_page_ties,
         "proposed_cross_page_ties": proposed_cross_page_ties,
     }

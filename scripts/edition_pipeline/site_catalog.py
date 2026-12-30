@@ -277,5 +277,6 @@ def upsert_site_work(
         seen_ids.add(entry["id"])
 
     if not dry_run:
-        _atomic_write_json(path, load_like if "format_version" not in data else {**data, "format_version": 1, "works": works})
+        updated_catalog = {"format_version": 1, "works": works}
+        _atomic_write_json(path, {**data, **updated_catalog} if "format_version" in data else updated_catalog)
     return action

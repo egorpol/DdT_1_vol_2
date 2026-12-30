@@ -48,7 +48,7 @@ from edition_pipeline.telemetry import (
     utc_now,
 )
 
-from ai_editorial_loop.process_work_common import run_with_agent_timeout
+from ai_editorial_loop.process_work_common import parse_bool_arg, resolve_model_revision, run_with_agent_timeout
 from ai_editorial_loop.stage3_adjudication_common import (
     ADJUDICATION_SCHEMA,
     adjudicator_instructions,
@@ -76,15 +76,18 @@ EDITION_CONFIG = load_edition_config(ROOT)
 WORK_CONTEXT = str(args.get("work_context", EDITION_CONFIG.edition.display_name))
 OUT_FILENAME = str(args.get("out_filename", "stage3_adjudications.json"))
 BATCH_SIZE = int(args.get("batch_size", 8))
-INCLUDE_MINOR = bool(args.get("include_minor", True))
+MAX_BARS_PER_SLICE = int(args["max_bars_per_slice"]) if args.get("max_bars_per_slice") is not None else None
+INCLUDE_MINOR = parse_bool_arg(args, "include_minor", True)
 MODEL = str(args.get("model", "inherit"))
-MODEL_REVISION = args.get("model_revision")
+MODEL_REVISION = resolve_model_revision(
+    MODEL, args.get("model_revision"), parent_conversation_id=globals().get("CONVERSATION_ID"),
+)
 SEED = str(args.get("seed", "stage3b-default"))
-ALLOW_PACKET_FALLBACK = bool(args.get("allow_packet_fallback", False))
-STRICT_BUNDLES = bool(args.get("strict_bundles", True))
-RESUME = bool(args.get("resume", True))
+ALLOW_PACKET_FALLBACK = parse_bool_arg(args, "allow_packet_fallback", False)
+STRICT_BUNDLES = parse_bool_arg(args, "strict_bundles", True)
+RESUME = parse_bool_arg(args, "resume", True)
 MAX_PARALLEL_BATCHES = int(args.get("max_parallel_batches", 0))
-AGENT_TIMEOUT_SECONDS = int(args.get("agent_timeout_seconds", 900))
+AGENT_TIMEOUT_SECONDS = int(args.get("agent_timeout_seconds", 600))
 TELEMETRY_FILENAME = str(args.get("telemetry_filename", "stage3b_telemetry.json"))
 try:
     TOKENS_USED_FN = tokens_used
@@ -108,7 +111,6 @@ except NameError:
     class BudgetExceeded(Exception):
         pass
 
-(STAGE3_DIR / "stage3b_adjudication_receipt.json").unlink(missing_ok=True)
 findings_paths = stage3_findings_paths(STAGE3_DIR, FINDINGS_JSON)
 findings_hashes = {path: sha256_file(path) for path in findings_paths}
 if args.get("mode") is None:
@@ -130,6 +132,7 @@ batches, total_findings = build_adjudication_batches(
     seed=SEED,
     mode=MODE,
     strict_bundles=STRICT_BUNDLES,
+    stage3_dir=STAGE3_DIR,
 )
 blind = bool(batches and batches[0].get("mode") == "blind_comparison") or MODE == "blind_comparison"
 SCHEMA = BLIND_ADJUDICATION_SCHEMA if blind else ADJUDICATION_SCHEMA
@@ -139,7 +142,6 @@ prompts = [f"{INSTRUCTIONS}\n\n{build_adjudication_prompt(batch, WORK_CONTEXT)}"
 prompt_sha256 = sha256_json([sha256_text(prompt) for prompt in prompts])
 workflow_t0 = time.monotonic()
 CHECKPOINT_DIR = STAGE3_DIR / str(args.get("checkpoint_dir") or "checkpoints/stage3b")
-CHECKPOINT_DIR.mkdir(parents=True, exist_ok=True)
 FINDINGS_HASH_MAP = {normalize_repo_path(path, ROOT): digest for path, digest in findings_hashes.items()}
 RESOLVED_MODE = "blind_comparison" if blind else "anchored"
 
@@ -222,10 +224,12 @@ for i, batch in enumerate(batches):
     fp = {
         "mode": RESOLVED_MODE,
         "model": MODEL,
+        "model_revision": MODEL_REVISION,
         "work_context": WORK_CONTEXT,
         "seed": SEED,
         "include_minor": INCLUDE_MINOR,
         "batch_size": BATCH_SIZE,
+        "max_bars_per_slice": MAX_BARS_PER_SLICE,
         "batch_id": batch["batch_id"],
         "stem": batch["stem"],
         "prompt_sha256": sha256_text(prompts[i]),
@@ -234,8 +238,6 @@ for i, batch in enumerate(batches):
         "findings_hashes": FINDINGS_HASH_MAP,
         "image_hashes": hashes,
     }
-    if MODEL_REVISION is not None:
-        fp["model_revision"] = MODEL_REVISION
     fingerprints.append(fp)
 
 REQUIRED_RESULT_KEYS = set(SCHEMA["required"])
@@ -452,6 +454,8 @@ async def adjudicate_batch(index: int) -> dict:
         return {"_wave_error": str(exc), "_exc": exc, "_index": index}
 
 
+CHECKPOINT_DIR.mkdir(parents=True, exist_ok=True)
+(STAGE3_DIR / "stage3b_adjudication_receipt.json").unlink(missing_ok=True)
 if not batches:
     phase("Stage 3b Zoomed-PNG Adjudication (0 findings)")
     log("Zero Stage 3a findings to adjudicate; writing empty adjudication plan.")

@@ -2934,6 +2934,7 @@ def render_page_staff_ruler_crops(
         "measure_pngs": pngs, "mixed_clef_measures": mixed,
         "scale": scale, "pad_x": pad_x, "pad_y": pad_y, "neutral": neutral,
         "source": "stage0_mei",
+        "expected_staves": None, "staff_count_mismatches": [],
     }
     if line_ruler_out_dir is not None:
         result["line_ruler_measure_pngs"] = line_pngs
@@ -2943,14 +2944,27 @@ def render_page_staff_ruler_crops(
         with Image.open(img_path) as source:
             scan = source.convert("RGB")
         expected = {len(clefs) for clefs, _ in plans.values()} - {0}
+        expected_staves = next(iter(expected)) if len(expected) == 1 else None
+        result["expected_staves"] = expected_staves
         page = load_page(scan, zone_systems, detect_noteheads=False,
-                         expected_staves=next(iter(expected)) if len(expected) == 1 else None)
+                         expected_staves=expected_staves)
         result["staves_per_system"] = [len(system.staves) for system in page.systems]
+        mismatches = {
+            id(system): f"System {index}: detected {len(system.staves)} staves, expected {expected_staves}"
+            for index, system in enumerate(page.systems, start=1)
+            if expected_staves is not None and len(system.staves) != expected_staves
+        }
+        result["staff_count_mismatches"] = list(mismatches.values())
         out_dir.mkdir(parents=True, exist_ok=True)
         if line_ruler_out_dir is not None:
             line_ruler_out_dir.mkdir(parents=True, exist_ok=True)
         for index, (mid, zone) in enumerate(zones.items(), start=1):
             system, _ = page.system_for_measure(mid)
+            mismatch = mismatches.get(id(system))
+            if mismatch and (label_mode == "line_number" or line_ruler_out_dir is not None):
+                errors[mid] = mismatch
+                if label_mode == "line_number":
+                    continue
             if mid not in plans or system is None or not system.staves:
                 continue
             x0, x1 = max(0, zone["ulx"] - system.crop_ulx), min(system.bw.shape[1], zone["lrx"] - system.crop_ulx)
@@ -2966,7 +2980,7 @@ def render_page_staff_ruler_crops(
                 destination = out_dir / f"{prefix}_{index:03d}.png"
                 crop.save(destination)
                 pngs[mid] = str(destination.absolute())
-                if line_ruler_out_dir is not None:
+                if line_ruler_out_dir is not None and not mismatch:
                     line_crop = render_staff_ruler_overlay(
                         scan, page, mid, scale=scale, pad_x=pad_x, pad_y=pad_y,
                         label_mode="line_number",
