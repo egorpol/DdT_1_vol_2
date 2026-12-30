@@ -3,7 +3,7 @@
 Required args are work_key, stage0_dir and stage3_dir. Optional args include out_dir, pages, units,
 work_context, cross_page_ties (JSON path or records), max_rounds, model,
 audit_model, skip_audit, commit_ledger, commit_partial, author, model_revision,
-max_parallel_pages, resume.
+max_parallel_pages, max_audit_systems, resume.
 """
 import inspect
 import json
@@ -43,6 +43,7 @@ STAGE3 = ROOT / args["stage3_dir"]
 OUT = ROOT / args.get("out_dir", f"validation/runs/{WORK_KEY}/pass2")
 MAX_ROUNDS = int(args.get("max_rounds", 2))
 MAX_PARALLEL = int(args.get("max_parallel_pages", 3))
+MAX_AUDIT_SYSTEMS = int(args.get("max_audit_systems", 2))
 RESUME = bool(args.get("resume", True))
 COMMIT = bool(args.get("commit_ledger", True))
 COMMIT_PARTIAL = args.get("commit_partial") is True
@@ -302,6 +303,9 @@ async def audit(bundles, reports, stitched, unit_ids):
                         for note in layer["notes"]:
                             note["existing_syl"] = by_note[note["note_id"]]
         size = (len(enriched) + 1) // 2
+        if MAX_AUDIT_SYSTEMS > 0:
+            size = min(size, MAX_AUDIT_SYSTEMS)
+        size = max(1, size)
         jobs.extend((unit, enriched[start:start + size]) for start in range(0, len(enriched), size))
 
     async def verify(job):

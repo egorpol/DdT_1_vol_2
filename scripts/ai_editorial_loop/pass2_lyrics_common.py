@@ -76,9 +76,11 @@ def flatten_system_lyrics_to_ops(sys_result) -> list[dict]:
                 raise ValueError(f"Duplicate syllable for {key!r}")
             seen.add(key)
             wordpos = syl["wordpos"]
+            raw_con = syl.get("con")
+            con = None if wordpos in {"s", "t"} else ("d" if raw_con in {None, ""} else raw_con)
             op = {
                 "op": "set_syl", "note_id": note_id, "text": syl["text"], "wordpos": wordpos,
-                "verse_n": verse_n, "con": None if wordpos in {"s", "t"} else syl.get("con"),
+                "verse_n": verse_n, "con": con,
             }
             if syl.get("fontstyle") not in {None, "normal", ""}:
                 op["fontstyle"] = syl["fontstyle"]
@@ -239,21 +241,26 @@ def build_pass2_system_bundles(stage3_mei, *, stage0_page_rec, cross_page_ties=N
 
 
 def pass2_standing_instructions(cfg) -> str:
-    return f"""Transcribe the Latin vocal text underlay for {cfg.edition.composer}'s {cfg.edition.title}
+    return f"""You are READ-ONLY. Never modify files on disk and never run shell commands (`run_command`).
+Only use `read_file` to inspect the provided PNG crops, then return strict JSON via `finish`.
+
+Transcribe the Latin vocal text underlay for {cfg.edition.composer}'s {cfg.edition.title}
 from Gehrmann's 1894 print (Vorwort IX–X). Read the unruled facsimile before assigning
 syllables to the existing Stage 3 note IDs. Keep the notes, rests, ties and all other notation intact.
 Use verse_n="1". Use wordpos i/m/t for initial/medial/terminal syllables and s for one-syllable words.
 Encode printed tight baseline hyphens with con="d" on i/m, including across melismas, bars, systems
-and pages. Do not include an ASCII hyphen in the text or use underscore extenders. Set con=null
-on s/t. Keep attached punctuation and use italic only where printed. Leave melisma continuations
-and tie-in notes untexted. Check each renewed entry after a rest (Zarlino Rule 7).
+and pages. Always emit con="d" for wordpos "i" or "m" (never con=null on "i"/"m"), do not include an
+ASCII hyphen in the text, and do not use underscore extenders. Set con=null on s/t. Keep attached
+punctuation and use italic only where printed. Leave melisma continuations and tie-in notes untexted.
+Check each renewed entry after a rest (Zarlino Rule 7).
 Report unreadable text or ambiguous anchors in doubts and preserve open words at system boundaries."""
 
 
 def pass2_audit_standing_instructions(cfg) -> str:
     return (
         pass2_standing_instructions(cfg)
-        + "\nIndependently verify every syllable against the facsimile and its rendered alignment. "
+        + "\nStay strictly READ-ONLY (never call `run_command`; inspect only the provided PNG crops via `read_file`). "
+          "Independently verify every syllable against the facsimile and its rendered alignment. "
           "Check the reconstructed Latin for omissions and inconsistencies, then confirm each issue in print. "
           "Return lyric fixes only for your assigned measures. Use clear_syl when removing a syllable."
         + "\n" + render_ops_prompt_reference(stage="pass2")

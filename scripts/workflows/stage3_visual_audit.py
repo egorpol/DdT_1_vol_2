@@ -68,6 +68,8 @@ EXPLICIT_SLICES = args.get("slices")
 STAGE2_DIR = (ROOT / args["stage2_dir"]) if args.get("stage2_dir") else None
 RESUME = bool(args.get("resume", True))
 MAX_PARALLEL_SLICES = int(args.get("max_parallel_slices", 0))
+_DEFAULT_MAX_SYSTEMS_PER_SLICE = 1 if (MODE == "blind" and EDITION_CONFIG.vocal) else 0
+MAX_SYSTEMS_PER_SLICE = int(args.get("max_systems_per_slice", _DEFAULT_MAX_SYSTEMS_PER_SLICE))
 TELEMETRY_FILENAME = str(args.get("telemetry_filename", "stage3a_telemetry.json"))
 try:
     TOKENS_USED_FN = tokens_used
@@ -315,6 +317,8 @@ def build_slices() -> list[dict]:
             })
         return out
 
+    max_per_slice = int(globals().get("MAX_SYSTEMS_PER_SLICE") or 0)
+
     if UNITS:
         out = []
         for u_spec in UNITS:
@@ -330,7 +334,9 @@ def build_slices() -> list[dict]:
             sys_nums = parse_system_numbers(pkt_text)
             if not sys_nums:
                 raise RuntimeError(f"No systems found in {pkt_path}")
-            if len(sys_nums) <= 4:
+            if max_per_slice > 0:
+                groups = [sys_nums[i:i + max_per_slice] for i in range(0, len(sys_nums), max_per_slice)]
+            elif len(sys_nums) <= 4:
                 groups = [sys_nums]
             else:
                 mid = math.ceil(len(sys_nums) / 2)
@@ -356,7 +362,9 @@ def build_slices() -> list[dict]:
         sys_nums = parse_system_numbers(pkt_path.read_text(encoding="utf-8"))
         if not sys_nums:
             raise RuntimeError(f"No systems found in {pkt_path}")
-        if len(sys_nums) <= 4:
+        if max_per_slice > 0:
+            groups = [sys_nums[i:i + max_per_slice] for i in range(0, len(sys_nums), max_per_slice)]
+        elif len(sys_nums) <= 4:
             groups = [sys_nums]
         else:
             mid = math.ceil(len(sys_nums) / 2)
