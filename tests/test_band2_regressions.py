@@ -365,3 +365,192 @@ def test_shared_page_slicing_stage0_work_spec_and_finalize(tmp_path):
         })
 
 
+
+
+def _band2_scan(number):
+    assert 27 <= number <= 46
+    return CORPUS / "img" / f"bsb00023111_{number:05d}.jpg"
+
+
+def _band2_optical_page(work, number, surface):
+    from ai_editorial_loop import notehead_geometry as ng
+
+    scan = _band2_scan(number)
+    if not scan.is_file():
+        pytest.skip(f"Local Band 2 tuning scan {scan.name} is absent")
+    mei = CORPUS.parent / "02_hassler_cantiones_sacrae_final" / f"{work}_corr.mei"
+    root = ET.parse(mei).getroot()
+    graphic = root.findall(f".//{MEI}facsimile/{MEI}surface/{MEI}graphic")[surface - 1]
+    assert scan.stem in graphic.attrib["target"]
+    page = ng.load_page_for_mei(mei, scan_path=scan, surface_index=surface, use_cache=False)
+    assert page is not None
+    assert page.templates_fingerprint == ng.NoteheadTemplates.load(ng.DEFAULT_BAND2_TEMPLATES_PATH).fingerprint()
+    return root, page, ng.score_notes(root, page)
+
+
+def test_band2_template_provenance_and_shapes():
+    from ai_editorial_loop import notehead_geometry as ng
+
+    templates = ng.get_default_templates(load_edition_config())
+    stems = [_band2_scan(number).stem for number in range(27, 47)]
+    assert templates.metadata["training_stems"] == stems
+    assert set(templates.metadata["patch_counts_by_scan"]) == set(stems)
+    assert templates.metadata["pages"] == 20
+    assert templates.staff_space_px == pytest.approx(25.71, abs=0.2)
+    assert {ht: arr.shape for ht, arr in templates.by_type().items()} == {
+        "filled": (35, 35), "half": (35, 37), "whole": (35, 45),
+    }
+
+
+@pytest.mark.parametrize("work,number,surface,controls", [
+    ("no01_beati_omnes", 27, 1, (("8", 2), ("19", 2))),
+    ("no01_beati_omnes", 28, 2, (("47", 1),)),
+    ("no03_beatus_vir", 31, 2, (("41", 2),)),
+])
+def test_band2_real_pitch_discrepancies_remain_flagged(work, number, surface, controls):
+    _, _, result = _band2_optical_page(work, number, surface)
+    by_number = {m.measure_n: m for m in result.measures}
+    for bar, staff in controls:
+        discrepancy = next(n for n in by_number[bar].notes if n.staff_n == staff and n.onset_q == 0)
+        assert discrepancy.flagged, f"{work} m.{bar} lost the pitch discrepancy on staff {staff}"
+
+
+def test_band2_tilted_system_recovers_all_staves():
+    _, page, result = _band2_optical_page("no05_beata_es_virgo_maria", 35, 1)
+    system = page.systems[2]
+    assert len(system.staves) == 4 and system.erase_run_limit == 7
+    first = system.staves[0]
+    assert first.y_top[0] - first.y_top[-1] == pytest.approx(19, abs=5)
+    recovered = [m for m in result.measures if m.system_index == 3]
+    assert [int(m.measure_n) for m in recovered] == list(range(16, 24))
+    assert all(not m.flagged for m in recovered)
+    assert {n.staff_n for m in recovered for n in m.notes} == {1, 2, 3, 4}
+
+
+@pytest.mark.parametrize("work,number,surface,bar,head_type,staff_n", [
+    ("no01_beati_omnes", 27, 1, "1", "breve", 1),
+    ("no01_beati_omnes", 28, 2, "58", "long", 1),
+    ("no07_dixit_maria_ad_angelum", 40, 2, "67", "long", 3),
+    ("no10_diligam_te_domine", 46, 2, "63", "long", 1),
+])
+def test_band2_real_breve_and_longa_on_staff_lines(work, number, surface, bar, head_type, staff_n):
+    import copy
+
+    from ai_editorial_loop import notehead_geometry as ng
+
+    root, page, result = _band2_optical_page(work, number, surface)
+    measure = next(m for m in result.measures if m.measure_n == bar)
+    score = next(n for n in measure.notes if n.head_type == head_type and n.staff_n == staff_n)
+    assert score.encoded_pos in {0, 2, 4, 6}
+    assert not score.flagged and score.score >= ng.DEFAULT_BREVE_THRESHOLD
+    for step in (1, 2):
+        edited = copy.deepcopy(root)
+        node = edited.find(f".//{MEI}note[@{ID}='{score.note_id}']")
+        pitch = ng.staff_pos_to_pitch_label(int(score.encoded_pos) + step, score.clef[0], int(score.clef[1:]))
+        node.set("pname", pitch[0])
+        node.set("oct", pitch[1:])
+        shifted = ng.score_notes(edited, page, measure_ids={measure.measure_id}).by_measure_id[measure.measure_id]
+        assert shifted.breve_flagged
+
+
+@pytest.mark.parametrize("work,number,bar,staff,onset", [
+    ("no04_et_erit_tanquam_lignum", 34, "55", 2, 7.5),
+    ("no08_tu_es_petrus", 42, "56", 2, 1.0),
+])
+def test_band2_real_larger_noteheads_remain_pitch_strict(work, number, bar, staff, onset):
+    import copy
+
+    from ai_editorial_loop import notehead_geometry as ng
+
+    root, page, result = _band2_optical_page(work, number, 2)
+    measure = next(m for m in result.measures if m.measure_n == bar)
+    score = next(n for n in measure.notes if n.staff_n == staff and n.onset_q == onset)
+    assert not score.flagged
+    edited = copy.deepcopy(root)
+    node = edited.find(f".//{MEI}note[@{ID}='{score.note_id}']")
+    pitch = ng.staff_pos_to_pitch_label(int(score.encoded_pos) + 1, score.clef[0], int(score.clef[1:]))
+    node.set("pname", pitch[0])
+    node.set("oct", pitch[1:])
+    shifted = ng.score_notes(edited, page, measure_ids={measure.measure_id}).by_measure_id[measure.measure_id]
+    assert next(n for n in shifted.notes if n.note_id == score.note_id).flagged
+
+
+@pytest.mark.parametrize("work,number,surface,controls", [
+    ("no03_beatus_vir", 31, 2, (("19", 1, 1.0),)),
+    ("no06_angelus_ad_pastores_ait", 37, 1, (("3", 1, 2.0), ("28", 4, 1.0))),
+    ("no08_tu_es_petrus", 41, 1, (("7", 2, 1.0),)),
+    ("no09_domine_deus_meus", 44, 2, (("30", 4, 1.0), ("39", 2, 2.0))),
+])
+def test_band2_real_punctus_and_planted_following_pitch_edit(work, number, surface, controls):
+    import copy
+
+    from ai_editorial_loop import notehead_geometry as ng
+
+    root, page, result = _band2_optical_page(work, number, surface)
+    by_number = {m.measure_n: m for m in result.measures}
+    for n, expected_dots, following_onset in controls:
+        measure = by_number[n]
+        mid = measure.measure_id
+        assert measure == ng.score_notes(root, page, measure_ids={mid}).by_measure_id[mid]
+        assert not measure.flagged
+        dots = [note for note in measure.notes if note.matched_head_type == "punctus"]
+        assert len(dots) == expected_dots
+        following = next(note for note in measure.notes
+                         if note.staff_n == dots[0].staff_n and note.onset_q == following_onset)
+        assert following.matched_x > dots[0].matched_x
+        after = copy.deepcopy(root)
+        note = after.find(f".//{MEI}note[@{ID}='{following.note_id}']")
+        pitch = ng.staff_pos_to_pitch_label(round(following.encoded_pos) + 1,
+                                            following.clef[0], int(following.clef[1:]))
+        note.set("pname", pitch[0])
+        note.set("oct", pitch[1:])
+        changed = ng.score_notes(after, page, measure_ids={mid}).by_measure_id[mid]
+        assert next(note for note in changed.notes if note.note_id == following.note_id).flagged
+        assert ng.judge_edit(root, after, page, measure_ids={mid}).decision == "hold"
+
+
+def _verify_band2(output_dir):
+    """Run the real-score acceptance tests and H5 on the allowlisted tuning scans."""
+    import json
+    import subprocess
+    import sys
+    from concurrent.futures import ThreadPoolExecutor
+    from tempfile import TemporaryDirectory
+
+    repo = CORPUS.parent
+    output_dir.mkdir(parents=True, exist_ok=True)
+    scans = [_band2_scan(number) for number in range(27, 47)]
+    missing = [scan.name for scan in scans if not scan.is_file()]
+    if missing:
+        raise SystemExit(f"Install the local Band 2 tuning scans first. Missing: {', '.join(missing)}")
+    subprocess.run(
+        [sys.executable, "-m", "pytest", "-p", "no:cacheprovider", "-q", str(Path(__file__)),
+         "-k", "provenance_and_shapes or real_pitch or tilted_system or real_punctus or real_breve or real_larger"],
+        cwd=repo, check=True,
+    )
+    with TemporaryDirectory(prefix=".band2-scans-", dir=repo) as directory:
+        img_dir = Path(directory).resolve()
+        for scan in scans:
+            (img_dir / scan.name).symlink_to(scan)
+        def verify_seed(seed):
+            report = (output_dir / f"h5-band2-{seed}.json").resolve()
+            subprocess.run(
+                [sys.executable, "scripts/benchmark_h1_h5.py", "run-h5",
+                 "--manifest", "validation/editorial-works.json", "--volume", "band2",
+                 "--pages", "20", "--seed", str(seed), "--img-dir", str(img_dir), "--out", str(report)],
+                cwd=repo, check=True,
+            )
+            result = json.loads(report.read_text())
+            assert sorted(result["scan_stems"]) == [scan.stem for scan in scans]
+            assert result["recall"] >= 0.65 and result["flag_rate"] <= 0.035, (seed, result)
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            list(pool.map(verify_seed, (20261226, 20261227)))
+
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Verify Band 2 H5 on the local tuning cohort.")
+    parser.add_argument("--verify", type=Path, required=True, metavar="OUTPUT_DIR")
+    _verify_band2(parser.parse_args().verify)

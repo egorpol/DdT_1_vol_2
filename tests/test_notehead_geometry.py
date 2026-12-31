@@ -677,3 +677,342 @@ def test_clean_warped_fixture_has_no_false_positives(tmp_path, tilt):
     result = ng.score_notes(mei, ng.load_page(scan, zones, templates=templates))
     assert len(result.measures) == 2
     assert not result.flagged_measures
+
+
+def _band2_zone(n, x0, x1, bottom):
+    return {"measure_id": f"m{n}", "measure_n": str(n), "zone_id": f"z{n}",
+            "ulx": x0, "lrx": x1, "uly": 105, "lry": bottom}
+
+
+def _horizontal_staves(bw, tops, d, thickness):
+    for top in tops:
+        for i in range(5):
+            y = round(top + d * i) - thickness // 2
+            bw[y:y + thickness, :] = True
+
+
+@pytest.mark.parametrize("tilt", [-20, 20])
+@pytest.mark.parametrize("expected", [None, 4])
+def test_wide_tilted_staves_ignore_neighboring_systems(tilt, expected):
+    w, h = 4134, 1250
+    d = 25.7
+    bw = np.zeros((h, w), dtype=bool)
+    zone = _band2_zone(1, 0, w, 1010)
+    zone["uly"] = 170
+    tops = [200, 425, 650, 875]
+    # The neighboring staffs enter the crop margin but lie outside the zone.
+    xs = np.arange(w)
+    for top in [91, *tops, 984]:
+        for i in range(5):
+            ys = np.rint(top + i * d + tilt * (xs / w - 0.5)).astype(int)
+            for dy in (-1, 0, 1):
+                bw[ys + dy, xs] = True
+    page = ng.load_page(np.where(bw, 0, 255), [[zone]], expected_staves=expected, detect_noteheads=False)
+    system, _ = page.system_for_measure("m1")
+    assert len(system.staves) == 4
+    assert system.erase_run_limit == 7
+    for staff, top in zip(system.staves, tops, strict=True):
+        assert staff.median_spacing() == pytest.approx(d, abs=0.5)
+        for x in (100, w // 2, w - 100):
+            assert staff.line_y(0, x) + system.crop_uly == pytest.approx(
+                top + tilt * (x / w - 0.5), abs=2
+            )
+
+
+def test_wide_scan_with_close_staff_spacing_uses_band1_erasure():
+    bw = np.zeros((410, 4134), dtype=bool)
+    _horizontal_staves(bw, [150, 280], 16, 5)
+    page = ng.load_page(np.where(bw, 0, 255), [[_band2_zone(1, 0, 4134, 370)]],
+                        detect_noteheads=False, expected_staves=2)
+    system = page.systems[0]
+    assert [s.median_spacing() for s in system.staves] == pytest.approx([16, 16], abs=0.5)
+    assert system.erase_run_limit == 5
+    assert system.scale_up == 1
+
+
+def test_template_resolution_and_expected_staff_inference(tmp_path, monkeypatch):
+    from edition_pipeline.edition_config import EditionConfig
+
+    scan, zones, mei, band1 = _make_synthetic_page(tmp_path)
+    assert ng.get_default_templates(None).fingerprint() == band1.fingerprint()
+    assert ng.get_default_templates(EditionConfig()).fingerprint() == band1.fingerprint()
+    assert ng.load_page(scan, zones, detect_noteheads=False).templates_fingerprint == band1.fingerprint()
+    assert ng.load_page_for_mei(mei, scan_path=scan, zones=zones).templates_fingerprint == band1.fingerprint()
+
+    root = tmp_path / "edition"
+    root.mkdir()
+    (root / "edition.toml").write_text('schema_version = 1\n[edition]\nid = "DdT_1_vol_2"\n')
+    linked_scan = root / "scans" / scan.name
+    linked_scan.parent.mkdir()
+    linked_scan.symlink_to(scan)
+    band2 = ng.NoteheadTemplates.load(ng.DEFAULT_BAND2_TEMPLATES_PATH)
+    assert ng.load_page(linked_scan, zones, detect_noteheads=False).templates_fingerprint == band2.fingerprint()
+    assert ng.load_page_for_mei(mei, scan_path=scan, corpus_root=root,
+                                zones=zones).templates_fingerprint == band2.fingerprint()
+
+    missing_template = root / "missing.npz"
+    with monkeypatch.context() as patch:
+        patch.setattr(ng, "DEFAULT_BAND2_TEMPLATES_PATH", missing_template)
+        assert ng.load_page(linked_scan, zones, detect_noteheads=False).templates_fingerprint == band1.fingerprint()
+
+    calls = []
+    original = ng.load_page
+
+    def track_load(*args, expected_staves=None, **kwargs):
+        calls.append(expected_staves)
+        return original(*args, expected_staves=expected_staves, **kwargs)
+
+    monkeypatch.setattr(ng, "load_page", track_load)
+    ng.load_page_for_mei(mei, scan_path=scan, zones=zones)
+    ng.load_page_for_mei(mei, scan_path=scan, zones=zones, expected_staves=1)
+    root_mei = ET.parse(mei).getroot()
+    section = root_mei.find(f".//{MEI}section")
+    alternate = ET.SubElement(section, f"{MEI}scoreDef")
+    ET.SubElement(alternate, f"{MEI}staffDef", n="1")
+    ng.load_page_for_mei(root_mei, scan_path=scan, zones=zones)
+
+    zones_json = tmp_path / "zones.json"
+    zones_json.write_text(json.dumps(zones))
+    assert ng.main(["--scan", str(scan), "--zones", str(zones_json), "--mei", str(mei),
+                    "--json-out", str(tmp_path / "scores.json")]) == 0
+    assert calls == [2, 1, None, 2]
+
+
+@pytest.mark.parametrize("pos, rim, dur", [(0, 12, "breve"), (2, 13, "long"), (4, 14, "breve"), (6, 15, "long")])
+def test_band2_breves_and_longas_with_thick_staff_lines(pos, rim, dur):
+    d = 26
+    top = 160
+    bw = np.zeros((365, 500), dtype=bool)
+    _horizontal_staves(bw, [top], d, 6)
+    cy = round(top + (8 - pos) * d / 2)
+    for ry in (cy - 12, cy + 12):
+        y0 = ry - rim // 2
+        bw[y0:y0 + rim, 202:264] = True
+    bw[cy - 19:cy + 19, 202:208] = True
+    bw[cy - 19:cy + 19, 258:264] = True
+    # Longa extends one vertical stroke down.
+    if dur == "long":
+        bw[cy:cy + 53, 258:264] = True
+
+    zone = _band2_zone(1, 0, bw.shape[1], 300)
+    # Pad the scan width to exercise thick-line tracking as on the original scans.
+    scan = np.pad(np.where(bw, 0, 255), ((0, 0), (0, 4134 - bw.shape[1])), constant_values=255)
+    page = ng.load_page(scan, [[zone]], expected_staves=1)
+    assert page.systems[0].erase_run_limit == 7
+    root = _punctus_score_root(end_dur=dur)
+    prior = root.find(f".//{MEI}measure[@{XML_ID}='m1']")
+    layer = prior.find(f".//{MEI}layer")
+    layer.clear()
+    note = ET.SubElement(layer, f"{MEI}note", {XML_ID: "breve", "dur": dur})
+    for shift in (0, -2, -1, 1, 2):
+        pitch = ng.staff_pos_to_pitch_label(pos + shift, "G", 2)
+        note.set("pname", pitch[0])
+        note.set("oct", pitch[1:])
+        measure = ng.score_notes(root, page).by_measure_id["m1"]
+        assert measure.breve_flagged is bool(shift)
+        if shift == 0:
+            assert measure.breve_min_score >= ng.DEFAULT_BREVE_THRESHOLD
+
+
+def _punctus_score_root(*, start_dur="2", end_dur="4", pitch="a", second_staff=False):
+    staves = '<staffDef n="2" clef.shape="G" clef.line="2"/>' if second_staff else ""
+    second = """
+      <staff n="2"><layer>
+        <note xml:id="head" pname="b" oct="4" dur="2"/>
+        <note xml:id="next2" pname="b" oct="4" dur="4"/>
+      </layer></staff>""" if second_staff else ""
+    return ET.fromstring(f"""
+      <mei xmlns="http://www.music-encoding.org/ns/mei">
+        <score><scoreDef><staffGrp>
+          <staffDef n="1" clef.shape="G" clef.line="2"/>{staves}
+        </staffGrp></scoreDef><section>
+          <measure xml:id="m1" n="1"><staff n="1"><layer>
+            <note xml:id="start" pname="{pitch}" oct="4" dur="{start_dur}"/>
+          </layer></staff></measure>
+          <measure xml:id="m2" n="2">
+            <staff n="1"><layer>
+              <note xml:id="end" pname="{pitch}" oct="4" dur="{end_dur}"/>
+              <note xml:id="next" pname="{pitch}" oct="4" dur="4"/>
+            </layer></staff>{second}
+            <tie startid="#start" endid="#end"/>
+          </measure>
+        </section></score>
+      </mei>""")
+
+
+@pytest.mark.parametrize("start_dur,end_dur", [("breve", "1"), ("1", "2"), ("2", "4"), ("4", "8")])
+def test_punctus_tie_index_uses_previous_measure_and_visual_staff(start_dur, end_dur):
+    root = _punctus_score_root(start_dur=start_dur, end_dur=end_dur)
+    start = root.find(f".//{MEI}note[@{XML_ID}='start']")
+    end = root.find(f".//{MEI}note[@{XML_ID}='end']")
+    start.set("staff", "2")
+    end.set("staff", "2")
+
+    def candidate():
+        subset = ng._extract_measure_notes(root, target_measure_ids={"m2"})
+        assert subset["m2"] == ng._extract_measure_notes(root)["m2"]
+        return subset["m2"][0].is_cross_bar_punctus_candidate
+
+    assert candidate()
+    for element, attr, value in [(start, "dots", "1"), (end, "staff", "1"), (end, "pname", "b"),
+                                 (end, "oct", "5"), (start, "dur", end_dur)]:
+        previous = element.get(attr)
+        element.set(attr, value)
+        assert not candidate()
+        if previous is None:
+            del element.attrib[attr]
+        else:
+            element.set(attr, previous)
+    section = root.find(f".//{MEI}section")
+    section.insert(1, ET.Element(f"{MEI}measure", {XML_ID: "inserted"}))
+    assert not candidate()
+    section.remove(section[1])
+    layer = root.find(f".//{MEI}note[@{XML_ID}='end']/..")
+    layer.insert(0, ET.Element(f"{MEI}rest", {"dur": "4"}))
+    assert not candidate()
+
+
+def _punctus_scan(pitch, ink, *, system_initial=False, second_staff=False):
+    d = 26
+    templates = ng.make_synthetic_templates(d)
+    top = 150
+    x0 = 240
+    bw = np.zeros((530, 580), dtype=bool)
+    tops = [top, 350] if second_staff else [top]
+    _horizontal_staves(bw, tops, d, 6)
+    pos = ng.pitch_to_staff_pos(pitch, 4, "G", 2)
+
+    def note_y(pos, staff_top=top):
+        return round(staff_top + (8 - pos) * d / 2)
+
+    def dot(pos, r=4, dx=65):
+        y, x = np.ogrid[-r:r + 1, -r:r + 1]
+        cy = note_y(pos)
+        cx = x0 + dx
+        bw[cy - r:cy + r + 1, cx - r:cx + r + 1] |= x*x + y*y <= r*r
+
+    dot_pos = pos if int(pos) % 2 else pos + 1
+    dot_dx = 133 if (system_initial and ink == "real_head") else (120 if system_initial else 65)
+    if ink in ("dot", "dot_only", "real_head"):
+        dot(dot_pos, dx=dot_dx)
+    elif ink == "wrong_pos":
+        dot(dot_pos + 4, dx=dot_dx)
+    elif ink == "dust":
+        dot(dot_pos, r=2, dx=dot_dx)
+    elif ink == "barline":
+        bw[top:top + 4 * d + 1, x0 + 60:x0 + 66] = True
+    elif ink == "keysig_flat":
+        # Tall key-signature flat (2.0 * d tall) without any punctus dot.
+        fy = note_y(pos)
+        bw[fy - 34:fy + 18, x0 + 82:x0 + 86] = True
+        bw[fy - 6:fy + 14, x0 + 86:x0 + 96] = True
+    if ink == "real_head":
+        _stamp_template(bw, templates.filled, x0 + (100 if system_initial else 32), note_y(pos))
+    if ink in ("dot", "real_head", "following_only"):
+        _stamp_template(bw, templates.filled, 425, note_y(pos))
+    if second_staff:
+        _stamp_template(bw, templates.half, x0 + 65, note_y(4, tops[1]))
+        _stamp_template(bw, templates.filled, 425, note_y(4, tops[1]))
+
+    scan = np.pad(np.where(bw, 0, 255), ((0, 0), (0, 4134 - bw.shape[1])), constant_values=255)
+    zones = [_band2_zone(2, x0, 560, tops[-1] + 130)]
+    if not system_initial:
+        zones.insert(0, _band2_zone(1, 0, x0 - 1, tops[-1] + 130))
+    return ng.load_page(scan, [zones], templates=templates, expected_staves=len(tops))
+
+
+@pytest.mark.parametrize("pitch,second_staff,system_initial", [
+    ("a", False, False), ("b", True, False), ("a", False, True),
+])
+def test_verified_punctus_does_not_consume_later_onset(pitch, second_staff, system_initial):
+    root = _punctus_score_root(pitch=pitch, second_staff=second_staff)
+    page = _punctus_scan(pitch, "dot", second_staff=second_staff, system_initial=system_initial)
+    measure = ng.score_notes(root, page).by_measure_id["m2"]
+    assert measure == ng.score_notes(root, page, measure_ids={"m2"}).by_measure_id["m2"]
+    assert not measure.flagged
+    scores = {note.note_id: note for note in measure.notes}
+    assert scores["end"].matched_head_type == "punctus"
+    assert scores["end"].matched_x == pytest.approx(120 if system_initial else 305, abs=1)
+    assert scores["next"].matched_x == pytest.approx(185 if system_initial else 425, abs=2)
+    if second_staff:
+        assert scores["head"].matched_head_type == "half"
+
+    after = copy.deepcopy(root)
+    next_note = after.find(f".//{MEI}note[@{XML_ID}='next']")
+    next_note.set("pname", "b" if pitch == "a" else "c")
+    if pitch == "b":
+        next_note.set("oct", "5")
+    shifted = ng.score_notes(after, page, measure_ids={"m2"}).by_measure_id["m2"]
+    assert next(note for note in shifted.notes if note.note_id == "next").flagged
+    assert ng.judge_edit(root, after, page, measure_ids={"m2"}).decision == "hold"
+
+
+@pytest.mark.parametrize("ink,system_initial,break_tie", [
+    ("blank", False, False), ("blank", True, False), ("wrong_pos", False, False),
+    ("wrong_pos", True, False), ("dust", False, False), ("dust", True, False),
+    ("barline", False, False), ("keysig_flat", True, False),
+    ("dot", False, True), ("dot", True, True),
+    ("real_head", False, False), ("real_head", True, False),
+])
+def test_punctus_requires_its_own_compact_ink(ink, system_initial, break_tie):
+    root = _punctus_score_root()
+    if break_tie:
+        root.find(f".//{MEI}note[@{XML_ID}='start']").set("pname", "g")
+    if ink != "real_head":
+        # Remove the later onset and its head so a missing dot has no real head
+        # at the same pitch anywhere in the bar.
+        following = root.find(f".//{MEI}note[@{XML_ID}='next']")
+        root.find(f".//{MEI}note[@{XML_ID}='next']/..").remove(following)
+    page = _punctus_scan("a", "dot_only" if ink == "dot" else ink, system_initial=system_initial)
+    measure = ng.score_notes(root, page, measure_ids={"m2"}).by_measure_id["m2"]
+    assert all(n.matched_head_type != "punctus" for n in measure.notes)
+    assert measure.flagged is (ink != "real_head")
+
+
+def test_missing_punctus_cannot_borrow_the_following_head():
+    root = _punctus_score_root()
+    page = _punctus_scan("a", "following_only")
+    measure = ng.score_notes(root, page, measure_ids={"m2"}).by_measure_id["m2"]
+    scores = {note.note_id: note for note in measure.notes}
+    assert scores["end"].flagged
+    assert not scores["next"].flagged
+
+
+@pytest.mark.parametrize("d,height,widths", [
+    (18.55, {"filled": 19, "half": 21, "whole": 21}, {"filled": 21, "half": 23, "whole": 29}),
+    (25.7, {"filled": 35, "half": 35, "whole": 35}, {"filled": 35, "half": 37, "whole": 45}),
+])
+def test_learn_templates_uses_measured_spacing_and_records_input_stems(tmp_path, d, height, widths):
+    bootstrap = ng.make_synthetic_templates(d)
+    top = 150
+    bw = np.zeros((350, 2970), dtype=bool)
+    _horizontal_staves(bw, [top], d, 3 if d < 21 else 5)
+    root = _punctus_score_root()
+    section = root.find(f".//{MEI}section")
+    section.clear()
+    zones = []
+    for i, (head_type, dur) in enumerate([("filled", "4"), ("half", "2"), ("whole", "1")] * 12, 1):
+        x0 = (i - 1) * 80 + 20
+        zones.append(_band2_zone(i, x0, x0 + 80, 295))
+        y = round(top + 2.5 * d)
+        _stamp_template(bw, getattr(bootstrap, head_type), x0 + 40, y)
+        measure = ET.SubElement(section, f"{MEI}measure", {XML_ID: f"m{i}", "n": str(i)})
+        staff = ET.SubElement(measure, f"{MEI}staff", n="1")
+        layer = ET.SubElement(staff, f"{MEI}layer")
+        ET.SubElement(layer, f"{MEI}note", {XML_ID: f"note{i}", "pname": "a", "oct": "4", "dur": dur})
+
+    scan = tmp_path / "synthetic_calibration.png"
+    Image.fromarray(np.where(bw, 0, 255).astype(np.uint8)).save(scan)
+    samples = [(scan, [zones], root)]
+    learned = ng.learn_templates(samples, bootstrap_templates=bootstrap, refinement_passes=1)
+    assert learned.staff_space_px == pytest.approx(d, abs=0.25)
+    assert {ht: arr.shape for ht, arr in learned.by_type().items()} == {
+        ht: (height[ht], widths[ht]) for ht in height
+    }
+    assert learned.metadata["training_stems"] == [scan.stem]
+    assert all(n >= 10 for n in learned.metadata["patch_counts"].values())
+
+    if d > 21:
+        explicit = {ht: (33, w) for ht, w in widths.items()}
+        custom = ng.learn_templates(samples, bootstrap_templates=bootstrap, target_shapes=explicit, refinement_passes=1)
+        assert {ht: arr.shape for ht, arr in custom.by_type().items()} == explicit

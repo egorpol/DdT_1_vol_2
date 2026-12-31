@@ -39,12 +39,13 @@ from collections import OrderedDict, defaultdict
 from collections.abc import Collection, Iterator
 from dataclasses import dataclass, field
 from fractions import Fraction
+from functools import cached_property
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 from PIL import Image
-from scipy.ndimage import gaussian_filter, maximum_filter, median_filter
+from scipy.ndimage import find_objects, gaussian_filter, label, maximum_filter, median_filter
 from scipy.signal import fftconvolve, find_peaks
 
 from edition_pipeline.edition_config import EditionConfig, edition_root_for, load_edition_config
@@ -72,6 +73,8 @@ LEDGER_EXTRA_STEPS = (0.0, 0.3, 0.6, 0.9)
 BREVE_MIN_BAR_WIDTH_PX = 26
 
 DEFAULT_TEMPLATES_PATH = Path(__file__).resolve().parent / "data" / "ddt_band1_templates.npz"
+DEFAULT_BAND2_TEMPLATES_PATH = DEFAULT_TEMPLATES_PATH.with_name("ddt_band2_templates.npz")
+REFERENCE_STAFF_SPACE_PX = 18.55
 
 _DIATONIC_MAP = {"c": 0, "d": 1, "e": 2, "f": 3, "g": 4, "a": 5, "b": 6}
 _DIATONIC_NAMES = ("c", "d", "e", "f", "g", "a", "b")
@@ -208,10 +211,36 @@ def make_synthetic_templates(staff_space_px: float = 18.4) -> NoteheadTemplates:
     )
 
 
-def get_default_templates() -> NoteheadTemplates:
+def get_default_templates(edition_config: EditionConfig | None = None) -> NoteheadTemplates:
+    if edition_config is not None and edition_config.edition.id == "DdT_1_vol_2":
+        if DEFAULT_BAND2_TEMPLATES_PATH.is_file():
+            return NoteheadTemplates.load(DEFAULT_BAND2_TEMPLATES_PATH)
     if DEFAULT_TEMPLATES_PATH.is_file():
         return NoteheadTemplates.load(DEFAULT_TEMPLATES_PATH)
     return make_synthetic_templates()
+
+
+def _find_edition_toml(*paths: Path | None) -> Path | None:
+    """Find an edition along the input paths, including paths through a symlink."""
+    for path in paths:
+        if path is None:
+            continue
+        path = path.absolute()
+        for directory in (path, *path.parents) if path.is_dir() else path.parents:
+            config = directory / "edition.toml"
+            if config.is_file():
+                return config
+    return None
+
+
+def _templates_for_paths(*paths: Path | None) -> NoteheadTemplates:
+    config = _find_edition_toml(*paths)
+    return get_default_templates(load_edition_config(root=config.parent, config_path=config) if config else None)
+
+
+def _staff_scale_up(d: float) -> float:
+    # Keep the original pixel tolerances at and below the reference staff spacing.
+    return max(1.0, min(2.0, d / REFERENCE_STAFF_SPACE_PX))
 
 
 def _resize_template(tpl: np.ndarray, scale: float) -> np.ndarray:
@@ -339,37 +368,67 @@ def _detect_coarse_staves(
 ) -> list[tuple[float, float]]:
     """Detect initial ``(y_top, spacing)`` for each 5-line staff inside the zone span."""
     H, W = thin.shape
-    # Build tilt-tolerant vertical profile from 120 px slices (taking 75th percentile
-    # across slices so staff lines spanning most of the system dominate, even with skew).
+    # Project short slices, then align them to the crop midpoint for each tilt.
     slice_w = min(120, max(30, W // 4))
     step = max(30, slice_w // 2)
-    slices_thin = []
-    slices_bw = []
-    for x0 in range(0, max(1, W - slice_w + 1), step):
-        st = thin[:, x0:x0 + slice_w].mean(axis=1)
-        sb = bw[:, x0:x0 + slice_w].mean(axis=1)
-        # Smooth with [0.25, 0.5, 0.25] + local max(3) so 2-3px lines align smoothly
-        slices_thin.append(st)
-        slices_bw.append(sb)
-    if not slices_thin:
-        slices_thin = [thin.mean(axis=1)]
-        slices_bw = [bw.mean(axis=1)]
+    starts = list(range(0, max(1, W - slice_w + 1), step))
+    arr_t = np.asarray([thin[:, x:x + slice_w].mean(axis=1) for x in starts], dtype=np.float32)
+    arr_b = np.asarray([bw[:, x:x + slice_w].mean(axis=1) for x in starts], dtype=np.float32)
+    centers = np.asarray(starts) + min(slice_w, W) / 2
+    wide = W > 2900
+    tilts = (0, -5, 5, -10, 10, -15, 15, -20, 20, -25, 25, -30, 30) if wide else (0,)
+    rows = np.arange(H)
+    slice_idx = np.arange(len(starts))[:, None]
+    best_rank = (-1, -1.0)
+    best_profile: np.ndarray | None = None
+    best_staves: list[tuple[float, float]] = []
+    best_spacing = 18.4
+    for tilt in tilts:
+        offsets = np.rint(tilt * (centers / W - 0.5)).astype(int)
+        if tilt:
+            source_rows = rows + offsets[:, None]
+            clipped = np.clip(source_rows, 0, H - 1)
+            valid_rows = source_rows == clipped
+            aligned_t = arr_t[slice_idx, clipped] * valid_rows
+            aligned_b = arr_b[slice_idx, clipped] * valid_rows
+        else:
+            aligned_t, aligned_b = arr_t, arr_b
+        prof_t = np.percentile(aligned_t, 75, axis=0)
+        prof_b = np.percentile(aligned_b, 75, axis=0)
+        # A rolling max tolerates minor skew within one slice. Thick staff lines
+        # on larger scans also need smoothing to put the comb at their centers.
+        prof = 0.65 * maximum_filter(prof_t, size=3) + 0.35 * maximum_filter(prof_b, size=3)
+        if scan_scale > 1:
+            prof = 0.8 * gaussian_filter(0.65 * prof_t + 0.35 * prof_b, sigma=1.5 * scan_scale) + 0.2 * prof
+        staves, spacing = _coarse_staves_from_profile(
+            prof, prof_b, z_uly_rel, z_lry_rel, expected_staves, scan_scale, strict_zone=wide,
+        )
+        # Prefer the tilt that recovers the expected in-zone staves. When the
+        # counts tie, require a stronger comb to displace the unsheared profile.
+        count = len(staves) if expected_staves is not None else 0
+        strength = sum(sc for sc, _ in staves)
+        rank = (count, strength * (0.985 if tilt else 1.0))
+        if rank > best_rank:
+            best_staves, best_spacing, best_profile, best_rank = staves, spacing, prof, rank
+    if best_profile is None:
+        return []
+    return _refine_coarse_staves(best_profile, best_staves, best_spacing)
 
-    # Use raw global projection + 75th-percentile slice projection (smoothed over 3 rows)
-    arr_t = np.asarray(slices_thin, dtype=np.float32)
-    arr_b = np.asarray(slices_bw, dtype=np.float32)
-    prof_t = np.percentile(arr_t, 75, axis=0)
-    prof_b = np.percentile(arr_b, 75, axis=0)
-    # 3-row rolling max captures thin lines across minor tilt within a 120px slice
-    prof = 0.65 * maximum_filter(prof_t, size=3) + 0.35 * maximum_filter(prof_b, size=3)
-    if scan_scale > 1:
-        # Put the comb at the line centres when thicker ink produces broad plateaux.
-        prof = 0.8 * gaussian_filter(0.65 * prof_t + 0.35 * prof_b, sigma=1.5 * scan_scale) + 0.2 * prof
 
+def _coarse_staves_from_profile(
+    prof: np.ndarray,
+    prof_b: np.ndarray,
+    z_uly_rel: int,
+    z_lry_rel: int,
+    expected_staves: int | None,
+    scan_scale: float,
+    *,
+    strict_zone: bool,
+) -> tuple[list[tuple[float, float]], float]:
+    H = len(prof)
     # Widen the search for larger scans; dense scores can still have tight spacing.
     y_lo = max(0, z_uly_rel - 35)
     y_hi = min(H - 1, z_lry_rel + 35)
-    best_by_d: list[tuple[float, float]] = []
     d_grid = np.arange(14.0 / scan_scale, 24.0 * scan_scale + 0.01, 0.25)
 
     # Score every (y0, d) comb: 5 staff lines strong AND mid-spaces between lines relatively low
@@ -385,6 +444,9 @@ def _detect_coarse_staves(
         comb = line_vals.mean(axis=0) - 0.35 * space_vals.mean(axis=0)
         min_l = line_vals.min(axis=0)
         valid = comb * (min_l > 0.25)
+        if strict_zone:
+            centers = ys + 2.0 * d
+            valid *= (z_uly_rel <= centers) & (centers <= z_lry_rel)
         # Sum of top non-overlapping peaks (up to 4)
         top_score = float(np.sort(valid)[-min(10, len(valid)):].mean())
         if top_score > best_d_score:
@@ -395,16 +457,20 @@ def _detect_coarse_staves(
     d = best_d
     max_y0 = int(min(H - 1 - 4 * d, y_hi - 3.5 * d))
     if max_y0 <= y_lo:
-        return []
+        return [], d
     ys = np.arange(y_lo, max_y0 + 1, dtype=np.float32)
     line_vals = np.stack([prof[np.round(ys + k * d).astype(np.int32)] for k in range(5)], axis=0)
     space_vals = np.stack([prof[np.round(ys + (k + 0.5) * d).astype(np.int32)] for k in range(4)], axis=0)
     comb = line_vals.mean(axis=0) - 0.35 * space_vals.mean(axis=0)
     min_line = line_vals.min(axis=0)
-    mean_bw_lines = np.stack([maximum_filter(prof_b, size=3)[np.round(ys + k * d).astype(np.int32)] for k in range(5)], axis=0).mean(axis=0)
+    max_bw = maximum_filter(prof_b, size=3)
+    mean_bw_lines = np.stack([max_bw[np.round(ys + k * d).astype(np.int32)] for k in range(5)], axis=0).mean(axis=0)
 
     # Keep candidates where all 5 lines exist and mean is strong
     score = np.where((min_line >= 0.22) & (mean_bw_lines >= 0.42), comb, 0.0)
+    if strict_zone:
+        centers = ys + 2.0 * d
+        score *= (z_uly_rel <= centers) & (centers <= z_lry_rel)
     peaks, _ = find_peaks(score, height=0.30, distance=int(round(4.3 * d)))
     # Also check boundaries of score array in case peak is near edge
     cand = [(float(score[p]), float(ys[p])) for p in peaks]
@@ -412,20 +478,24 @@ def _detect_coarse_staves(
         p = int(np.argmax(score))
         cand = [(float(score[p]), float(ys[p]))]
 
-    # Filter staves whose center lies inside [z_uly_rel - 25, z_lry_rel + 25]
-    in_zone = [
-        (sc, y0)
-        for sc, y0 in cand
-        if (z_uly_rel - 25) <= (y0 + 2.0 * d) <= (z_lry_rel + 25)
-    ]
-    if not in_zone:
+    # Wide crops can include neighboring systems inside the vertical margin.
+    margin = 0 if strict_zone else 25
+    in_zone = [(sc, y0) for sc, y0 in cand if z_uly_rel - margin <= y0 + 2.0 * d <= z_lry_rel + margin]
+    if not in_zone and not strict_zone:
         in_zone = cand
 
     if expected_staves is not None and len(in_zone) > expected_staves:
         in_zone.sort(key=lambda t: t[0], reverse=True)
         in_zone = in_zone[:expected_staves]
 
-    # Sort top-to-bottom and refine (y0, d) per staff
+    return in_zone, d
+
+
+def _refine_coarse_staves(
+    prof: np.ndarray, in_zone: list[tuple[float, float]], d: float,
+) -> list[tuple[float, float]]:
+    """Refine the winning profile at each staff, from top to bottom."""
+    H = len(prof)
     in_zone.sort(key=lambda t: t[1])
     out: list[tuple[float, float]] = []
     for _, y0 in in_zone:
@@ -594,19 +664,21 @@ def _erase_staff_lines(
     vrl: np.ndarray,
     staves: list[StaffTrack],
     max_run_px: int = MAX_STAFF_RUN_PX,
+    *,
+    line_band_px: int = 2,
 ) -> np.ndarray:
     """Erase vertical runs of <= ``max_run_px`` px touching any fitted staff line."""
     H, W = bw.shape
     erased = bw.copy()
     xs = np.arange(W, dtype=np.int32)
     thin = (vrl > 0) & (vrl <= max_run_px)
-    # Mark pixels within +-2 px of any staff line that belong to a short vertical run,
+    # Mark pixels around any staff line that belong to a short vertical run,
     # and erase the full short run covering that line (at most +-max_run_px).
     line_band = np.zeros((H, W), dtype=bool)
     for st in staves:
         for k in range(5):
             yc = np.round(st.y_top + k * st.spacing).astype(np.int32)
-            for dy in (-2, -1, 0, 1, 2):
+            for dy in range(-line_band_px, line_band_px + 1):
                 yy = np.clip(yc + dy, 0, H - 1)
                 line_band[yy, xs] = True
     seed = thin & line_band
@@ -655,6 +727,8 @@ def _detect_noteheads_in_system(
     img_f = gaussian_filter(erased_bw.astype(np.float32), sigma=ZNCC_BLUR_SIGMA)
     med_d = float(np.median([s.median_spacing() for s in staves])) if staves else templates.staff_space_px
     scale = med_d / max(1.0, templates.staff_space_px)
+    scale_up = _staff_scale_up(med_d)
+    nms_dx, nms_dy = round(NMS_DX_PX * scale_up), round(NMS_DY_PX * scale_up)
 
     score_maps: dict[str, np.ndarray] = {}
     for htype, tpl in templates.by_type().items():
@@ -669,28 +743,32 @@ def _detect_noteheads_in_system(
     if not staves:
         return score_maps, []
 
-    # Stack score maps and find local peaks per template (7x5 neighborhood)
+    # Find local peaks per template in a neighborhood scaled from 7 by 5 px.
     raw_candidates: list[tuple[float, int, int, str]] = []
     for htype, smap in score_maps.items():
-        loc_max = maximum_filter(smap, size=(5, 7))
+        loc_max = maximum_filter(smap, size=(round(5 * scale_up), round(7 * scale_up)))
         ys, xs = np.where((smap >= detect_floor) & (smap == loc_max))
         for y, x in zip(ys.tolist(), xs.tolist()):
             raw_candidates.append((float(smap[y, x]), x, y, htype))
 
     raw_candidates.sort(key=lambda t: t[0], reverse=True)
 
-    # Greedy NMS merge within 12 x 6 px (horizontal x vertical)
+    # Greedy NMS merge within a rectangle scaled from 12 by 6 px.
     merged: list[DetectedHead] = []
-    kept_xy: list[tuple[int, int]] = []
+    # Each cell can contain only one kept peak. Only adjacent cells can
+    # contain another peak within both suppression radii.
+    kept_xy: dict[tuple[int, int], tuple[int, int]] = {}
     for sc, x, y, htype in raw_candidates:
-        too_close = False
-        for kx, ky in kept_xy:
-            if abs(x - kx) <= NMS_DX_PX and abs(y - ky) <= NMS_DY_PX:
-                too_close = True
-                break
-        if too_close:
+        ix, iy = x // (nms_dx + 1), y // (nms_dy + 1)
+        neighbors = (
+            kept_xy.get((jx, jy))
+            for jx in range(ix - 1, ix + 2)
+            for jy in range(iy - 1, iy + 2)
+        )
+        if any(peak is not None and abs(x - peak[0]) <= nms_dx and abs(y - peak[1]) <= nms_dy
+               for peak in neighbors):
             continue
-        kept_xy.append((x, y))
+        kept_xy[ix, iy] = (x, y)
 
         # Assign to nearest staff at column x
         best_st = min(staves, key=lambda st: abs(y - (float(st.y_top[x]) + 2.0 * float(st.spacing[x]))))
@@ -736,6 +814,13 @@ class SystemGeometry:
     score_maps: dict[str, np.ndarray]
     hits: list[DetectedHead]
     staff_run_limit: int = STAFF_TRACK_MAX_RUN_PX
+    erase_run_limit: int = MAX_STAFF_RUN_PX
+    larger_head_templates: dict[str, tuple[np.ndarray, float]] = field(default_factory=dict)
+
+    @cached_property
+    def scale_up(self) -> float:
+        d = float(np.median([s.median_spacing() for s in self.staves])) if self.staves else REFERENCE_STAFF_SPACE_PX
+        return _staff_scale_up(d)
 
     def bar_x_span(self, zone: dict[str, Any]) -> tuple[float, float]:
         """Return ``(x0, x1)`` in system-crop coordinates for a measure zone."""
@@ -924,7 +1009,7 @@ def load_page(
 
     Results are cached in memory by ``(scan_path, mtime, zones_hash, template_fp)``.
     """
-    tpl = templates or get_default_templates()
+    tpl = templates or _templates_for_paths(Path(scan) if isinstance(scan, (str, Path)) else None)
     zone_systems = _normalize_zone_systems(zones)
 
     scan_key = ""
@@ -968,7 +1053,6 @@ def load_page(
     bw_full = gray < int(grey_threshold)
     scan_scale = max(1.0, img_w / 2900)
     track_run_px = round(STAFF_TRACK_MAX_RUN_PX * scan_scale)
-    erase_run_px = round(MAX_STAFF_RUN_PX * scan_scale)
 
     systems: list[SystemGeometry] = []
     measure_to_system: dict[str, tuple[int, dict[str, Any]]] = {}
@@ -1001,12 +1085,25 @@ def load_page(
             _fit_warped_staff(thin, crop_bw, y0_init=y0, d_init=d0, staff_n=s_i, scan_scale=scan_scale)
             for s_i, (y0, d0) in enumerate(coarse, start=1)
         ]
+        med_d = float(np.median([s.median_spacing() for s in staves])) if staves else REFERENCE_STAFF_SPACE_PX
+        scale_up = _staff_scale_up(med_d)
+        erase_run_px = round(MAX_STAFF_RUN_PX * scale_up)
+        larger_head_templates = {}
         if detect_noteheads:
-            erased_bw = _erase_staff_lines(crop_bw, vrl, staves, max_run_px=erase_run_px)
+            erased_bw = _erase_staff_lines(
+                crop_bw, vrl, staves, max_run_px=erase_run_px, line_band_px=round(2 * scale_up),
+            )
             score_maps, hits = _detect_noteheads_in_system(erased_bw, staves, tpl)
+            if med_d > 21.0 and tpl.staff_space_px > 21.0:
+                # Some larger type is wider and taller than the median head.
+                # Keep this variant out of hit detection and DP column selection.
+                larger_scale = 1.12 * med_d / tpl.staff_space_px
+                larger_head_templates = {
+                    ht: (gaussian_filter(_resize_template(arr, larger_scale), sigma=ZNCC_BLUR_SIGMA), tpl.ref_for(ht))
+                    for ht, arr in tpl.by_type().items()
+                }
         else:
             erased_bw, score_maps, hits = crop_bw, {}, []
-
 
         sg = SystemGeometry(
             system_index=sys_idx,
@@ -1022,6 +1119,8 @@ def load_page(
             score_maps=score_maps,
             hits=hits,
             staff_run_limit=track_run_px,
+            erase_run_limit=erase_run_px,
+            larger_head_templates=larger_head_templates,
         )
         systems.append(sg)
         for z in valid_z:
@@ -1066,6 +1165,7 @@ class EncodedNote:
     head_type: str  # "filled" | "half" | "whole" | "breve" | "long"
     clef: str  # e.g. "G2", "F4", "C3"
     encoded_pos: float  # staff step (L1=0 .. L5=8)
+    is_cross_bar_punctus_candidate: bool = False
 
 
 def pitch_to_staff_pos(pname: str, oct_val: int, clef_shape: str, clef_line: int, clef_dis: int = 0) -> float:
@@ -1173,8 +1273,17 @@ def _extract_measure_notes(
         return clefs_by_id.get(sameas)
 
     out: dict[str, list[EncodedNote]] = {}
+    tie_starts_by_end: dict[str, set[str]] = defaultdict(set)
+    for tie in mei_root.iter(f"{MEI}tie"):
+        start = (tie.get("startid") or "").removeprefix("#")
+        end = (tie.get("endid") or "").removeprefix("#")
+        if start and end:
+            tie_starts_by_end[end].add(start)
+    tie_start_ids = {nid for starts in tie_starts_by_end.values() for nid in starts}
+    previous_tie_starts: dict[str, tuple[int, str, int, Fraction]] = {}
 
     def _walk_section(parent: ET.Element) -> None:
+        nonlocal previous_tie_starts
         for ch in parent:
             if not isinstance(ch.tag, str):
                 continue
@@ -1191,7 +1300,39 @@ def _extract_measure_notes(
                 # First collect all mid-bar clef changes per staff keyed by onset
                 # so cross-staff notes and sibling layers always see the exact clef at onset t.
                 staff_clef_events: dict[int, list[tuple[Fraction, tuple[str, int, int]]]] = {}
-                raw_notes_bar: list[tuple[Fraction, str, int, int, str, str, int, str]] = []
+                raw_notes_bar: list[tuple[Fraction, str, int, int, str, str, int, str, Fraction]] = []
+                current_tie_starts: dict[str, tuple[int, str, int, Fraction]] = {}
+
+                def _record_note(
+                    note: ET.Element,
+                    t: Fraction,
+                    home_staff: int,
+                    layer_n: str,
+                    tuplet_ratio: Fraction,
+                    chord: ET.Element | None = None,
+                ) -> None:
+                    nid = note.get(XML_ID, "")
+                    if not want and nid not in tie_start_ids:
+                        return
+                    pname = (note.get("pname") or "").strip().lower()
+                    oct_s = note.get("oct")
+                    if pname not in _DIATONIC_MAP or oct_s is None or not oct_s.lstrip("-").isdigit():
+                        return
+                    oct_val = int(oct_s)
+                    staff_raw = note.get("staff", "")
+                    chord_staff = chord.get("staff", "") if chord is not None else ""
+                    vis_staff = (
+                        int(staff_raw) if staff_raw.isdigit()
+                        else (int(chord_staff) or home_staff) if chord_staff.isdigit()
+                        else home_staff
+                    )
+                    dur_el = chord if chord is not None and not note.get("dur") else note
+                    dur = (dur_el.get("dur") or "4").strip().lower()
+                    duration = _event_duration_quarters(dur_el, tuplet_ratio)
+                    if nid in tie_start_ids and not int(dur_el.get("dots") or 0):
+                        current_tie_starts[nid] = (vis_staff, pname, oct_val, duration)
+                    if want:
+                        raw_notes_bar.append((t, nid, vis_staff, home_staff, layer_n, pname, oct_val, dur, duration))
 
                 def _walk_layer(
                     container: ET.Element,
@@ -1199,8 +1340,6 @@ def _extract_measure_notes(
                     layer_n: str,
                     t: Fraction,
                     tuplet_ratio: Fraction,
-                    parent_dur: str | None = None,
-                    parent_staff_override: int | None = None,
                 ) -> Fraction:
                     for item in container:
                         if not isinstance(item.tag, str):
@@ -1211,25 +1350,15 @@ def _extract_measure_notes(
                             if c is not None:
                                 staff_clef_events.setdefault(home_staff, []).append((t, c))
                         elif itag in ("beam", "bTrem", "fTrem"):
-                            t = _walk_layer(item, home_staff, layer_n, t, tuplet_ratio, parent_dur, parent_staff_override)
+                            t = _walk_layer(item, home_staff, layer_n, t, tuplet_ratio)
                         elif itag == "tuplet":
                             num = int(item.get("num") or 3)
                             numbase = int(item.get("numbase") or 2)
                             ratio = tuplet_ratio * Fraction(numbase, max(1, num))
-                            t = _walk_layer(item, home_staff, layer_n, t, ratio, parent_dur, parent_staff_override)
+                            t = _walk_layer(item, home_staff, layer_n, t, ratio)
                         elif itag == "chord":
-                            c_dur = item.get("dur") or parent_dur
-                            c_st_raw = item.get("staff")
-                            c_st = int(c_st_raw) if (c_st_raw and c_st_raw.isdigit()) else parent_staff_override
-                            if want:
-                                for cn in item.findall(f"{MEI}note"):
-                                    pname = (cn.get("pname") or "").strip().lower()
-                                    oct_s = cn.get("oct")
-                                    if pname in _DIATONIC_MAP and oct_s is not None and oct_s.lstrip("-").isdigit():
-                                        n_st_raw = cn.get("staff")
-                                        vis_st = int(n_st_raw) if (n_st_raw and n_st_raw.isdigit()) else (c_st or home_staff)
-                                        ndur = (cn.get("dur") or c_dur or "4").strip().lower()
-                                        raw_notes_bar.append((t, cn.get(XML_ID, ""), vis_st, home_staff, layer_n, pname, int(oct_s), ndur))
+                            for cn in item.findall(f"{MEI}note"):
+                                _record_note(cn, t, home_staff, layer_n, tuplet_ratio, item)
                             dt = _event_duration_quarters(item, tuplet_ratio)
                             if dt == 0:
                                 first_n = item.find(f"{MEI}note")
@@ -1239,13 +1368,7 @@ def _extract_measure_notes(
                         elif itag == "note":
                             if item.get("grace") is not None:
                                 continue
-                            pname = (item.get("pname") or "").strip().lower()
-                            oct_s = item.get("oct")
-                            if want and pname in _DIATONIC_MAP and oct_s is not None and oct_s.lstrip("-").isdigit():
-                                n_st_raw = item.get("staff")
-                                vis_st = int(n_st_raw) if (n_st_raw and n_st_raw.isdigit()) else (parent_staff_override or home_staff)
-                                ndur = (item.get("dur") or parent_dur or "4").strip().lower()
-                                raw_notes_bar.append((t, item.get(XML_ID, ""), vis_st, home_staff, layer_n, pname, int(oct_s), ndur))
+                            _record_note(item, t, home_staff, layer_n, tuplet_ratio)
                             t += _event_duration_quarters(item, tuplet_ratio)
                         elif itag in ("rest", "space"):
                             t += _event_duration_quarters(item, tuplet_ratio)
@@ -1266,7 +1389,7 @@ def _extract_measure_notes(
 
                 if want:
                     bar_notes: list[EncodedNote] = []
-                    for t, nid, vis_st, home_st, ln, pname, oct_val, ndur in raw_notes_bar:
+                    for t, nid, vis_st, home_st, ln, pname, oct_val, ndur, duration in raw_notes_bar:
                         # Determine active clef on vis_st at onset t
                         clef = clefs.get(vis_st, ("G", 2, 0) if vis_st == 1 else ("F", 4, 0))
                         for ct, cc in staff_clef_events.get(vis_st, ()):
@@ -1290,9 +1413,14 @@ def _extract_measure_notes(
                                 head_type=_dur_to_head_type(ndur),
                                 clef=f"{clef[0]}{clef[1]}",
                                 encoded_pos=pos,
+                                is_cross_bar_punctus_candidate=t == 0 and duration > 0 and any(
+                                    previous_tie_starts.get(start) == (vis_st, pname, oct_val, 2 * duration)
+                                    for start in tie_starts_by_end.get(nid, ())
+                                ),
                             )
                         )
                     out[mid] = bar_notes
+                previous_tie_starts = current_tie_starts
 
                 # Advance outgoing clefs to the final clef on each staff in this bar
                 for sn, evs in staff_clef_events.items():
@@ -1441,7 +1569,7 @@ def _probe_raw_score(
     x_center: float,
     *,
     dx_px: int = 8,
-    dy_px: int = PROBE_VERT_PX,
+    dy_px: int | None = None,
     excluded_xy: list[tuple[float, float]] | None = None,
     x_min: float | None = None,
     x_max: float | None = None,
@@ -1453,6 +1581,10 @@ def _probe_raw_score(
     competing notes.
     """
     H, W = sys_geom.bw.shape
+    scale_up = sys_geom.scale_up
+    if dy_px is None:
+        dy_px = round(PROBE_VERT_PX * scale_up)
+    nms_dx, nms_dy = round(NMS_DX_PX * scale_up), round(NMS_DY_PX * scale_up)
     x0 = max(0, int(round(x_center)) - dx_px)
     x1 = min(W, int(round(x_center)) + dx_px + 1)
     if x_min is not None:
@@ -1479,7 +1611,7 @@ def _probe_raw_score(
             xx = np.arange(x0, x1)[None, :]
             m = np.zeros((y1 - y0, x1 - x0), dtype=bool)
             for ex, ey in excluded_xy:
-                m |= (np.abs(xx - ex) <= NMS_DX_PX) & (np.abs(yy - ey) <= NMS_DY_PX)
+                m |= (np.abs(xx - ex) <= nms_dx) & (np.abs(yy - ey) <= nms_dy)
             if m.all():
                 continue
             excl_mask = m
@@ -1527,6 +1659,37 @@ def _best_printed_pos_near_x(
             best_sc = sc
             best_pos = h.pos
     return best_pos, best_sc
+
+
+def _score_larger_matched_head(
+    sys_geom: SystemGeometry,
+    staff: StaffTrack,
+    note: EncodedNote,
+    hit: DetectedHead,
+) -> float:
+    """Check a larger template only at an already assigned same-type head."""
+    variant = sys_geom.larger_head_templates.get(note.head_type)
+    if variant is None or hit.head_type != note.head_type:
+        return 0.0
+    template, ref = variant
+    hh, hw = (n // 2 for n in template.shape)
+    x, y = round(hit.x), round(hit.y)
+    height, width = sys_geom.erased_bw.shape
+    # Include the smoothing margin around the correlation window.
+    border = math.ceil(4 * ZNCC_BLUR_SIGMA) + 2
+    if x < hw + border or x + hw + border >= width or y < hh + border or y + hh + border >= height:
+        return 0.0
+    patch = sys_geom.erased_bw[y - hh - border:y + hh + border + 1, x - hw - border:x + hw + border + 1]
+    smap = _zncc_map(gaussian_filter(patch.astype(np.float32), sigma=ZNCC_BLUR_SIGMA), template)
+    cx, cy = hw + border, hh + border
+    positions = _ledger_positions(note.encoded_pos)
+    return min(1.0, max(
+        (float(smap[cy + dy, cx + dx]) / ref
+         for dx in (-2, -1, 0, 1, 2)
+         for dy in (-1, 0, 1)
+         if any(abs(staff.y_to_pos(y + dy, x + dx) - pos) <= DP_MAX_VERT_STEPS for pos in positions)),
+        default=0.0,
+    ))
 
 
 def _match_note_to_hits(
@@ -1582,6 +1745,7 @@ def _match_onset_notes_one_to_one(
     *,
     horiz_px: float = DP_MAX_HORIZ_PX,
     vert_steps: float = DP_MAX_VERT_STEPS,
+    scale_up: float = 1.0,
 ) -> tuple[float, dict[int, tuple[float, DetectedHead | None]]]:
     """Assign printed hits near ``col_x`` to notes in one onset with 1-to-1 conservation.
 
@@ -1608,7 +1772,7 @@ def _match_onset_notes_one_to_one(
                 candidates.append((sc, k, h_idx, h))
 
     # Prefer hits centered on col_x over a slightly higher-scoring neighbor 20+ px away
-    candidates.sort(key=lambda t: (t[0] - 0.008 * abs(t[3].x - col_x), t[0]), reverse=True)
+    candidates.sort(key=lambda t: (t[0] - 0.008 * abs(t[3].x - col_x) / scale_up, t[0]), reverse=True)
     assigned: dict[int, tuple[float, DetectedHead | None]] = {}
     # Map hit index -> list of (staff_n, layer_n, encoded_pos) claims already attached to it
     hit_claims: dict[int, list[tuple[int, str, float]]] = {}
@@ -1631,7 +1795,7 @@ def _match_onset_notes_one_to_one(
         # Distance-weighted DP alignment score so true column centers (dx ~ 0) always beat
         # adjacent noise columns 15-25 px away, preventing two onsets from collapsing onto one chord.
         dx = abs(h.x - col_x)
-        total += sc * max(0.25, 1.0 - 0.02 * dx)
+        total += sc * max(0.25, 1.0 - 0.02 * dx / scale_up)
 
     return total, assigned
 
@@ -1642,6 +1806,8 @@ def _align_onsets_dp(
     bar_hits: list[DetectedHead],
     x0: float,
     x1: float,
+    *,
+    scale_up: float = 1.0,
 ) -> list[tuple[float | None, dict[int, tuple[float, DetectedHead | None]]]]:
     """Monotonically align encoded onset groups to printed x-columns via DP.
 
@@ -1658,13 +1824,14 @@ def _align_onsets_dp(
     # 1-to-1 hit conservation inside each onset cell.
     w_mat = np.zeros((M, C), dtype=np.float64)
     cell_matches: list[list[dict[int, tuple[float, DetectedHead | None]]]] = [[{} for _ in range(C)] for _ in range(M)]
+    horiz_px = DP_MAX_HORIZ_PX * scale_up
 
     for i, (_, notes_i) in enumerate(onsets):
         staves_i = {n.staff_n for n in notes_i}
         for j, cx in enumerate(columns):
-            total, cm = _match_onset_notes_one_to_one(notes_i, cx, bar_hits)
+            total, cm = _match_onset_notes_one_to_one(notes_i, cx, bar_hits, horiz_px=horiz_px, scale_up=scale_up)
             # Small column-existence tie-breaker so shifted notes prefer a real column on their staff
-            has_any_staff_hit = any(h.staff_n in staves_i and abs(h.x - cx) <= DP_MAX_HORIZ_PX for h in bar_hits)
+            has_any_staff_hit = any(h.staff_n in staves_i and abs(h.x - cx) <= horiz_px for h in bar_hits)
             if has_any_staff_hit:
                 total += 0.04 * len(notes_i)
             # Small positional prior matching fractional onset index to fractional bar x
@@ -1693,7 +1860,7 @@ def _align_onsets_dp(
             for pj in range(j):
                 gap = cx_j - columns[pj]
                 # Small penalty if two consecutive onsets land on suspiciously close columns (<18 px)
-                close_pen = 0.35 * max(1, len(onsets[i][1])) if gap < 18.0 else 0.0
+                close_pen = 0.35 * max(1, len(onsets[i][1])) if gap < 18.0 * scale_up else 0.0
                 v = dp[i - 1, pj] + w_mat[i, j] - close_pen
                 if v > best_val:
                     best_val = v
@@ -1747,27 +1914,32 @@ def _detect_breves_in_bar(
     H, W = sys_geom.bw.shape
     ix0 = max(0, int(math.floor(x0)))
     ix1 = min(W, int(math.ceil(x1)))
-    if ix1 - ix0 < min_width_px:
-        return []
-
     xm = 0.5 * (ix0 + ix1)
     d = max(10.0, float(staff.spacing[int(np.clip(round(xm), 0, W - 1))]))
+    scale_up = max(1.0, d / REFERENCE_STAFF_SPACE_PX)
+    min_width_px = max(min_width_px, round(BREVE_MIN_BAR_WIDTH_PX * scale_up))
+    if ix1 - ix0 < min_width_px:
+        return []
+    max_thick = round(13 * scale_up)
+    gap_max = round(4 * scale_up)
+    margin_4, margin_5, margin_6, margin_8 = (round(n * scale_up) for n in (4, 5, 6, 8))
     y_min = max(0, int(math.floor(staff.pos_to_y(14.0, xm))))
     y_max = min(H, int(math.ceil(staff.pos_to_y(-6.0, xm))))
     if y_max <= y_min + int(d):
         return []
 
-    # Use erased_bw (staff lines removed!) + thick vertical runs on original bw (>=5 px)
-    # so horizontal breve rims that overlap a staff line remain intact!
+    # Recover rims overlapping a line using original runs thicker than the erased
+    # staff ink. Retain the five-pixel cutoff for the original Band 1 typography.
+    thick_vrl_min = 5 if sys_geom.erase_run_limit <= 5 else sys_geom.erase_run_limit + 1
     patch_erased = sys_geom.erased_bw[y_min:y_max, ix0:ix1]
-    patch_thick = sys_geom.bw[y_min:y_max, ix0:ix1] & (sys_geom.vrl[y_min:y_max, ix0:ix1] >= 5)
+    patch_thick = sys_geom.bw[y_min:y_max, ix0:ix1] & (sys_geom.vrl[y_min:y_max, ix0:ix1] >= thick_vrl_min)
     rim_mask = patch_erased | patch_thick
 
-    # Bridge up to 4-px horizontal ink dropouts in damaged 1892 metal type
+    # Bridge small horizontal ink dropouts in damaged metal type.
     ph, pw = rim_mask.shape
     closed = rim_mask.copy()
     if pw >= 7:
-        for gap in (1, 2, 3, 4):
+        for gap in range(1, gap_max + 1):
             step_w = gap + 1
             both = rim_mask[:, :-step_w] & rim_mask[:, step_w:]
             for offset in range(1, step_w):
@@ -1819,8 +1991,7 @@ def _detect_breves_in_bar(
                 ss_g.append(s_j)
                 es_g.append(e_j)
         thick = max(ys_g) - min(ys_g) + 1
-        # A breve horizontal rim is 3..13 px thick (not a massive solid black blob, not a 1-px noise streak)
-        if 3 <= thick <= 13:
+        if 3 <= thick <= max_thick:
             bars.append((float(min(ys_g)), float(max(ys_g)), int(np.min(ss_g)), int(np.max(es_g)), thick))
 
     # Pair top & bottom thick horizontal bars separated by 0.55*d .. 1.25*d vertically with aligned x-span
@@ -1846,28 +2017,39 @@ def _detect_breves_in_bar(
             in_x1 = ov_e - max(4, ov_w // 5)
             if in_y1 <= in_y0 or in_x1 <= in_x0:
                 continue
-            interior_ink = float(patch_erased[in_y0:in_y1, in_x0:in_x1].mean())
+            xc_abs = float(ix0) + 0.5 * (ov_s + ov_e)
+            yc_abs = float(y_min) + 0.5 * (yc1 + yc2)
+            interior = patch_erased[in_y0:in_y1, in_x0:in_x1]
+            interior_ink = float(interior.mean())
+            if interior_ink > 0.35 and sys_geom.erase_run_limit > MAX_STAFF_RUN_PX:
+                # Worn type can connect the center staff line to the rims,
+                # leaving remnants even after erasure. Check for the hollow
+                # outside that fitted line before rejecting a line-centered pair.
+                line_y = min(staff.five_lines_at(xc_abs), key=lambda ly: abs(ly - yc_abs))
+                if abs(line_y - yc_abs) <= 0.20 * d:
+                    rows = np.arange(y_min + in_y0, y_min + in_y1)
+                    off_line = np.abs(rows - line_y) > (sys_geom.erase_run_limit + 1) / 2
+                    if off_line.sum() >= max(2, round(0.1 * d)):
+                        interior_ink = float(interior[off_line].mean())
             if interior_ink > 0.35:
                 continue  # solid black block or dense beam, not a hollow breve/longa
 
             # Measure flanking vertical side strokes (or vertical ink near left & right ends of the pair)
-            side_y0 = max(0, int(math.floor(yt1)) - 4)
-            side_y1 = min(ph, int(math.ceil(yb2)) + 5)
-            left_band = patch_erased[side_y0:side_y1, max(0, ov_s - 6):min(pw, ov_s + 8)]
-            right_band = patch_erased[side_y0:side_y1, max(0, ov_e - 8):min(pw, ov_e + 6)]
+            side_y0 = max(0, int(math.floor(yt1)) - margin_4)
+            side_y1 = min(ph, int(math.ceil(yb2)) + margin_5)
+            left_band = patch_erased[side_y0:side_y1, max(0, ov_s - margin_6):min(pw, ov_s + margin_8)]
+            right_band = patch_erased[side_y0:side_y1, max(0, ov_e - margin_8):min(pw, ov_e + margin_6)]
             left_v = float(left_band.max(axis=1).mean()) if left_band.size else 0.0
             right_v = float(right_band.max(axis=1).mean()) if right_band.size else 0.0
 
             # Width quality + hollowness + vertical sides + rim symmetry
-            w_score = min(1.0, ov_w / 34.0)
+            w_score = min(1.0, ov_w / (34.0 * scale_up))
             hollow_score = max(0.0, 1.0 - interior_ink * 2.0)
             side_score = 0.5 * (left_v + right_v)
             dy_ideal = 0.86 * d
             sep_score = max(0.0, 1.0 - abs(dy - dy_ideal) / (0.55 * d))
             score = 0.30 * w_score + 0.30 * hollow_score + 0.25 * side_score + 0.15 * sep_score
 
-            xc_abs = float(ix0) + 0.5 * (ov_s + ov_e)
-            yc_abs = float(y_min) + 0.5 * (yc1 + yc2)
             pos = staff.y_to_pos(yc_abs, xc_abs)
             raw_cands.append(BreveCandidate(x_center=xc_abs, y_center=yc_abs, pos=pos, width_px=int(ov_w), score=float(score)))
 
@@ -1875,7 +2057,8 @@ def _detect_breves_in_bar(
     raw_cands.sort(key=lambda c: c.score, reverse=True)
     kept: list[BreveCandidate] = []
     for c in raw_cands:
-        if any(abs(c.x_center - k.x_center) <= 22.0 and abs(c.y_center - k.y_center) <= 10.0 for k in kept):
+        if any(abs(c.x_center - k.x_center) <= 22.0 * scale_up
+               and abs(c.y_center - k.y_center) <= 10.0 * scale_up for k in kept):
             continue
         kept.append(c)
     return kept
@@ -1943,6 +2126,14 @@ def _load_mei_root(mei: Path | str | ET.Element) -> ET.Element:
     raise TypeError(f"Unsupported mei argument type: {type(mei).__name__}")
 
 
+def _expected_mei_staves(root: ET.Element) -> int | None:
+    counts = {
+        len(score_def.findall(f".//{MEI}staffDef"))
+        for score_def in root.iter(f"{MEI}scoreDef")
+    } - {0}
+    return next(iter(counts)) if len(counts) == 1 else None
+
+
 def _clamp_x(x: float, x_min: float, x_max: float) -> float:
     return min(max(float(x), float(x_min)), float(x_max))
 
@@ -1971,6 +2162,20 @@ def _staff_line_x0(sys_geom: SystemGeometry) -> float:
     return 0.0
 
 
+def _is_system_initial_zone(sys_geom: SystemGeometry, zone: dict[str, Any]) -> bool:
+    if not sys_geom.zones:
+        return False
+    first = sys_geom.zones[0]
+    if zone is first:
+        return True
+    if first.get("measure_id") or first.get("zone_id"):
+        return (
+            str(zone.get("measure_id") or "") == str(first.get("measure_id") or "")
+            and str(zone.get("zone_id") or "") == str(first.get("zone_id") or "")
+        )
+    return bool(first.get("measure_n")) and str(zone.get("measure_n")) == str(first["measure_n"])
+
+
 def system_initial_music_x0(sys_geom: SystemGeometry, zone: dict[str, Any]) -> float:
     """Ink-aware left music bound for the first bar of a system.
 
@@ -1979,16 +2184,7 @@ def system_initial_music_x0(sys_geom: SystemGeometry, zone: dict[str, Any]) -> f
     ``>= 5.4 * d`` from ``staff_x0``.
     """
     x0, x1 = sys_geom.bar_x_span(zone)
-    if not sys_geom.zones:
-        return x0
-    first = sys_geom.zones[0]
-    same_zone = zone is first or (
-        str(zone.get("measure_id") or "") == str(first.get("measure_id") or "")
-        and str(zone.get("zone_id") or "") == str(first.get("zone_id") or "")
-    )
-    if not same_zone:
-        return x0
-    if not sys_geom.staves:
+    if not _is_system_initial_zone(sys_geom, zone) or not sys_geom.staves:
         return x0
 
     staff_x0 = _staff_line_x0(sys_geom)
@@ -2026,6 +2222,96 @@ def system_initial_music_x0(sys_geom: SystemGeometry, zone: dict[str, Any]) -> f
     return max(x0, music_x0) if music_x0 > x0 else x0
 
 
+def _detect_barline_punctus(
+    note: EncodedNote,
+    sys_geom: SystemGeometry,
+    bar_hits: list[DetectedHead],
+    x0: float,
+    x1: float,
+    threshold: float,
+    *,
+    system_initial: bool = False,
+    music_x0: float | None = None,
+) -> NoteScore | None:
+    """Verify isolated dot ink in the opening of a measure (including system openings)."""
+    staff = sys_geom.staff_by_n(note.staff_n)
+    if staff is None:
+        return None
+    d = staff.median_spacing()
+    anchor_x = music_x0 if (system_initial and music_x0 is not None) else x0
+    left = anchor_x + 0.3 * d
+    right = min(x1, anchor_x + (6.5 if system_initial else 4.5) * d)
+    h, w = sys_geom.erased_bw.shape
+    # Pad the search so large symbols crossing its bounds cannot look like dots.
+    ix0, ix1 = max(0, math.floor(left - 0.6 * d)), min(w, math.ceil(right + 0.6 * d))
+    y = staff.pos_to_y(note.encoded_pos, (left + right) / 2)
+    iy0, iy1 = max(0, math.floor(y - 1.3 * d)), min(h, math.ceil(y + 1.3 * d))
+    if left > right or ix0 >= ix1 or iy0 >= iy1:
+        return None
+    components, _ = label(sys_geom.erased_bw[iy0:iy1, ix0:ix1], structure=np.ones((3, 3)))
+    dot_steps = (
+        (note.encoded_pos,) if round(note.encoded_pos) % 2
+        else (note.encoded_pos - 1, note.encoded_pos, note.encoded_pos + 1)
+    )
+    dots: list[tuple[float, float]] = []
+    for index, (ys, xs) in enumerate(find_objects(components), start=1):
+        height, width = ys.stop - ys.start, xs.stop - xs.start
+        if not (0.22 * d <= width <= 0.78 * d and height <= 1.45 * d):
+            continue
+        if ys.start == 0 or ys.stop == components.shape[0] or xs.start == 0 or xs.stop == components.shape[1]:
+            continue
+        # Dots touching a line can retain a thin vertical spur after erasure.
+        # Measure the compact core on rows with substantial horizontal ink.
+        ink = components[ys, xs] == index
+        row_widths = ink.sum(axis=1)
+        core_rows = row_widths >= 0.65 * row_widths.max()
+        ink_y, ink_x = np.nonzero(ink & core_rows[:, None])
+        core_height = int(ink_y[-1] - ink_y[0] + 1)
+        if not 0.18 * d <= core_height <= 0.90 * d or max(width, core_height) > 2.25 * min(width, core_height):
+            continue
+        if len(ink_x) < max(0.05 * d * d, 0.50 * width * core_height):
+            continue
+        dot_x = ix0 + xs.start + float(ink_x.mean())
+        if not left <= dot_x <= right:
+            continue
+        dot_y = iy0 + ys.start + float(ink_y.mean())
+        pos = staff.y_to_pos(dot_y, dot_x)
+        if not any(abs(pos - step) <= 0.5 for step in dot_steps):
+            continue
+        # A printed head followed by an augmentation dot still belongs in DP.
+        head_limit = dot_x + 0.5 * d
+        head_score, _ = _match_note_to_hits(
+            note, anchor_x, bar_hits, horiz_px=head_limit - anchor_x, x_min=anchor_x, x_max=head_limit,
+        )
+        if head_score < threshold:
+            dots.append((dot_x, pos))
+    if not dots:
+        return None
+    dot_x, pos = min(dots)
+    return NoteScore(
+        note_id=note.note_id,
+        measure_id=note.measure_id,
+        measure_n=note.measure_n,
+        staff_n=note.staff_n,
+        layer_n=note.layer_n,
+        onset_q=note.onset_q,
+        pname=note.pname,
+        oct=note.oct,
+        dur=note.dur,
+        head_type=note.head_type,
+        clef=note.clef,
+        encoded_pos=note.encoded_pos,
+        best_pos=pos,
+        best_pos_score=1.0,
+        score=max(1.0, threshold),
+        matched_x=dot_x,
+        matched_head_type="punctus",
+        flagged=False,
+        is_breve_like=False,
+        estimated_x=dot_x,
+    )
+
+
 def score_notes(
     mei: Path | str | ET.Element,
     page: PageGeometry,
@@ -2051,16 +2337,30 @@ def score_notes(
             continue
 
         x0, x1 = sys_geom.bar_x_span(zone)
+        scale_up = sys_geom.scale_up
+        horiz_px = DP_MAX_HORIZ_PX * scale_up
+        margin = 12.0 * scale_up
         music_x0 = system_initial_music_x0(sys_geom, zone)
-        if music_x0 > x0:
-            bar_hits = [h for h in sys_geom.hits if music_x0 <= h.x <= (x1 + 12.0)]
-        else:
-            bar_hits = [h for h in sys_geom.hits if (x0 - 12.0) <= h.x <= (x1 + 12.0)]
-
-        ordinary = [n for n in notes if n.head_type not in ("breve", "long")]
-        breve_like = [n for n in notes if n.head_type in ("breve", "long")]
+        hit_left = music_x0 if music_x0 > x0 else x0 - margin
+        bar_hits = [h for h in sys_geom.hits if hit_left <= h.x <= x1 + margin]
 
         note_scores: list[NoteScore] = []
+        ordinary: list[EncodedNote] = []
+        breve_like: list[EncodedNote] = []
+        system_initial = _is_system_initial_zone(sys_geom, zone)
+        for note in notes:
+            if note.head_type in ("breve", "long"):
+                breve_like.append(note)
+                continue
+            if note.is_cross_bar_punctus_candidate:
+                punctus = _detect_barline_punctus(
+                    note, sys_geom, bar_hits, x0, x1, threshold,
+                    system_initial=system_initial, music_x0=music_x0,
+                )
+                if punctus is not None:
+                    note_scores.append(punctus)
+                    continue
+            ordinary.append(note)
 
         # 1. Ordinary notes: DP align onset columns + raw probe fallback
         if ordinary:
@@ -2068,13 +2368,13 @@ def score_notes(
             for n in ordinary:
                 onset_map.setdefault(round(n.onset_q, 6), []).append(n)
             ordered_onsets = sorted(onset_map.items(), key=lambda kv: kv[0])
-            columns = _cluster_bar_columns(bar_hits)
-            aligned = _align_onsets_dp(ordered_onsets, columns, bar_hits, music_x0, x1)
+            columns = _cluster_bar_columns(bar_hits, max_diameter_px=16.0 * scale_up)
+            aligned = _align_onsets_dp(ordered_onsets, columns, bar_hits, music_x0, x1, scale_up=scale_up)
 
             # Enforce global 1-to-1 physical hit conservation across the entire bar via
             # distance-weighted greedy assignment so a note whose preferred hit belongs to
             # a closer neighboring onset cleanly falls back to its own printed notehead.
-            bar_candidates: list[tuple[float, float, int, int, int, DetectedHead]] = []
+            bar_candidates: list[tuple[float, float, bool, int, int, int, DetectedHead]] = []
             for idx_o, ((_, notes_i), (cx, _)) in enumerate(zip(ordered_onsets, aligned)):
                 if cx is None:
                     continue
@@ -2084,7 +2384,7 @@ def score_notes(
                         if h.staff_n != note.staff_n:
                             continue
                         dx = abs(h.x - cx)
-                        if dx > DP_MAX_HORIZ_PX:
+                        if dx > horiz_px:
                             continue
                         if not any(abs(h.pos - p_try) <= DP_MAX_VERT_STEPS for p_try in cand_positions):
                             continue
@@ -2092,16 +2392,30 @@ def score_notes(
                         sc_other = h.score * (1.0 if h.head_type == note.head_type else WRONG_HEAD_WEIGHT)
                         sc = max(sc_same, sc_other)
                         if sc > 0.0:
-                            bar_candidates.append((sc - 0.010 * dx, sc, idx_o, k, h_idx, h))
+                            # When DP reuses a column, an unverified opening
+                            # tie should lose an otherwise equal claim well
+                            # beyond the opening to an ordinary later onset.
+                            opening_right = (
+                                (music_x0 + 6.5 * REFERENCE_STAFF_SPACE_PX * scale_up)
+                                if system_initial
+                                else (x0 + 4.5 * REFERENCE_STAFF_SPACE_PX * scale_up)
+                            )
+                            late_opening_tie = (
+                                sys_geom.erase_run_limit > MAX_STAFF_RUN_PX
+                                and note.is_cross_bar_punctus_candidate
+                                and h.x > opening_right
+                            )
+                            bar_candidates.append((sc - 0.010 * dx / scale_up, sc, not late_opening_tie,
+                                                   idx_o, k, h_idx, h))
 
-            bar_candidates.sort(key=lambda t: (t[0], t[1]), reverse=True)
+            bar_candidates.sort(key=lambda t: t[:3], reverse=True)
             cleaned_cells: list[dict[int, tuple[float, DetectedHead | None]]] = [{} for _ in range(len(ordered_onsets))]
             # hit_claims[h_idx] -> list of (idx_o, staff_n, layer_n, encoded_pos)
             global_hit_claims: dict[int, list[tuple[int, int, str, float]]] = {}
             claimed_by_onset_staff: dict[tuple[int, int], list[tuple[float, float, str, float]]] = {}
             all_claimed_by_staff: dict[int, list[tuple[int, float, float]]] = {}
 
-            for _, sc, idx_o, k, h_idx, h in bar_candidates:
+            for _, sc, _, idx_o, k, h_idx, h in bar_candidates:
                 if k in cleaned_cells[idx_o]:
                     continue
                 note_k = ordered_onsets[idx_o][1][k]
@@ -2146,8 +2460,10 @@ def score_notes(
 
             for idx_o, ((_, notes_i), (cx, _), cell_m) in enumerate(zip(ordered_onsets, aligned, cleaned_cells)):
                 est_x = est_xs[idx_o]
-                probe_dx = 16 if cx is not None else max(16, int((x1 - x0) / max(2, 2 * n_on)))
-                probe_dx = min(30, probe_dx)
+                probe_dx = round(16 * scale_up)
+                if cx is None:
+                    probe_dx = max(probe_dx, int((x1 - x0) / max(2, 2 * n_on)))
+                probe_dx = min(round(horiz_px), probe_dx)
 
                 for k, note in enumerate(notes_i):
                     st = sys_geom.staff_by_n(note.staff_n)
@@ -2179,7 +2495,6 @@ def score_notes(
                             note.head_type,
                             est_x,
                             dx_px=probe_dx,
-                            dy_px=PROBE_VERT_PX,
                             excluded_xy=excluded or None,
                             x_min=music_x0,
                             x_max=x1,
@@ -2189,8 +2504,15 @@ def score_notes(
                             matched_x = p_x
                             matched_ht = p_ht
 
+                    if final_sc < threshold and match_hit is not None:
+                        larger_score = _score_larger_matched_head(sys_geom, st, note, match_hit)
+                        if larger_score > final_sc:
+                            final_sc = larger_score
+                            matched_x = match_hit.x
+                            matched_ht = match_hit.head_type
+
                     best_pos, best_pos_sc = _best_printed_pos_near_x(
-                        sys_geom, st, bar_hits, note.head_type, est_x, note.encoded_pos
+                        sys_geom, st, bar_hits, note.head_type, est_x, note.encoded_pos, horiz_px=horiz_px,
                     )
                     note_scores.append(
                         NoteScore(
@@ -2483,55 +2805,72 @@ def _center_and_symmetrize_template(tpl: np.ndarray) -> np.ndarray:
 
 
 def learn_templates(
-    samples: list[tuple[Path, Any, Path]],
+    samples: list[tuple[Path, Any, Path | ET.Element]],
     *,
     grey_threshold: int = DEFAULT_GREY_THRESHOLD,
     min_init_score: float = 0.45,
     max_patches_per_type: int = 1200,
     refinement_passes: int = 2,
+    target_shapes: dict[str, tuple[int, int]] | None = None,
+    bootstrap_templates: NoteheadTemplates | None = None,
 ) -> NoteheadTemplates:
     """Learn empirical ``(filled, half, whole)`` notehead templates from ``(scan, zones, mei)`` pages.
 
-    Bootstraps with synthetic oval templates to locate isolated printed noteheads,
-    extracts vertically pitch-anchored patches from the line-erased images,
-    centers + 180-deg symmetrizes them, and runs iterative refinement passes.
+    Uses a synthetic bootstrap by default to locate isolated printed noteheads.
+    Refinement averages pitch-anchored patches from the line-erased images and
+    centers and symmetrizes the results. The measured staff spacing sets the
+    default patch dimensions.
     """
-    cur_tpl = make_synthetic_templates()
-    # Compact, stem-excluding odd patch dimensions tuned to ~18.4 px staff space
-    target_shapes = {
-        "filled": (19, 21),
-        "half": (21, 23),
-        "whole": (21, 29),
-    }
-
+    cur_tpl = bootstrap_templates or make_synthetic_templates()
+    training_stems = list(dict.fromkeys(Path(scan_path).stem for scan_path, _, _ in samples))
+    training_pages = []
     spacings: list[float] = []
+    for scan_path, zones, mei in samples:
+        root = _load_mei_root(mei)
+        expected = _expected_mei_staves(root)
+        training_pages.append((scan_path, zones, root, expected))
+        page = load_page(
+            scan_path, zones, templates=cur_tpl, grey_threshold=grey_threshold,
+            expected_staves=expected, use_cache=False, detect_noteheads=False,
+        )
+        spacings.extend(st.median_spacing() for sg in page.systems for st in sg.staves)
+    med_d = float(np.median(spacings)) if spacings else cur_tpl.staff_space_px
+    if target_shapes is None:
+        if med_d <= 21.0:
+            target_shapes = {"filled": (19, 21), "half": (21, 23), "whole": (21, 29)}
+        else:
+            height = round(1.36 * med_d) | 1
+            target_shapes = {
+                ht: (height, round(factor * med_d) | 1)
+                for ht, factor in (("filled", 1.36), ("half", 1.44), ("whole", 1.75))
+            }
     counts: dict[str, int] = {}
 
     for pass_idx in range(max(1, int(refinement_passes))):
-        patches: dict[str, list[np.ndarray]] = {"filled": [], "half": [], "whole": []}
+        patches: dict[str, list[tuple[str, np.ndarray]]] = {"filled": [], "half": [], "whole": []}
         min_sc = min_init_score if pass_idx == 0 else min_init_score + 0.08
 
-        for scan_path, zones, mei_path in samples:
-            page = load_page(scan_path, zones, templates=cur_tpl, grey_threshold=grey_threshold, use_cache=False)
-            if pass_idx == 0:
-                for sg in page.systems:
-                    for st in sg.staves:
-                        spacings.append(st.median_spacing())
-            scored = score_notes(mei_path, page, threshold=min_sc)
+        for scan_path, zones, root, expected in training_pages:
+            page = load_page(
+                scan_path, zones, templates=cur_tpl, grey_threshold=grey_threshold,
+                expected_staves=expected, use_cache=False,
+            )
+            scored = score_notes(root, page, threshold=min_sc)
 
             for ms in scored.measures:
                 sys_geom, _ = page.system_for_measure(ms.measure_id, ms.measure_n)
                 if sys_geom is None:
                     continue
                 H, W = sys_geom.erased_bw.shape
+                anchor_dy, anchor_dx = round(2 * sys_geom.scale_up), round(4 * sys_geom.scale_up)
                 by_onset_staff: dict[tuple[float, int], list[NoteScore]] = {}
                 for ns in ms.notes:
                     by_onset_staff.setdefault((round(ns.onset_q, 4), ns.staff_n), []).append(ns)
 
                 for ns in ms.notes:
-                    if ns.head_type not in patches or len(patches[ns.head_type]) >= max_patches_per_type:
+                    if ns.head_type not in patches:
                         continue
-                    if ns.score < min_sc or ns.matched_x is None:
+                    if ns.score < min_sc or ns.matched_x is None or ns.matched_head_type == "punctus":
                         continue
                     if not (0.0 <= ns.encoded_pos <= 8.0):
                         continue
@@ -2548,24 +2887,28 @@ def learn_templates(
                     ey = int(round(st.pos_to_y(ns.encoded_pos, ns.matched_x)))
                     ex = int(round(ns.matched_x))
                     smap = sys_geom.score_maps[ns.head_type]
-                    sy0, sy1 = max(0, ey - 2), min(H, ey + 3)
-                    sx0, sx1 = max(0, ex - 4), min(W, ex + 5)
+                    sy0, sy1 = max(0, ey - anchor_dy), min(H, ey + anchor_dy + 1)
+                    sx0, sx1 = max(0, ex - anchor_dx), min(W, ex + anchor_dx + 1)
                     sub = smap[sy0:sy1, sx0:sx1]
                     if sub.size == 0 or float(sub.max()) < min_sc:
                         continue
                     ly, lx = divmod(int(np.argmax(sub)), sub.shape[1])
                     cy, cx = sy0 + ly, sx0 + lx
-                    if cy - hh < 0 or cy + hh + 1 > H or cx - hw < 0 or cx + hw + 1 > W:
+                    py, px = cy - hh, cx - hw
+                    if py < 0 or py + th > H or px < 0 or px + tw > W:
                         continue
-                    patch = sys_geom.erased_bw[cy - hh:cy + hh + 1, cx - hw:cx + hw + 1].astype(np.float32)
-                    patches[ns.head_type].append(patch)
+                    patch = sys_geom.erased_bw[py:py + th, px:px + tw].astype(np.float32)
+                    patches[ns.head_type].append((Path(scan_path).stem, patch))
 
-        med_d = float(np.median(spacings)) if spacings else 18.4
         learned: dict[str, np.ndarray] = {}
+        patch_counts_by_scan: dict[str, dict[str, int]] = defaultdict(dict)
         for htype in ("filled", "half", "whole"):
-            counts[htype] = len(patches[htype])
-            if len(patches[htype]) >= 10:
-                stack = np.stack(patches[htype], axis=0)
+            candidates = patches[htype]
+            counts[htype] = min(len(candidates), max(0, max_patches_per_type))
+            if counts[htype] >= 10:
+                # Sample the entire cohort when the patch cap binds.
+                selected = np.linspace(0, len(candidates) - 1, num=counts[htype], dtype=int)
+                stack = np.stack([candidates[i][1] for i in selected], axis=0)
                 mean1 = stack.mean(axis=0)
                 m1_z = mean1 - mean1.mean()
                 m1_n = float(np.sqrt(np.sum(m1_z * m1_z))) + 1e-9
@@ -2575,8 +2918,11 @@ def learn_templates(
                     pn = float(np.sqrt(np.sum(pz * pz))) + 1e-9
                     corrs.append(float(np.sum(pz * m1_z) / (pn * m1_n)))
                 cutoff = float(np.percentile(corrs, 25))
-                keep = stack[np.asarray(corrs) >= cutoff]
-                learned[htype] = _center_and_symmetrize_template(keep.mean(axis=0).astype(np.float32))
+                keep = np.asarray(corrs) >= cutoff
+                learned[htype] = _center_and_symmetrize_template(stack[keep].mean(axis=0).astype(np.float32))
+                for i in selected[keep]:
+                    by_type = patch_counts_by_scan[candidates[i][0]]
+                    by_type[htype] = by_type.get(htype, 0) + 1
             else:
                 learned[htype] = getattr(cur_tpl, htype)
 
@@ -2588,28 +2934,35 @@ def learn_templates(
             ref_scores=dict(DEFAULT_REF_SCORES),
             metadata={
                 "source": "learned",
-                "pages": len(samples),
+                "pages": len(training_stems),
+                "training_stems": training_stems,
                 "refinement_passes": pass_idx + 1,
                 "patch_counts": dict(counts),
+                "patch_counts_by_scan": dict(patch_counts_by_scan),
             },
         )
 
     # Calibrate empirical per-head-type ref_scores (median raw Gaussian ZNCC of clean heads)
     # on a subset of the training pages so scores are volume-normalized onto [0, 1].
     raw_by_type: dict[str, list[float]] = {"filled": [], "half": [], "whole": []}
-    for scan_path, zones, mei_path in samples[: min(12, len(samples))]:
-        page = load_page(scan_path, zones, templates=cur_tpl, grey_threshold=grey_threshold, use_cache=False)
+    for scan_path, zones, root, expected in training_pages[:12]:
+        page = load_page(
+            scan_path, zones, templates=cur_tpl, grey_threshold=grey_threshold,
+            expected_staves=expected, use_cache=False,
+        )
         for sg in page.systems:
             if not sg.staves:
                 continue
             # Compute unnormalized Gaussian ZNCC maps for calibration
             unnorm_maps, _ = _detect_noteheads_in_system(sg.erased_bw, sg.staves, cur_tpl, normalize_by_ref=False)
-            res = score_notes(mei_path, page, threshold=0.55)
+            res = score_notes(root, page, threshold=0.55)
+            anchor_dy, anchor_dx = round(2 * sg.scale_up), round(3 * sg.scale_up)
             for ms in res.measures:
                 if ms.system_index != sg.system_index:
                     continue
                 for ns in ms.notes:
-                    if ns.head_type not in raw_by_type or ns.matched_x is None or ns.score < 0.70:
+                    if (ns.head_type not in raw_by_type or ns.matched_x is None
+                            or ns.score < 0.70 or ns.matched_head_type == "punctus"):
                         continue
                     if not (0.0 <= ns.encoded_pos <= 8.0):
                         continue
@@ -2619,7 +2972,10 @@ def learn_templates(
                     ey = int(round(st.pos_to_y(ns.encoded_pos, ns.matched_x)))
                     ex = int(round(ns.matched_x))
                     H, W = sg.bw.shape
-                    sub = unnorm_maps[ns.head_type][max(0, ey - 2):min(H, ey + 3), max(0, ex - 3):min(W, ex + 4)]
+                    sub = unnorm_maps[ns.head_type][
+                        max(0, ey - anchor_dy):min(H, ey + anchor_dy + 1),
+                        max(0, ex - anchor_dx):min(W, ex + anchor_dx + 1),
+                    ]
                     if sub.size:
                         raw_by_type[ns.head_type].append(float(sub.max()))
             break  # 1 system per calibration page keeps runtime crisp
@@ -3039,13 +3395,14 @@ def load_page_for_mei(
     surface_index: int = 1,
     corpus_root: Path | None = None,
     templates: NoteheadTemplates | None = None,
+    expected_staves: int | None = None,
     use_cache: bool = True,
 ) -> PageGeometry | None:
     """Load ``PageGeometry`` for one page/surface of an MEI file, or return ``None`` if scan is unavailable."""
     root = _load_mei_root(mei)
-    if corpus_root is None and (isinstance(mei, Path) or isinstance(mei, str) and not mei.lstrip().startswith("<")):
-        corpus_root = edition_root_for(Path(mei))
-    scan = resolve_scan_for_mei(root, surface_index=surface_index, explicit_scan=scan_path, corpus_root=corpus_root)
+    mei_path = Path(mei) if isinstance(mei, Path) or isinstance(mei, str) and not mei.lstrip().startswith("<") else None
+    lookup_root = corpus_root if corpus_root is not None else edition_root_for(mei_path) if mei_path else None
+    scan = resolve_scan_for_mei(root, surface_index=surface_index, explicit_scan=scan_path, corpus_root=lookup_root)
     if scan is None:
         return None
     if zones is not None:
@@ -3056,7 +3413,14 @@ def load_page_for_mei(
         zone_systems = extract_zone_systems_from_mei(root, surface_index=surface_index, image_size=im_size)
     if not zone_systems:
         return None
-    return load_page(scan, zone_systems, templates=templates, use_cache=use_cache)
+    if templates is None:
+        input_scan = Path(scan_path) if scan_path is not None and Path(scan_path).is_file() else None
+        if input_scan is None and corpus_root is None and mei_path is None:
+            input_scan = scan
+        templates = _templates_for_paths(input_scan, corpus_root, mei_path)
+    if expected_staves is None:
+        expected_staves = _expected_mei_staves(root)
+    return load_page(scan, zone_systems, templates=templates, expected_staves=expected_staves, use_cache=use_cache)
 
 
 def append_position_holds(
@@ -3309,6 +3673,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--threshold", type=float, default=DEFAULT_THRESHOLD)
     ap.add_argument("--breve-threshold", type=float, default=DEFAULT_BREVE_THRESHOLD)
     ap.add_argument("--templates", type=Path, default=None)
+    ap.add_argument("--expected-staves", type=int, default=None)
     ap.add_argument("--json-out", type=Path, default=None)
     args = ap.parse_args(argv)
 
@@ -3327,13 +3692,15 @@ def main(argv: list[str] | None = None) -> int:
         else:
             zones_input = raw
 
-    tpl = NoteheadTemplates.load(args.templates) if args.templates else None
-    page = load_page(args.scan, zones_input, templates=tpl)
+    root = _load_mei_root(args.mei)
+    tpl = NoteheadTemplates.load(args.templates) if args.templates else _templates_for_paths(args.scan, args.mei)
+    expected_staves = args.expected_staves if args.expected_staves is not None else _expected_mei_staves(root)
+    page = load_page(args.scan, zones_input, templates=tpl, expected_staves=expected_staves)
     if args.after_mei is not None:
-        res = judge_edit(args.mei, args.after_mei, page, threshold=args.threshold, breve_threshold=args.breve_threshold)
+        res = judge_edit(root, args.after_mei, page, threshold=args.threshold, breve_threshold=args.breve_threshold)
         payload = res.to_dict()
     else:
-        res = score_notes(args.mei, page, threshold=args.threshold, breve_threshold=args.breve_threshold)
+        res = score_notes(root, page, threshold=args.threshold, breve_threshold=args.breve_threshold)
         payload = res.to_dict()
 
     text = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
