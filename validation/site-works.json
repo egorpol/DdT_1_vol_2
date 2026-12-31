@@ -190,6 +190,25 @@
         "4": "bassus"
       },
       "title": "Diligam te, Domine"
+    },
+    {
+      "catalogue": "DdT II No. 11",
+      "composer": "Hans Leo Hassler",
+      "id": "no11_ego_sum_resurrectio",
+      "key": "no11_ego_sum_resurrectio",
+      "label": "Motet XI",
+      "pages": {
+        "from": "27",
+        "to": "28"
+      },
+      "readme_note": "4vv (C1/C3/C4/F4); Pass 1 music notation & Pass 2 Latin text underlay complete (57 bars, 403 syllables, 5 editorial musica ficta, 2 cross-page ties, 4 printed ligature slurs, 4 final fermatas)",
+      "staff_roles": {
+        "1": "cantus",
+        "2": "altus",
+        "3": "tenor",
+        "4": "bassus"
+      },
+      "title": "Ego sum resurrectio et vita"
     }
   ]
 }

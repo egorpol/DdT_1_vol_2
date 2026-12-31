@@ -1280,6 +1280,18 @@
       "opening_clefs": {
         "1": "C1"
       }
+    },
+    "bsb00023111_00047": {
+      "note": "Verified against bsb00023111_00047.jpg (Motet XI p. 27, 27 printed bars across 4 systems [6,7,7,7]): raw OMR misread Staff 1 C1 clef as G2; Staves 2-4 verified C3/C4/F4 with 0 keySig, ¢ (4/2 cut), and 0 inline clefs.",
+      "opening_clefs": {
+        "1": "C1"
+      }
+    },
+    "bsb00023111_00048": {
+      "note": "Verified against bsb00023111_00048.jpg (Motet XI p. 28, 30 printed bars across 5 systems [6,6,7,6,5]): raw OMR misread Staff 1 C1 clef as G2; Staves 2-4 verified C3/C4/F4 with 0 keySig and 0 inline clefs.",
+      "opening_clefs": {
+        "1": "C1"
+      }
     }
   }
 }
