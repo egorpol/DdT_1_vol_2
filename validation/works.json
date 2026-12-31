@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "scope": "Assembled works in progress (9 of 48 numbered motets assembled yet); this list does not declare the directory release-ready.",
+  "scope": "Assembled works in progress (10 of 48 numbered motets assembled yet); this list does not declare the directory release-ready.",
   "release_version": null,
   "release_date": null,
   "immutable_git_ref": null,
@@ -191,6 +191,28 @@
       "printed_page_range": {
         "from": "23",
         "to": "24"
+      },
+      "primary_canvas_prefix": "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb00023111/canvas/",
+      "staff_roles": {
+        "1": "cantus",
+        "2": "altus",
+        "3": "tenor",
+        "4": "bassus"
+      },
+      "editorial_status": "ai-audited-pending-human-review",
+      "review": null,
+      "annotation_reviews": {}
+    },
+    {
+      "key": "no10_diligam_te_domine",
+      "file": "02_hassler_cantiones_sacrae_final/no10_diligam_te_domine_corr.mei",
+      "catalogue": "DdT II No. 10",
+      "consulted_sources": [
+        "src.ddt1894"
+      ],
+      "printed_page_range": {
+        "from": "25",
+        "to": "26"
       },
       "primary_canvas_prefix": "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb00023111/canvas/",
       "staff_roles": {

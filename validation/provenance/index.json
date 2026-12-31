@@ -2,7 +2,7 @@
   "artifacts": {
     "works_manifest": {
       "path": "validation/works.json",
-      "sha256": "7a1d7dbc0698ba29f13aaf2f595cd99c5059ef63712d7d0a6dd84e34ecda8caf",
+      "sha256": "663dae8552352d74cbed84ad636f1e1ea4dc8e4d03370128a72f37803496ecf1",
       "storage": "tracked"
     }
   },
@@ -11,8 +11,8 @@
   "corrected_work_count": 0,
   "legacy_gap_counts": {},
   "schema_version": 1,
-  "unit_count": 19,
-  "work_count": 9,
+  "unit_count": 21,
+  "work_count": 10,
   "works": [
     {
       "editorial_status": "ai-audited-pending-human-review",
@@ -103,6 +103,16 @@
       "storage": "tracked",
       "unit_count": 2,
       "work_key": "no09_domine_deus_meus"
+    },
+    {
+      "editorial_status": "ai-audited-pending-human-review",
+      "file": "no10_diligam_te_domine.json",
+      "ledger_head_sha256": "956e7a1746effd51e24fa5103a50d10ed2f268ade0e6007944a8aa4c202b072a",
+      "provenance_tier": "verified_replayable",
+      "sha256": "c259fa587f53efff8d83b062231ed0a973766366f998122d1fe4b11273f4102d",
+      "storage": "tracked",
+      "unit_count": 2,
+      "work_key": "no10_diligam_te_domine"
     }
   ]
 }

@@ -1265,6 +1265,21 @@
       "drop_inline_clefs": [
         "q1wl4il3"
       ]
+    },
+    "bsb00023111_00045": {
+      "note": "Verified against bsb00023111_00045.jpg (Motet X p. 25, 28 printed bars across 4 systems [7,7,7,7]): raw OMR misread Staff 1 C1 clef as G2 and inserted a bogus inline C3 clef (b1g97pe) in m. 21 Staff 1; Staves 2-4 verified C3/C4/F4 with 0 keySig and ¢ (4/2 cut).",
+      "opening_clefs": {
+        "1": "C1"
+      },
+      "drop_inline_clefs": [
+        "b1g97pe"
+      ]
+    },
+    "bsb00023111_00046": {
+      "note": "Verified against bsb00023111_00046.jpg (Motet X p. 26, 35 printed bars across 5 systems [7,8,7,8,5]): raw OMR misread Staff 1 C1 clef as C2; Staves 2-4 verified C3/C4/F4 with 0 keySig and 0 inline clefs.",
+      "opening_clefs": {
+        "1": "C1"
+      }
     }
   }
 }

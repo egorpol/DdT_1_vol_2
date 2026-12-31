@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "work_key": "no10_diligam_te_domine",
+  "work_id": "no10_diligam_te_domine",
+  "label": "Motet X",
+  "composer": "Hans Leo Hassler",
+  "title": "Diligam te, Domine",
+  "catalogue": "DdT II No. 10",
+  "pages": [45, 46],
+  "printed_from": "25",
+  "printed_to": "26",
+  "stage2_dir": "validation/runs/no10_diligam_te_domine/stage2",
+  "stage3_dir": "validation/runs/no10_diligam_te_domine/stage3",
+  "staffgrp_symbol": "brace",
+  "staff_roles": {
+    "1": "cantus",
+    "2": "altus",
+    "3": "tenor",
+    "4": "bassus"
+  },
+  "consulted_sources": [
+    "src.ddt1894"
+  ],
+  "work_level_ops": [
+    {
+      "op": "delete_event",
+      "event_id": "d1qcld1j"
+    },
+    {
+      "op": "delete_event",
+      "event_id": "e1kamazg"
+    },
+    {
+      "op": "delete_event",
+      "event_id": "c1hi8946"
+    },
+    {
+      "op": "delete_event",
+      "event_id": "kb_04"
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "j1odzzh2",
+      "label": "source-reading",
+      "plist": [
+        "j1odzzh2_s2_l1_r1"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Kritischer Commentar (DdT 1894, X. Seite 26, Syst. 1, Anfang, kb_04): Im Anfang des 1. Systems hat der Alt in den Ausgaben von 1597 und 1607 eine Brevispause mehr, als wir angegeben haben. Dass dieselbe falsch war ergab sich aus dem Zusammenklang der Stimmen von selbst. In der Ausgabe von 1591 sind die Pausen richtig angegeben."
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "dvpah98",
+      "label": "encoding-note",
+      "plist": [
+        "dvpah98"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining the final three 4/2 bars with the terminal longa (dur=\"long\", fermatas printed on all four voices; Tenor reaches its terminal c3:long with fermata early after d3:1 and sustains to the final barline); marked metcon=\"false\"."
+    }
+  ],
+  "readme_note": "4vv (C1/C3/C4/F4); Pass 1 music notation & Pass 2 Latin text underlay complete (63 bars, 453 syllables, 4 editorial musica ficta, 4 final fermatas, 1 Kritische Bemerkung [kb_04])"
+}
