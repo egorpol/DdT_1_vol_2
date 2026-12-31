@@ -1119,6 +1119,152 @@
       "opening_clefs": {
         "1": "C1"
       }
+    },
+    "bsb00023111_00043": {
+      "note": "Verified 1:1 exact alignment against bsb00023111_00043.jpg (Motet IX p. 23, 25 printed bars across 4 systems [6,6,6,7], tripping exact_width_density_offset): raw OMR misread Staff 1 C1 clef as G2, dropped its 1f keySig (restored via --key-sig 1f), and inserted a bogus inline G2 clef (hn7g43l) in m. 6 Staff 1; Staves 2-4 verified C3/C4/F4 with 1f.",
+      "opening_clefs": {
+        "1": "C1"
+      },
+      "drop_inline_clefs": [
+        "hn7g43l"
+      ],
+      "drop_raw_measures": [],
+      "zone_alignments": [
+        {
+          "zone_id": "zone_b28e8ca660594b53be",
+          "op": "match",
+          "raw_measure_n": "1"
+        },
+        {
+          "zone_id": "zone_957227e3471e4e3380",
+          "op": "match",
+          "raw_measure_n": "2"
+        },
+        {
+          "zone_id": "zone_c22aa4c59206430d92",
+          "op": "match",
+          "raw_measure_n": "3"
+        },
+        {
+          "zone_id": "zone_20c4a190b176406cbe",
+          "op": "match",
+          "raw_measure_n": "4"
+        },
+        {
+          "zone_id": "zone_fb5c0db8bc5340cf87",
+          "op": "match",
+          "raw_measure_n": "5"
+        },
+        {
+          "zone_id": "zone_905b93c5c3504c04a8",
+          "op": "match",
+          "raw_measure_n": "6"
+        },
+        {
+          "zone_id": "zone_6a734e6dd210470eac",
+          "op": "match",
+          "raw_measure_n": "7"
+        },
+        {
+          "zone_id": "zone_fe8172fd624c47d4a1",
+          "op": "match",
+          "raw_measure_n": "8"
+        },
+        {
+          "zone_id": "zone_91cded4b73954fcf81",
+          "op": "match",
+          "raw_measure_n": "9"
+        },
+        {
+          "zone_id": "zone_82a948a6129d48b9bc",
+          "op": "match",
+          "raw_measure_n": "10"
+        },
+        {
+          "zone_id": "zone_08b037142712408da2",
+          "op": "match",
+          "raw_measure_n": "11"
+        },
+        {
+          "zone_id": "zone_b225bfaec64a4f0787",
+          "op": "match",
+          "raw_measure_n": "12"
+        },
+        {
+          "zone_id": "zone_af5fe245040a4567bc",
+          "op": "match",
+          "raw_measure_n": "13"
+        },
+        {
+          "zone_id": "zone_8c32eac621154c84b0",
+          "op": "match",
+          "raw_measure_n": "14"
+        },
+        {
+          "zone_id": "zone_ae12a8c15d3c4c2480",
+          "op": "match",
+          "raw_measure_n": "15"
+        },
+        {
+          "zone_id": "zone_be8925f763d6488093",
+          "op": "match",
+          "raw_measure_n": "16"
+        },
+        {
+          "zone_id": "zone_ecfc0bf0177c4436b7",
+          "op": "match",
+          "raw_measure_n": "17"
+        },
+        {
+          "zone_id": "zone_0497cbcdcf574d32ba",
+          "op": "match",
+          "raw_measure_n": "18"
+        },
+        {
+          "zone_id": "zone_b8639749c1a84a4183",
+          "op": "match",
+          "raw_measure_n": "19"
+        },
+        {
+          "zone_id": "zone_8d73d31a9654452292",
+          "op": "match",
+          "raw_measure_n": "20"
+        },
+        {
+          "zone_id": "zone_c4ad45aac76842dd90",
+          "op": "match",
+          "raw_measure_n": "21"
+        },
+        {
+          "zone_id": "zone_f1812f87d5bf426484",
+          "op": "match",
+          "raw_measure_n": "22"
+        },
+        {
+          "zone_id": "zone_330360335a134a409c",
+          "op": "match",
+          "raw_measure_n": "23"
+        },
+        {
+          "zone_id": "zone_55f3d9c7f115440983",
+          "op": "match",
+          "raw_measure_n": "24"
+        },
+        {
+          "zone_id": "zone_71f53d99e29e437e82",
+          "op": "match",
+          "raw_measure_n": "25"
+        }
+      ]
+    },
+    "bsb00023111_00044": {
+      "note": "Verified against bsb00023111_00044.jpg (Motet IX p. 24, 25 printed bars across 4 systems [7,6,6,6]): raw OMR misread Staff 1 C1 clef as G2, dropped 1f keySig on Staves 1 & 2 (restored via --key-sig 1f), and inserted a bogus inline C2 clef (q1wl4il3) in m. 13 Staff 1; Staves 2-4 verified C3/C4/F4 with 1f.",
+      "opening_clefs": {
+        "1": "C1"
+      },
+      "drop_inline_clefs": [
+        "q1wl4il3"
+      ]
     }
   }
 }

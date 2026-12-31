@@ -203,8 +203,11 @@ def test_resolve_cross_page_ties_matches_all_completed_band2_motets():
     """Validate deterministic cross-page tie resolver against all finalized Hassler motets."""
     runs_dir = ROOT / "validation" / "runs"
     specs_dir = ROOT / "validation" / "work_specs"
+    work_dirs = sorted(runs_dir.glob("no[0-9][0-9]_*")) if runs_dir.is_dir() else []
+    if not work_dirs:
+        pytest.skip("local validation/runs artifacts absent (gitignored)")
     checked = set()
-    for work_dir in sorted(runs_dir.glob("no0*")):
+    for work_dir in work_dirs:
         stage0_manifest = work_dir / "stage0" / "stage0_manifest.json"
         stage3_dir = work_dir / "stage3"
         readings = stage3_dir / "stage3_blind_readings.json"
@@ -215,6 +218,7 @@ def test_resolve_cross_page_ties_matches_all_completed_band2_motets():
         unit_records = manifest["pages"]
         expected_path = stage3_dir / "cross_page_ties.json"
         expected = json.loads(expected_path.read_text(encoding="utf-8")) if expected_path.is_file() else []
+        tie_decisions_path = stage3_dir / "tie_decisions.json"
         spec_path = specs_dir / f"{work_dir.name}.json"
         cross_page_slur_staves: set[str] = set()
         if spec_path.is_file():
@@ -238,6 +242,15 @@ def test_resolve_cross_page_ties_matches_all_completed_band2_motets():
                 edition_config=load_edition_config(ROOT),
                 write_file=False,
             )
+            decided_out = None
+            if tie_decisions_path.is_file():
+                (shadow / "tie_decisions.json").symlink_to(tie_decisions_path)
+                decided_out = resolve_cross_page_ties(
+                    unit_records=unit_records,
+                    stage3_dir=shadow,
+                    edition_config=load_edition_config(ROOT),
+                    write_file=False,
+                )
         unexpected_ambiguous = [
             item for item in out["ambiguous"]
             if not (
@@ -246,6 +259,7 @@ def test_resolve_cross_page_ties_matches_all_completed_band2_motets():
             )
         ]
         number = work_dir.name.split("_", 1)[0]
+        exp_keys = [(t["from_page"], t["to_page"], t["staff"], t["startid"], t["endid"]) for t in expected]
         if number in {"no04", "no05", "no07"}:
             assert out["ties"] == []
             assert len(unexpected_ambiguous) == len(expected) == 1
@@ -253,13 +267,25 @@ def test_resolve_cross_page_ties_matches_all_completed_band2_motets():
             assert unexpected_ambiguous[0]["staff"] == expected[0]["staff"]
             checked.add(number)
             continue
+        if decided_out is not None:
+            got_keys = [(t["from_page"], t["to_page"], t["staff"], t["startid"], t["endid"]) for t in out["ties"]]
+            assert set(got_keys).issubset(set(exp_keys))
+            ambig_staves = {str(item["staff"]) for item in unexpected_ambiguous}
+            assert ambig_staves
+            assert all("tie_decisions.json" in str(item.get("reason") or "") for item in unexpected_ambiguous)
+            assert {k[2] for k in got_keys} | ambig_staves == {k[2] for k in exp_keys}
+            assert decided_out["source"] == "tie_decisions"
+            assert decided_out["ambiguous"] == []
+            decided_keys = [(t["from_page"], t["to_page"], t["staff"], t["startid"], t["endid"]) for t in decided_out["ties"]]
+            assert decided_keys == exp_keys, f"{work_dir.name}: decided {decided_keys} != expected {exp_keys}"
+            checked.add(number)
+            continue
         assert unexpected_ambiguous == [], f"{work_dir.name}: unexpected ambiguous ties {unexpected_ambiguous}"
         assert bool(expected) == (number in {"no01", "no03", "no06", "no08"})
         got_keys = [(t["from_page"], t["to_page"], t["staff"], t["startid"], t["endid"]) for t in out["ties"]]
-        exp_keys = [(t["from_page"], t["to_page"], t["staff"], t["startid"], t["endid"]) for t in expected]
         assert got_keys == exp_keys, f"{work_dir.name}: got {got_keys} != expected {exp_keys}"
         checked.add(number)
-    assert checked == {f"no{n:02}" for n in range(1, 9)}
+    assert {f"no{n:02}" for n in range(1, 10)}.issubset(checked)
 
 
 def test_resolve_cross_page_ties_flags_pitch_mismatch_as_ambiguous(tmp_path: Path):

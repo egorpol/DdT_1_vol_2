@@ -152,6 +152,25 @@
         "4": "bassus"
       },
       "title": "Tu es Petrus"
+    },
+    {
+      "catalogue": "DdT II No. 9",
+      "composer": "Hans Leo Hassler",
+      "id": "no09_domine_deus_meus",
+      "key": "no09_domine_deus_meus",
+      "label": "Motet IX",
+      "pages": {
+        "from": "23",
+        "to": "24"
+      },
+      "readme_note": "4vv (C1/C3/C4/F4); Pass 1 music notation & Pass 2 Latin text underlay complete (50 bars, 420 syllables, 6 editorial musica ficta, 2 cross-page ties, 5 printed ligature slurs, 1 Kritische Bemerkung [kb_03])",
+      "staff_roles": {
+        "1": "cantus",
+        "2": "altus",
+        "3": "tenor",
+        "4": "bassus"
+      },
+      "title": "Domine Deus meus"
     }
   ]
 }

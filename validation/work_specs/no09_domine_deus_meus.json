@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "work_key": "no09_domine_deus_meus",
+  "work_id": "no09_domine_deus_meus",
+  "label": "Motet IX",
+  "composer": "Hans Leo Hassler",
+  "title": "Domine Deus meus",
+  "catalogue": "DdT II No. 9",
+  "pages": [43, 44],
+  "printed_from": "23",
+  "printed_to": "24",
+  "stage2_dir": "validation/runs/no09_domine_deus_meus/stage2",
+  "stage3_dir": "validation/runs/no09_domine_deus_meus/stage3",
+  "staffgrp_symbol": "brace",
+  "staff_roles": {
+    "1": "cantus",
+    "2": "altus",
+    "3": "tenor",
+    "4": "bassus"
+  },
+  "consulted_sources": [
+    "src.ddt1894"
+  ],
+  "work_level_ops": [
+    {
+      "op": "delete_event",
+      "event_id": "nc670es"
+    },
+    {
+      "op": "delete_event",
+      "event_id": "q1ilo9pi"
+    },
+    {
+      "op": "delete_event",
+      "event_id": "kb_03"
+    },
+    {
+      "op": "add_slur",
+      "measure_id": "sg14juk",
+      "staff_n": "3",
+      "startid": "sg14juk_s3_l1_n1",
+      "endid": "sg14juk_s3_l1_n2",
+      "curvedir": "below"
+    },
+    {
+      "op": "add_slur",
+      "measure_id": "i14p67tf",
+      "staff_n": "3",
+      "startid": "i14p67tf_s3_l1_n3",
+      "endid": "z6d2xi1_s3_l1_n1",
+      "curvedir": "below"
+    },
+    {
+      "op": "add_slur",
+      "measure_id": "fczgncv",
+      "staff_n": "4",
+      "startid": "fczgncv_s4_l1_n1",
+      "endid": "fczgncv_s4_l1_n2",
+      "curvedir": "below"
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "yj52qr9",
+      "label": "source-reading",
+      "plist": [
+        "yj52qr9_s2_l1_n3"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Kritischer Commentar (DdT 1894, IX. Seite 24, letztes Syst., letzter Abschn., kb_03): Das ♯ vor der letzten Note im Alt fehlt in der Ausgabe von 1597."
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "yj52qr9",
+      "label": "encoding-note",
+      "plist": [
+        "yj52qr9"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining the cadential breve (4/2) with the terminal longa (dur=\"long\", no fermatas printed); marked metcon=\"false\"."
+    }
+  ],
+  "readme_note": "4vv (C1/C3/C4/F4); Pass 1 music notation & Pass 2 Latin text underlay complete (50 bars, 420 syllables, 6 editorial musica ficta, 2 cross-page ties, 5 printed ligature slurs, 1 Kritische Bemerkung [kb_03])"
+}

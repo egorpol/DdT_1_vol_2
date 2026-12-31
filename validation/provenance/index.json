@@ -2,7 +2,7 @@
   "artifacts": {
     "works_manifest": {
       "path": "validation/works.json",
-      "sha256": "837a664a4e59612cb4e7a4479dbfdf1f01b5d4fb669724af2fa26a8004d77c50",
+      "sha256": "7a1d7dbc0698ba29f13aaf2f595cd99c5059ef63712d7d0a6dd84e34ecda8caf",
       "storage": "tracked"
     }
   },
@@ -11,8 +11,8 @@
   "corrected_work_count": 0,
   "legacy_gap_counts": {},
   "schema_version": 1,
-  "unit_count": 17,
-  "work_count": 8,
+  "unit_count": 19,
+  "work_count": 9,
   "works": [
     {
       "editorial_status": "ai-audited-pending-human-review",
@@ -93,6 +93,16 @@
       "storage": "tracked",
       "unit_count": 2,
       "work_key": "no08_tu_es_petrus"
+    },
+    {
+      "editorial_status": "ai-audited-pending-human-review",
+      "file": "no09_domine_deus_meus.json",
+      "ledger_head_sha256": "13d7125a77442f9ea5c70a3a10321e0b15d72452fd597f862f6e293f6e837a55",
+      "provenance_tier": "verified_replayable",
+      "sha256": "abeaeb8b1192b631dc26429ba36746cf31efb7d022faf6b53f8a475d43625f08",
+      "storage": "tracked",
+      "unit_count": 2,
+      "work_key": "no09_domine_deus_meus"
     }
   ]
 }
