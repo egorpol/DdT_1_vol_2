@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "work_key": "no13_quia_vidisti_me_thoma",
+  "work_id": "no13_quia_vidisti_me_thoma",
+  "label": "Motet XIII",
+  "composer": "Hans Leo Hassler",
+  "title": "Quia vidisti me, Thoma",
+  "catalogue": "DdT II No. 13",
+  "pages": [51, 52],
+  "printed_from": "31",
+  "printed_to": "32",
+  "stage2_dir": "validation/runs/no13_quia_vidisti_me_thoma/stage2",
+  "stage3_dir": "validation/runs/no13_quia_vidisti_me_thoma/stage3",
+  "staffgrp_symbol": "brace",
+  "staff_roles": {
+    "1": "cantus",
+    "2": "mezzosopran",
+    "3": "altus",
+    "4": "tenor"
+  },
+  "consulted_sources": [
+    "src.ddt1894"
+  ],
+  "work_level_ops": [
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "c1gi8g93",
+      "label": "source-reading",
+      "plist": [
+        "c1gi8g93_s1_l1_n1"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "DdT 1894 (p. 31, System 2, m. 8, Cantus, beat 1, syllable 'me,') unambiguously engraves the minim on line L4 (d5:2) rather than in space S3 (c5:2), repeating d5 from m. 7 beat 4.5, creating an unprepared fourth against a3/e4/a4, and departing from all parallel imitative entries of 'vidisti me, Thoma'; preserved diplomatically without silent emendation."
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "z19rexph",
+      "label": "source-reading",
+      "plist": [
+        "z19rexph_s4_l1_n3"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "DdT 1894 (p. 31, System 2, m. 13, Tenor, beat 4.5, syllable 'sti') unambiguously engraves the semiminim in space S1 (e3:4) rather than on line L2 (f3:4), leaping down a third from g3:2. before repeating e3:2 on 'me,' in m. 14 rather than stepping down by a second as in all earlier parallel statements of 'vidisti me, Thoma'; preserved diplomatically without silent emendation."
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "rr9hiyf",
+      "label": "encoding-note",
+      "plist": [
+        "rr9hiyf"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining the cadential breve (4/2) with the terminal longa (dur=\"long\", no fermatas printed); marked metcon=\"false\"."
+    }
+  ],
+  "readme_note": "4vv (G2/C2/C3/C4); Pass 1 music notation & Pass 2 Latin text underlay complete (61 bars, 536 syllables, 7 editorial musica ficta, 4 printed ligature slurs, 0 Kritische Bemerkungen)"
+}

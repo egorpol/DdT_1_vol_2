@@ -228,6 +228,25 @@
         "4": "tenor"
       },
       "title": "Inter natos mulierum"
+    },
+    {
+      "catalogue": "DdT II No. 13",
+      "composer": "Hans Leo Hassler",
+      "id": "no13_quia_vidisti_me_thoma",
+      "key": "no13_quia_vidisti_me_thoma",
+      "label": "Motet XIII",
+      "pages": {
+        "from": "31",
+        "to": "32"
+      },
+      "readme_note": "4vv (G2/C2/C3/C4); Pass 1 music notation & Pass 2 Latin text underlay complete (61 bars, 536 syllables, 7 editorial musica ficta, 4 printed ligature slurs, 0 Kritische Bemerkungen)",
+      "staff_roles": {
+        "1": "cantus",
+        "2": "mezzosopran",
+        "3": "altus",
+        "4": "tenor"
+      },
+      "title": "Quia vidisti me, Thoma"
     }
   ]
 }

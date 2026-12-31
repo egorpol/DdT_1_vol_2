@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "completed_utc": "2026-12-31T17:09:10.938308+00:00",
+  "completed_utc": "2026-12-31T18:13:18.170326+00:00",
   "purpose": "Shared editorial findings for all assembled works; not publication sign-off.",
   "camat": {
     "module_version": "0.2.14",
@@ -23,7 +23,7 @@
     "sha256": "f6440d5eb59c3e903f2a7a64ea26518646186f8449b86096106846a269eb354b"
   },
   "sources": {
-    "validation/editorial-works.json": "5f37d6991e965060da7cec88b847d60fcf02e0c0c9025ab0f6e3ccb92676b3b8",
+    "validation/editorial-works.json": "541df2ee66524407374400c062659c285b9e43a6e9fee99d05d81d9a4533b5c2",
     "validation/profile.json": "56dd19a629e1c7c92fa8c2d906e4e69439b6e3f6444dac837166300224d7c366",
     "validation/rules.py": "6255e1e728a29b3433056620be4c335977bef1a45c364b23c7d55441c360427f",
     "scripts/validate_corpus.py": "4167c087089d7fcb0afca1cdaaf5e93636b0b3a28ff4935aa89f8b02f7c4b22c",
@@ -906,12 +906,84 @@
           "findings_count": 0
         }
       }
+    },
+    {
+      "work_key": "no13_quia_vidisti_me_thoma",
+      "input_file": "02_hassler_cantiones_sacrae_final/no13_quia_vidisti_me_thoma_corr.mei",
+      "input_sha256": "372a09b13f114c0c78877d7193c1be92d4026ba963637fb45e5ea5fe5e1d5215",
+      "report_file": "02_hassler_cantiones_sacrae_final/no13_quia_vidisti_me_thoma_corr_consistency_report.csv",
+      "report_sha256": "a370035e8f850b79ac0dbab78ccf23d6cd34767a9011576cf148f209de69dccc",
+      "work_fingerprint": "969af0b3f15f4a6790888b12fc9e9728e4ed9d9e3ab2dc8414e2a5baedb7bc2d",
+      "completion_status": "completed",
+      "mei_conformance": "passed",
+      "consumer_diagnostics": "passed",
+      "ddt_publication_acceptance": "review-clean",
+      "input_unchanged": true,
+      "findings": {
+        "warning": 6
+      },
+      "checks": {
+        "xml_references": {
+          "requested": true,
+          "required": true,
+          "status": "passed",
+          "findings_count": 0
+        },
+        "musical_diagnostics": {
+          "requested": true,
+          "required": false,
+          "status": "passed",
+          "findings_count": 4
+        },
+        "relaxng": {
+          "requested": true,
+          "required": true,
+          "status": "passed",
+          "findings_count": 0
+        },
+        "schematron": {
+          "requested": true,
+          "required": true,
+          "status": "passed",
+          "findings_count": 2
+        },
+        "resources": {
+          "requested": true,
+          "required": true,
+          "status": "passed",
+          "findings_count": 0
+        },
+        "image_network": {
+          "requested": false,
+          "required": false,
+          "status": "skipped",
+          "reason": "Not requested."
+        },
+        "verovio": {
+          "requested": true,
+          "required": false,
+          "status": "passed",
+          "findings_count": 0
+        },
+        "camat_parse": {
+          "requested": true,
+          "required": false,
+          "status": "passed",
+          "findings_count": 0
+        },
+        "input_hashes": {
+          "requested": true,
+          "required": true,
+          "status": "passed",
+          "findings_count": 0
+        }
+      }
     }
   ],
   "cache_version": 1,
   "toolchain_fingerprint": "0194e0ce443f85c336e44a6e13ded824256592d3bb831d02a2ef73513fa54699",
   "cache_stats": {
-    "reused": 11,
+    "reused": 12,
     "validated": 1,
     "full": false
   }

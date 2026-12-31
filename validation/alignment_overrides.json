@@ -1589,6 +1589,147 @@
           "raw_measure_n": "33"
         }
       ]
+    },
+    "bsb00023111_00051": {
+      "note": "Verified 1:1 exact alignment against bsb00023111_00051.jpg (Motet XIII p. 31, 27 printed bars across 4 systems [6,7,7,7], tripping exact_width_density_offset); opening clefs G2/C2/C3/C4, keySig 0, and 0 inline clefs all verified accurate in raw OMR.",
+      "drop_raw_measures": [],
+      "zone_alignments": [
+        {
+          "zone_id": "zone_f7936723dcae4ae2a1",
+          "op": "match",
+          "raw_measure_n": "1"
+        },
+        {
+          "zone_id": "zone_e53a4bbbe4844d75b1",
+          "op": "match",
+          "raw_measure_n": "2"
+        },
+        {
+          "zone_id": "zone_a47b7316312a49e1b5",
+          "op": "match",
+          "raw_measure_n": "3"
+        },
+        {
+          "zone_id": "zone_1b1a6718733d4cca87",
+          "op": "match",
+          "raw_measure_n": "4"
+        },
+        {
+          "zone_id": "zone_29848d7c0ba94576ad",
+          "op": "match",
+          "raw_measure_n": "5"
+        },
+        {
+          "zone_id": "zone_d666df9a055542998e",
+          "op": "match",
+          "raw_measure_n": "6"
+        },
+        {
+          "zone_id": "zone_dc3c5a3232d54b76a8",
+          "op": "match",
+          "raw_measure_n": "7"
+        },
+        {
+          "zone_id": "zone_9293cfcf71fe4b9e96",
+          "op": "match",
+          "raw_measure_n": "8"
+        },
+        {
+          "zone_id": "zone_07f3f233f913476887",
+          "op": "match",
+          "raw_measure_n": "9"
+        },
+        {
+          "zone_id": "zone_cc2f6787c5f54364b7",
+          "op": "match",
+          "raw_measure_n": "10"
+        },
+        {
+          "zone_id": "zone_0096f412e0cb4e5ea1",
+          "op": "match",
+          "raw_measure_n": "11"
+        },
+        {
+          "zone_id": "zone_fb067d6323f54ef5b4",
+          "op": "match",
+          "raw_measure_n": "12"
+        },
+        {
+          "zone_id": "zone_c53908f452e143aca6",
+          "op": "match",
+          "raw_measure_n": "13"
+        },
+        {
+          "zone_id": "zone_ac8422459dea4ee3ae",
+          "op": "match",
+          "raw_measure_n": "14"
+        },
+        {
+          "zone_id": "zone_90f1a3f5e0704156ba",
+          "op": "match",
+          "raw_measure_n": "15"
+        },
+        {
+          "zone_id": "zone_797b6f95ff024b0e9f",
+          "op": "match",
+          "raw_measure_n": "16"
+        },
+        {
+          "zone_id": "zone_34bfd54c30164d8caf",
+          "op": "match",
+          "raw_measure_n": "17"
+        },
+        {
+          "zone_id": "zone_59a8d44caf434de198",
+          "op": "match",
+          "raw_measure_n": "18"
+        },
+        {
+          "zone_id": "zone_5617f60072844280b9",
+          "op": "match",
+          "raw_measure_n": "19"
+        },
+        {
+          "zone_id": "zone_b0bae3f40c314ee680",
+          "op": "match",
+          "raw_measure_n": "20"
+        },
+        {
+          "zone_id": "zone_320990a844734b81bd",
+          "op": "match",
+          "raw_measure_n": "21"
+        },
+        {
+          "zone_id": "zone_96c8850162584e52b7",
+          "op": "match",
+          "raw_measure_n": "22"
+        },
+        {
+          "zone_id": "zone_4da8f4e9f21a435088",
+          "op": "match",
+          "raw_measure_n": "23"
+        },
+        {
+          "zone_id": "zone_3d97d26a3f9a44649b",
+          "op": "match",
+          "raw_measure_n": "24"
+        },
+        {
+          "zone_id": "zone_24ed9fcb08e04b8295",
+          "op": "match",
+          "raw_measure_n": "25"
+        },
+        {
+          "zone_id": "zone_508bc7ad30384d52ba",
+          "op": "match",
+          "raw_measure_n": "26"
+        },
+        {
+          "zone_id": "zone_76d2e96786fe49c0b6",
+          "op": "match",
+          "raw_measure_n": "27"
+        }
+      ]
     }
   }
 }
