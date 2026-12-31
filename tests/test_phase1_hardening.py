@@ -880,19 +880,8 @@ def test_stage3b_checkpoint_invalidates_when_inherited_revision_changes(tmp_path
     assert calls == ["inherit"] * 4
 
 
-def test_stage3a_preflight_preserves_a_frozen_motet_receipt(tmp_path):
-    root = workspace(tmp_path)
-    original = FROZEN_MOTET / "stage3" / "stage3a_audit_receipt.json"
-    frozen = verify_stage3a_receipt(original, root=ROOT)
-    for artifact in frozen["artifacts"].values():
-        relative = Path(artifact["path"])
-        assert relative.is_relative_to(FROZEN_MOTET.relative_to(ROOT))
-        target = root / relative
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / relative, target)
-    stage3 = root / original.parent.relative_to(ROOT)
-    receipt = stage3 / original.name
-    shutil.copyfile(original, receipt)
+def _assert_stage3a_preflight_preserves_receipt(root: Path, stage3: Path, receipt: Path, frozen: dict, *, page: int):
+    original_bytes = receipt.read_bytes()
     assert verify_stage3a_receipt(receipt, root=root) == frozen
     before = receipt.stat()
 
@@ -900,28 +889,120 @@ def test_stage3a_preflight_preserves_a_frozen_motet_receipt(tmp_path):
         pytest.fail("Legacy packet was sent to an auditor")
 
     with pytest.raises(ValueError, match="clefs in Incoming State"):
-        run_stage3a(root, unexpected_agent, {"stage3_dir": str(stage3), "pages": [27]})
-    assert receipt.read_bytes() == original.read_bytes()
+        run_stage3a(root, unexpected_agent, {"stage3_dir": str(stage3), "pages": [page]})
+    assert receipt.read_bytes() == original_bytes
     after = receipt.stat()
     assert (after.st_ino, after.st_mtime_ns) == (before.st_ino, before.st_mtime_ns)
     assert not (stage3 / "checkpoints").exists()
     assert verify_stage3a_receipt(receipt, root=root) == frozen
 
 
+def test_stage3a_preflight_preserves_a_frozen_motet_receipt(tmp_path):
+    # Always verify with a self-contained synthetic frozen-motet receipt (runs in clean CI checkouts).
+    syn_root = workspace(tmp_path / "synthetic")
+    syn_stage3 = syn_root / "validation" / "runs" / "no01_beati_omnes" / "stage3"
+    syn_stage3.mkdir(parents=True)
+    syn_packet = syn_stage3 / "stage3_audit_packet_00027.md"
+    syn_packet.write_text(
+        "# Blind Stage 3 Visual Audit Packet — bsb00023111_00027 (p. 7, 1 systems, 1 measures)\n\n"
+        "Mode: blind\n\n"
+        "## System 1 (1 measures)\n"
+        '- Incoming State: `{"clefs": {"1": "G2"}, "meter": "4/2"}`\n\n'
+        "### m.1 (`m1`)\n",
+        encoding="utf-8",
+    )
+    syn_readings = write_json(syn_stage3 / "stage3_blind_readings.json", [])
+    syn_receipt = syn_stage3 / "stage3a_audit_receipt.json"
+    syn_frozen = build_stage3a_receipt(
+        root=syn_root,
+        artifacts={"readings": syn_readings, "stage3_audit_packet_00027": syn_packet},
+        context={"mode": "blind"},
+    )
+    write_receipt(syn_receipt, syn_frozen)
+    _assert_stage3a_preflight_preserves_receipt(syn_root, syn_stage3, syn_receipt, syn_frozen, page=27)
+
+    # Additionally verify against the local frozen Motet I receipt when present.
+    original = FROZEN_MOTET / "stage3" / "stage3a_audit_receipt.json"
+    if original.is_file():
+        root = workspace(tmp_path / "live")
+        frozen = verify_stage3a_receipt(original, root=ROOT)
+        for artifact in frozen["artifacts"].values():
+            relative = Path(artifact["path"])
+            assert relative.is_relative_to(FROZEN_MOTET.relative_to(ROOT))
+            target = root / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / relative, target)
+        stage3 = root / original.parent.relative_to(ROOT)
+        receipt = stage3 / original.name
+        shutil.copyfile(original, receipt)
+        _assert_stage3a_preflight_preserves_receipt(root, stage3, receipt, frozen, page=27)
+
+
 def test_rebuild_blind_packet_from_frozen_motet_bundles(tmp_path):
+    # Always verify with a self-contained synthetic frozen-motet bundle (runs in clean CI checkouts).
+    syn_run = tmp_path / "synthetic_run"
+    syn_stage0 = syn_run / "stage0"
+    syn_stage2 = syn_run / "stage2"
+    syn_stage3 = syn_run / "stage3"
+    syn_out = tmp_path / "synthetic_out"
+    for directory in (syn_stage0, syn_stage2, syn_stage3):
+        directory.mkdir(parents=True)
+    sys_png = syn_stage0 / "bsb00023111_00027_facs_sys01.png"
+    unruled_png = syn_stage0 / "bsb00023111_00027_facs_m001.png"
+    sys_png.write_bytes(b"PNG")
+    unruled_png.write_bytes(b"PNG")
+    stem = "bsb00023111_00027"
+    write_json(syn_stage0 / "stage0_manifest.json", {
+        "pages": [{
+            "bsb_stem": stem,
+            "facs_crops": {"unruled_measure_pngs": {"m1": str(unruled_png)}},
+        }],
+    })
+    bundles_path = write_json(syn_stage2 / f"{stem}_iter1_bundles.json", [{
+        "system": 1,
+        "measure_count": 1,
+        "incoming_state": {"clefs": {"1": "G2"}, "meter": "4/2"},
+        "kritische_bemerkungen": ["legacy remark"],
+        "crops": {"facs_system_png": str(sys_png)},
+        "measures": [{
+            "measure_id": "m1",
+            "measure_n": "1",
+            "crops": {"facs_measure_png": f"facs_ruler/{stem}_ruler_001.png"},
+        }],
+    }])
+    write_json(syn_stage2 / f"{stem}_stage2_report.json", {
+        "page": 27,
+        "final_summary": {"bundles_json": str(bundles_path)},
+    })
+    syn_original_packet = syn_stage3 / "stage3_audit_packet_00027.md"
+    syn_original_packet.write_text("# Legacy packet\n", encoding="utf-8")
+    syn_original_digest = sha256_file(syn_original_packet)
+    syn_packet = packets.build_audit_packet(
+        27, syn_stage2, syn_out, stage0_dir=syn_stage0, mode="blind", ruler_mode="line_numbers",
+    )
+    syn_text = syn_packet.read_text(encoding="utf-8")
+    packets.validate_blind_audit_packet(syn_text)
+    assert syn_packet.parent == syn_out
+    assert "## System 1" in syn_text and "Zoomed BSB PNG:" in syn_text
+    assert all(Path(path).is_file() for path in packets.extract_markdown_png_paths(syn_text))
+    assert sha256_file(syn_original_packet) == syn_original_digest
+
+    # Additionally verify against the local frozen Motet I bundles when present.
     original_stage3 = FROZEN_MOTET / "stage3"
     original_packet = original_stage3 / "stage3_audit_packet_00027.md"
-    original_digest = sha256_file(original_packet)
-    packet = packets.build_audit_packet(
-        27, FROZEN_MOTET / "stage2", tmp_path, stage0_dir=FROZEN_MOTET / "stage0",
-        mode="blind", ruler_mode="line_numbers",
-    )
-    text = packet.read_text(encoding="utf-8")
-    packets.validate_blind_audit_packet(text)
-    assert packet.parent == tmp_path
-    assert "## System 1" in text and "Zoomed BSB PNG:" in text
-    assert all(Path(path).is_file() for path in packets.extract_markdown_png_paths(text))
-    assert sha256_file(original_packet) == original_digest
+    if original_packet.is_file() and (FROZEN_MOTET / "stage2").is_dir():
+        live_out = tmp_path / "live_out"
+        original_digest = sha256_file(original_packet)
+        packet = packets.build_audit_packet(
+            27, FROZEN_MOTET / "stage2", live_out, stage0_dir=FROZEN_MOTET / "stage0",
+            mode="blind", ruler_mode="line_numbers",
+        )
+        text = packet.read_text(encoding="utf-8")
+        packets.validate_blind_audit_packet(text)
+        assert packet.parent == live_out
+        assert "## System 1" in text and "Zoomed BSB PNG:" in text
+        assert all(Path(path).is_file() for path in packets.extract_markdown_png_paths(text))
+        assert sha256_file(original_packet) == original_digest
 
 
 @pytest.mark.parametrize("failure", ["missing findings", "invalid findings", "missing bundles", "duplicate batches"])

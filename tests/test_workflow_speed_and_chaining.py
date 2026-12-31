@@ -339,7 +339,7 @@ def test_initialize_apply_stage3_units_idempotent_and_hygiene_scan(tmp_path: Pat
     ops_file.write_text(json.dumps(ops_list), encoding="utf-8")
     patch_plan = {"ops_by_unit": {u2: ops_list}, "per_unit_ops_files": {u2: str(ops_file)}}
 
-    py = str(ROOT / ".venv" / "bin" / "python")
+    py = sys.executable
     first = initialize_and_apply_stage3_units(
         root=ROOT, python_bin=py, work_key="no08_test", unit_ids=[u1, u2],
         stage2_dir=stage2, stage3_dir=stage3, patch_plan=patch_plan,
@@ -405,7 +405,8 @@ def test_process_work_workflow_chains_and_pauses_on_escalations(tmp_path: Path):
     (scripts_dir / "edition_cli.py").symlink_to(ROOT / "scripts" / "edition_cli.py")
     (scripts_dir / "apply_system_edits.py").symlink_to(ROOT / "scripts" / "apply_system_edits.py")
     (tmp_path / "edition.toml").symlink_to(ROOT / "edition.toml")
-    (tmp_path / ".venv").symlink_to(ROOT / ".venv", target_is_directory=True)
+    if (ROOT / ".venv").is_dir():
+        (tmp_path / ".venv").symlink_to(ROOT / ".venv", target_is_directory=True)
 
     run_dir = tmp_path / "validation" / "runs" / "no08_demo"
     stage0 = run_dir / "stage0"
