@@ -2,7 +2,7 @@
   "artifacts": {
     "works_manifest": {
       "path": "validation/works.json",
-      "sha256": "7c09c5a5924c50c1093ae54e75ef2722229bb79fd76764366255d79e625a5211",
+      "sha256": "72c6b02789a80ba88e9f85a52014efcd6a38c64ae3f0107d788e6b74a61d40fa",
       "storage": "tracked"
     }
   },
@@ -11,8 +11,8 @@
   "corrected_work_count": 0,
   "legacy_gap_counts": {},
   "schema_version": 1,
-  "unit_count": 23,
-  "work_count": 11,
+  "unit_count": 25,
+  "work_count": 12,
   "works": [
     {
       "editorial_status": "ai-audited-pending-human-review",
@@ -123,6 +123,16 @@
       "storage": "tracked",
       "unit_count": 2,
       "work_key": "no11_ego_sum_resurrectio"
+    },
+    {
+      "editorial_status": "ai-audited-pending-human-review",
+      "file": "no12_inter_natos_mulierum.json",
+      "ledger_head_sha256": "5f0a6eb7cac4174ebb9e64aa6f8d1c48a8e0e396d9a4dcc39add883314fc49d5",
+      "provenance_tier": "verified_replayable",
+      "sha256": "1094b4ffcf303d67d43350f9704dbdc67d4e4ad1adece71452449306c2518e13",
+      "storage": "tracked",
+      "unit_count": 2,
+      "work_key": "no12_inter_natos_mulierum"
     }
   ]
 }

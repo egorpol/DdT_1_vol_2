@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "scope": "Assembled works in progress (11 of 48 numbered motets assembled yet); this list does not declare the directory release-ready.",
+  "scope": "Assembled works in progress (12 of 48 numbered motets assembled yet); this list does not declare the directory release-ready.",
   "release_version": null,
   "release_date": null,
   "immutable_git_ref": null,
@@ -242,6 +242,28 @@
         "2": "altus",
         "3": "tenor",
         "4": "bassus"
+      },
+      "editorial_status": "ai-audited-pending-human-review",
+      "review": null,
+      "annotation_reviews": {}
+    },
+    {
+      "key": "no12_inter_natos_mulierum",
+      "file": "02_hassler_cantiones_sacrae_final/no12_inter_natos_mulierum_corr.mei",
+      "catalogue": "DdT II No. 12",
+      "consulted_sources": [
+        "src.ddt1894"
+      ],
+      "printed_page_range": {
+        "from": "29",
+        "to": "30"
+      },
+      "primary_canvas_prefix": "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb00023111/canvas/",
+      "staff_roles": {
+        "1": "cantus",
+        "2": "mezzosopran",
+        "3": "altus",
+        "4": "tenor"
       },
       "editorial_status": "ai-audited-pending-human-review",
       "review": null,

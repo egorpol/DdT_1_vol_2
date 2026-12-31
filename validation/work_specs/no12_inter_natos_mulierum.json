@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "work_key": "no12_inter_natos_mulierum",
+  "work_id": "no12_inter_natos_mulierum",
+  "label": "Motet XII",
+  "composer": "Hans Leo Hassler",
+  "title": "Inter natos mulierum",
+  "catalogue": "DdT II No. 12",
+  "pages": [49, 50],
+  "printed_from": "29",
+  "printed_to": "30",
+  "stage2_dir": "validation/runs/no12_inter_natos_mulierum/stage2",
+  "stage3_dir": "validation/runs/no12_inter_natos_mulierum/stage3",
+  "staffgrp_symbol": "brace",
+  "staff_roles": {
+    "1": "cantus",
+    "2": "mezzosopran",
+    "3": "altus",
+    "4": "tenor"
+  },
+  "consulted_sources": [
+    "src.ddt1894"
+  ],
+  "work_level_ops": [
+    {
+      "op": "delete_event",
+      "event_id": "znupex2"
+    },
+    {
+      "op": "delete_event",
+      "event_id": "ed2_annot1"
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "nbvc2cr",
+      "label": "source-reading",
+      "plist": [
+        "nbvc2cr"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Kritischer Commentar (DdT 1894, XII. Seite 29, allgemein, kb_05): In den Ausgaben von 1591 und 1597 sind in allen Stimmen die beiden Mittelsilben von »mulierum« durchweg als eine einzige Silbe zusammengefasst und »li-e« stets mit einer Semibrevis versehen. Es mag hier vielleicht italiänische Analogie (mulíerum wie godéa) gewesen sein. In der letzten Ausgabe von 1607 ist die Silbe so getrennt, dass auf die betonte Silbe »li« eine punktirte Minima und auf die Silbe »e« eine Semiminima kommt, so dass richtig »mulí-ĕrum« nun gesungen wurde."
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "h8z4229",
+      "label": "source-reading",
+      "plist": [
+        "h8z4229_s3_l1_n2"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "DdT 1894 (p. 29, System 3, m. 15, Altus, syllable 'e-' of 'mulierum') unambiguously engraves the beat 2.5 semiminim in space 4 (f4:4) rather than on line 4 (e4:4), departing from all six parallel statements of 'mulierum' on p. 29 (which split the 1591/1597 semibreve on repeated pitch per kb_05) and creating an unprepared leaping dissonance against c3/g4/g4; preserved diplomatically without silent emendation."
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "cdhd0uh",
+      "label": "encoding-note",
+      "plist": [
+        "cdhd0uh"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining the cadential breve (4/2) with the terminal longa (dur=\"long\", fermatas printed on all four voices); marked metcon=\"false\"."
+    }
+  ],
+  "readme_note": "4vv (G2/C2/C3/C4); Pass 1 music notation & Pass 2 Latin text underlay complete (57 bars, 528 syllables, 7 editorial musica ficta, 1 printed ligature slur, 4 final fermatas, 1 Kritische Bemerkung [kb_05])"
+}

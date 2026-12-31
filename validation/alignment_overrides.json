@@ -1292,6 +1292,303 @@
       "opening_clefs": {
         "1": "C1"
       }
+    },
+    "bsb00023111_00049": {
+      "note": "Verified 1:1 exact alignment against bsb00023111_00049.jpg (Motet XII p. 29, 24 printed bars across 4 systems [6,6,6,6], tripping exact_width_density_offset); opening clefs G2/C2/C3/C4, keySig 0, ¢ (4/2 cut), and 0 inline clefs all verified accurate in raw OMR.",
+      "drop_raw_measures": [],
+      "zone_alignments": [
+        {
+          "zone_id": "zone_47f2608b84354e899d",
+          "op": "match",
+          "raw_measure_n": "1"
+        },
+        {
+          "zone_id": "zone_98fa665a1e8f4ba698",
+          "op": "match",
+          "raw_measure_n": "2"
+        },
+        {
+          "zone_id": "zone_c7c8b1da360b4f4aa2",
+          "op": "match",
+          "raw_measure_n": "3"
+        },
+        {
+          "zone_id": "zone_fb64caa0bfab459082",
+          "op": "match",
+          "raw_measure_n": "4"
+        },
+        {
+          "zone_id": "zone_e5f4b1d3ebbc45808b",
+          "op": "match",
+          "raw_measure_n": "5"
+        },
+        {
+          "zone_id": "zone_bbec9c9de25d4e4390",
+          "op": "match",
+          "raw_measure_n": "6"
+        },
+        {
+          "zone_id": "zone_20ff3af399a14bc086",
+          "op": "match",
+          "raw_measure_n": "7"
+        },
+        {
+          "zone_id": "zone_fbe4545f082b421088",
+          "op": "match",
+          "raw_measure_n": "8"
+        },
+        {
+          "zone_id": "zone_6fb01b2488ad4ed8af",
+          "op": "match",
+          "raw_measure_n": "9"
+        },
+        {
+          "zone_id": "zone_fddca608a50a4a44b4",
+          "op": "match",
+          "raw_measure_n": "10"
+        },
+        {
+          "zone_id": "zone_edf7bcc21e594daca0",
+          "op": "match",
+          "raw_measure_n": "11"
+        },
+        {
+          "zone_id": "zone_76707f5a62e54c3ab9",
+          "op": "match",
+          "raw_measure_n": "12"
+        },
+        {
+          "zone_id": "zone_657ced86634f4782b8",
+          "op": "match",
+          "raw_measure_n": "13"
+        },
+        {
+          "zone_id": "zone_8682209f0eb448989e",
+          "op": "match",
+          "raw_measure_n": "14"
+        },
+        {
+          "zone_id": "zone_39d1ba2de6a44ac3b5",
+          "op": "match",
+          "raw_measure_n": "15"
+        },
+        {
+          "zone_id": "zone_fce7af8368da4e73a1",
+          "op": "match",
+          "raw_measure_n": "16"
+        },
+        {
+          "zone_id": "zone_2159073310fe4a9ba2",
+          "op": "match",
+          "raw_measure_n": "17"
+        },
+        {
+          "zone_id": "zone_4c9668684a1c4701ae",
+          "op": "match",
+          "raw_measure_n": "18"
+        },
+        {
+          "zone_id": "zone_af2ec6c5127e4d5383",
+          "op": "match",
+          "raw_measure_n": "19"
+        },
+        {
+          "zone_id": "zone_63d29dc34b974132af",
+          "op": "match",
+          "raw_measure_n": "20"
+        },
+        {
+          "zone_id": "zone_ee90920365ea496782",
+          "op": "match",
+          "raw_measure_n": "21"
+        },
+        {
+          "zone_id": "zone_fbc3ff72363741c185",
+          "op": "match",
+          "raw_measure_n": "22"
+        },
+        {
+          "zone_id": "zone_44ab304e9cd0415186",
+          "op": "match",
+          "raw_measure_n": "23"
+        },
+        {
+          "zone_id": "zone_cb885359c69740e0b3",
+          "op": "match",
+          "raw_measure_n": "24"
+        }
+      ]
+    },
+    "bsb00023111_00050": {
+      "note": "Verified 1:1 exact alignment against bsb00023111_00050.jpg (Motet XII p. 30, 33 printed bars across 5 systems [6,6,7,7,7], tripping exact_width_density_reversed); opening clefs G2/C2/C3/C4, keySig 0, and 0 inline clefs all verified accurate in raw OMR.",
+      "drop_raw_measures": [],
+      "zone_alignments": [
+        {
+          "zone_id": "zone_fde5a490fcfd4e4e82",
+          "op": "match",
+          "raw_measure_n": "1"
+        },
+        {
+          "zone_id": "zone_e37dd3c5d35047829e",
+          "op": "match",
+          "raw_measure_n": "2"
+        },
+        {
+          "zone_id": "zone_7ed326b2e3ac4e0386",
+          "op": "match",
+          "raw_measure_n": "3"
+        },
+        {
+          "zone_id": "zone_9577779ef57448afbd",
+          "op": "match",
+          "raw_measure_n": "4"
+        },
+        {
+          "zone_id": "zone_a27c87d17cb9406fa7",
+          "op": "match",
+          "raw_measure_n": "5"
+        },
+        {
+          "zone_id": "zone_12bcf96574734bfc97",
+          "op": "match",
+          "raw_measure_n": "6"
+        },
+        {
+          "zone_id": "zone_06bfeedb1f8340238e",
+          "op": "match",
+          "raw_measure_n": "7"
+        },
+        {
+          "zone_id": "zone_2c3ac461cb0d4daabc",
+          "op": "match",
+          "raw_measure_n": "8"
+        },
+        {
+          "zone_id": "zone_7a1150124d0b461fa8",
+          "op": "match",
+          "raw_measure_n": "9"
+        },
+        {
+          "zone_id": "zone_f6cbee5382224f759f",
+          "op": "match",
+          "raw_measure_n": "10"
+        },
+        {
+          "zone_id": "zone_ea29dae743c4448993",
+          "op": "match",
+          "raw_measure_n": "11"
+        },
+        {
+          "zone_id": "zone_9d230dd4d4ee47799c",
+          "op": "match",
+          "raw_measure_n": "12"
+        },
+        {
+          "zone_id": "zone_9ed7b7a884b249cd8a",
+          "op": "match",
+          "raw_measure_n": "13"
+        },
+        {
+          "zone_id": "zone_6d62fa16a550456cbf",
+          "op": "match",
+          "raw_measure_n": "14"
+        },
+        {
+          "zone_id": "zone_8ec6b503114648ffb4",
+          "op": "match",
+          "raw_measure_n": "15"
+        },
+        {
+          "zone_id": "zone_8ee9f3a7503a437698",
+          "op": "match",
+          "raw_measure_n": "16"
+        },
+        {
+          "zone_id": "zone_a9c20c7559ba4da2bd",
+          "op": "match",
+          "raw_measure_n": "17"
+        },
+        {
+          "zone_id": "zone_5d6fdb6c58a84242af",
+          "op": "match",
+          "raw_measure_n": "18"
+        },
+        {
+          "zone_id": "zone_c28b0cf0988341c3a7",
+          "op": "match",
+          "raw_measure_n": "19"
+        },
+        {
+          "zone_id": "zone_f090c89557094f3bae",
+          "op": "match",
+          "raw_measure_n": "20"
+        },
+        {
+          "zone_id": "zone_cd0f373e8f1b4109bd",
+          "op": "match",
+          "raw_measure_n": "21"
+        },
+        {
+          "zone_id": "zone_f62f3308d3db4c7f87",
+          "op": "match",
+          "raw_measure_n": "22"
+        },
+        {
+          "zone_id": "zone_8c899ce1466e4c2d83",
+          "op": "match",
+          "raw_measure_n": "23"
+        },
+        {
+          "zone_id": "zone_8de5d5428f7a4330bf",
+          "op": "match",
+          "raw_measure_n": "24"
+        },
+        {
+          "zone_id": "zone_0045ad0daea34cd4a0",
+          "op": "match",
+          "raw_measure_n": "25"
+        },
+        {
+          "zone_id": "zone_dea5fc7990ee43a4aa",
+          "op": "match",
+          "raw_measure_n": "26"
+        },
+        {
+          "zone_id": "zone_b69d25980499416e81",
+          "op": "match",
+          "raw_measure_n": "27"
+        },
+        {
+          "zone_id": "zone_23381cce454146618d",
+          "op": "match",
+          "raw_measure_n": "28"
+        },
+        {
+          "zone_id": "zone_282f7beff1e14e7896",
+          "op": "match",
+          "raw_measure_n": "29"
+        },
+        {
+          "zone_id": "zone_0c268da5f960471b8c",
+          "op": "match",
+          "raw_measure_n": "30"
+        },
+        {
+          "zone_id": "zone_81437696f6794172bb",
+          "op": "match",
+          "raw_measure_n": "31"
+        },
+        {
+          "zone_id": "zone_d9c189a37508451f9b",
+          "op": "match",
+          "raw_measure_n": "32"
+        },
+        {
+          "zone_id": "zone_7b7a476df85c49f690",
+          "op": "match",
+          "raw_measure_n": "33"
+        }
+      ]
     }
   }
 }
