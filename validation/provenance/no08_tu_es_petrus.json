@@ -2,7 +2,7 @@
   "artifacts": {
     "ledger": {
       "path": "validation/runs/no08_tu_es_petrus/stage3/editorial_ledger.jsonl",
-      "sha256": "50b057024e5d9a4fecfad3cb1cbb0e4313fc11a4472905c4647b9c1f98e68f50",
+      "sha256": "2962418789a92e7e6f48c9ea4f4521efe6db530a6c7d36c7626c45eafe839637",
       "storage": "local_only"
     },
     "pass2_lyrics_receipt": {
@@ -12,7 +12,7 @@
     },
     "published_mei": {
       "path": "02_hassler_cantiones_sacrae_final/no08_tu_es_petrus_corr.mei",
-      "sha256": "adcfbee0621b83085ab555a42163dad54633d51ca7046c58b218193f11be40cd",
+      "sha256": "8a54008d26facfa237b1c79c1413649724a1e5fa90dfc144ef4ca3c6dc28d2c3",
       "storage": "tracked"
     },
     "stage0_manifest": {
@@ -3549,9 +3549,112 @@
       ],
       "target_scope": "work",
       "unit_id": "no08_tu_es_petrus"
+    },
+    {
+      "author": "ai_coordinator",
+      "classification": "confirmed",
+      "entry_id": "a9898861-442c-49cd-b1c7-bf73952d749b",
+      "measure_ids": [
+        "s1plbwbh"
+      ],
+      "model_revision": null,
+      "ops": [
+        {
+          "note_id": "s1plbwbh_s3_l1_n3",
+          "oct": 3,
+          "op": "set_pitch",
+          "pname": "f"
+        }
+      ],
+      "recorded_utc": "2026-12-31T14:01:54.203025Z",
+      "seq": 7,
+      "stage": "a3_optical_audit",
+      "supersedes": [],
+      "target_scope": "page",
+      "unit_id": "bsb00023111_00041"
+    },
+    {
+      "author": "finalize_work",
+      "classification": "work_level_ops",
+      "entry_id": "d2770e9c-ab2a-4409-bff3-5fca816a6e8c",
+      "measure_ids": [
+        "f68c00w",
+        "k1dwrnel",
+        "q5xnc4b",
+        "w1qy2v26",
+        "y1lii1xz"
+      ],
+      "model_revision": null,
+      "ops": [
+        {
+          "curvedir": "above",
+          "endid": "y1lii1xz_s2_l1_n1",
+          "measure_id": "f68c00w",
+          "op": "add_slur",
+          "staff_n": "2",
+          "startid": "f68c00w_s2_l1_n2"
+        },
+        {
+          "label": "source-reading",
+          "measure_id": "w1qy2v26",
+          "op": "add_editorial_annot",
+          "plist": [
+            "w1qy2v26_s2_l1_n2"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "DdT 1894 (p. 21, System 2, m. 13, Altus) prints '-tram,' directly beneath c#4 (w1qy2v26_s2_l1_n2), with a handwritten library-copy pencil arrow in the BSB exemplar pointing toward the resolving d4 (w1qy2v26_s2_l1_n3); preserved diplomatically as printed without silent emendation."
+        },
+        {
+          "label": "source-reading",
+          "measure_id": "k1dwrnel",
+          "op": "add_editorial_annot",
+          "plist": [
+            "k1dwrnel_s1_l1_n1"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "DdT 1894 (p. 22, System 5, m. 30, Cantus) engraves the beat-2 minim in space 1 (d4) against Altus editorial c#4@edit, where the parallel 'adversus' motif (cf. p. 22 m. 15 Tenor) and A-major harmony imply e4; preserved diplomatically without silent emendation."
+        },
+        {
+          "label": "encoding-note",
+          "measure_id": "q5xnc4b",
+          "op": "add_editorial_annot",
+          "plist": [
+            "q5xnc4b"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining the cadential breve (4/2) with the terminal longa (dur=\"long\", no fermatas printed); marked metcon=\"false\"."
+        }
+      ],
+      "recorded_utc": "2026-12-31T14:03:16.952295Z",
+      "seq": 8,
+      "stage": "finalize",
+      "supersedes": [
+        "a67987b4-df78-484a-8b54-8e5504ba8b7c"
+      ],
+      "target_scope": "work",
+      "unit_id": "no08_tu_es_petrus"
+    },
+    {
+      "author": "finalize_work",
+      "classification": "work_rest_fix",
+      "entry_id": "206249b5-ccf9-4018-863c-f8ff7b127ac9",
+      "measure_ids": [],
+      "model_revision": null,
+      "ops": [],
+      "recorded_utc": "2026-12-31T14:03:16.961138Z",
+      "seq": 9,
+      "stage": "finalize",
+      "supersedes": [
+        "d2770e9c-ab2a-4409-bff3-5fca816a6e8c"
+      ],
+      "target_scope": "work",
+      "unit_id": "no08_tu_es_petrus"
     }
   ],
-  "ledger_head_sha256": "3dc29a69e231fbae522dfd7477755669d7215a5ffdd288ae7fdcf03b7ba33185",
+  "ledger_head_sha256": "ac0dd8905ffb6a5431fffc9f9ca5b571b95de24e2d654faf1a9d37b267ac94b3",
   "legacy_gaps": [],
   "provenance_tier": "verified_replayable",
   "review": null,
@@ -3602,7 +3705,7 @@
         },
         "stage3_mei": {
           "path": "validation/runs/no08_tu_es_petrus/stage3/bsb00023111_00041_stage3.mei",
-          "sha256": "7d13b35d439dbb81c067c4e9173c63bc1de621b45160ed23d7e5d365730b7691",
+          "sha256": "d5ac1bace1b00e21d20caaa5839076885887ed8bf8d17e225253b89fea968439",
           "storage": "local_only"
         }
       },

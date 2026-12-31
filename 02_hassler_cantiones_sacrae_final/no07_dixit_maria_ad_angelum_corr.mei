@@ -28,7 +28,7 @@
          </editionStmt>
          <pubStmt>
             <publisher>CAMAT Corpus Editions</publisher>
-            <date isodate="2026-12-30">2026-12-30</date>
+            <date isodate="2026-12-31">2026-12-31</date>
             <identifier type="URI">https://github.com/egorpol/DdT_1_vol_2/blob/main/02_hassler_cantiones_sacrae_final/no07_dixit_maria_ad_angelum_corr.mei</identifier>
             <availability>
                <useRestrict>MEI data released under <ref target="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</ref>.</useRestrict>
@@ -90,7 +90,7 @@
                <p>Initialized header from DdT 1 vol. 2 template.</p>
             </changeDesc>
          </change>
-         <change isodate="2026-12-30" resp="#resp.ai_loop">
+         <change isodate="2026-12-31" resp="#resp.ai_loop">
             <changeDesc>
                <p>Assembled DdT II No. 7 (pp. 19–20, BSB images 00039–00040) from Stage 2 closed-loop vision repair and Stage 3 independent visual audit.</p>
             </changeDesc>
@@ -2825,7 +2825,7 @@
                                  <syl xml:id="sx5sy3b_s3_l1_n3_v1_s1" wordpos="m" con="d">cun</syl>
                               </verse>
                            </note>
-                           <note xml:id="sx5sy3b_s3_l1_n4" dur="2" oct="4" pname="c">
+                           <note xml:id="sx5sy3b_s3_l1_n4" dur="2" oct="3" pname="b" accid.ges="f">
                               <verse n="1" xml:id="sx5sy3b_s3_l1_n4_v1">
                                  <syl xml:id="sx5sy3b_s3_l1_n4_v1_s1" wordpos="t">dum</syl>
                               </verse>

@@ -403,16 +403,45 @@ def test_band2_template_provenance_and_shapes():
 
 
 @pytest.mark.parametrize("work,number,surface,controls", [
-    ("no01_beati_omnes", 27, 1, (("8", 2), ("19", 2))),
-    ("no01_beati_omnes", 28, 2, (("47", 1),)),
-    ("no03_beatus_vir", 31, 2, (("41", 2),)),
+    ("no01_beati_omnes", 27, 1, (
+        ("8", 2, (("stqeruv_s2_l1_n1", "b", "4"), ("stqeruv_s2_l1_n2", "a", "4")), "stqeruv_s2_l1_n1"),
+        ("19", 2, (("f1djnbgt_s2_l1_n1", "b", "4"), ("f1djnbgt_s2_l1_n2", "a", "4")), "f1djnbgt_s2_l1_n1"),
+    )),
+    ("no01_beati_omnes", 28, 2, (
+        ("47", 1, (("dcn2cyz", "e", "5"), ("e1yxsxyh", "d", "5")), "dcn2cyz"),
+    )),
+    ("no03_beatus_vir", 31, 2, (
+        ("41", 2, (("j1jdayud_s2_l1_n1", "f", "4"),), "j1jdayud_s2_l1_n1"),
+    )),
+    ("no07_dixit_maria_ad_angelum", 40, 2, (
+        ("41", 3, (("sx5sy3b_s3_l1_n4", "c", "4"),), "sx5sy3b_s3_l1_n4"),
+    )),
+    ("no08_tu_es_petrus", 41, 1, (
+        ("21", 3, (("s1plbwbh_s3_l1_n3", "e", "3"),), "s1plbwbh_s3_l1_n3"),
+    )),
 ])
 def test_band2_real_pitch_discrepancies_remain_flagged(work, number, surface, controls):
-    _, _, result = _band2_optical_page(work, number, surface)
+    import copy
+
+    from ai_editorial_loop import notehead_geometry as ng
+
+    root, page, result = _band2_optical_page(work, number, surface)
     by_number = {m.measure_n: m for m in result.measures}
-    for bar, staff in controls:
-        discrepancy = next(n for n in by_number[bar].notes if n.staff_n == staff and n.onset_q == 0)
-        assert discrepancy.flagged, f"{work} m.{bar} lost the pitch discrepancy on staff {staff}"
+    for bar, staff, planted_edits, expected_flagged_id in controls:
+        measure = by_number[bar]
+        mid = measure.measure_id
+        assert not measure.flagged, f"{work} m.{bar} should be clean after A3 pitch repair"
+        assert all(not n.flagged for n in measure.notes if n.staff_n == staff)
+        regressed = copy.deepcopy(root)
+        for note_id, pname, octave in planted_edits:
+            node = regressed.find(f".//{MEI}note[@{ID}='{note_id}']")
+            assert node is not None, f"{work} m.{bar} missing {note_id}"
+            node.set("pname", pname)
+            node.set("oct", octave)
+        changed = ng.score_notes(regressed, page, measure_ids={mid}).by_measure_id[mid]
+        flagged_note = next(n for n in changed.notes if n.note_id == expected_flagged_id)
+        assert flagged_note.flagged, f"{work} m.{bar} failed to flag planted regression on {expected_flagged_id}"
+        assert ng.judge_edit(root, regressed, page, measure_ids={mid}).decision == "hold"
 
 
 def test_band2_tilted_system_recovers_all_staves():

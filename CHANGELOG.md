@@ -7,6 +7,15 @@ and versioned releases follow [Semantic Versioning](https://semver.org/spec/v2.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Repaired all `6` Band 2 `A3`-caught 1-step pitch discrepancies against high-resolution BSB 1894 scan crops via audited Stage 3 page-ledger replay (`stage="a3_optical_audit"`, `9` `set_pitch` ops preserving all Pass 2 lyrics) and re-finalized Motets I, III, VII, and VIII:
+  - **Motet No. I (`no01_beati_omnes`):** m. 8 St2 `b4:4 a4:4` → `a4:4 g4:4`; m. 19 St2 `b4:4 a4:4` → `a4:4 g4:4`; m. 47 (p. 8 m. 20) St1 `e5:4 d5:4` → `d5:4 c5:4`.
+  - **Motet No. III (`no03_beatus_vir`):** m. 41 (p. 11 m. 29) St2 `f4:4` → `e4:4`.
+  - **Motet No. VII (`no07_dixit_maria_ad_angelum`):** m. 41 (p. 20 m. 11) St3 `c4:2` → `b3:2` (with regenerated `accid.ges="f"` under 1-flat key signature).
+  - **Motet No. VIII (`no08_tu_es_petrus`):** m. 21 St3 `e3:2.` → `f3:2.` (squarely on Line 2, `best_pos=1.95`, `score=1.000`, matching m. 22 `f3:2` and its space-2 augmentation dot) and removed the superseded erroneous `source-reading` annotation on `s1plbwbh_s3_l1_n3` from `validation/work_specs/no08_tu_es_petrus.json`.
+- Updated `test_band2_real_pitch_discrepancies_remain_flagged` in `tests/test_band2_regressions.py` to verify all `6` repaired bars score clean and that planting back each historical 1-step error is flagged by `score_notes` and held by `judge_edit`; Band 2 `H5` now passes at `recall = 1.0 (21/21)` and `flag_rate = 0.0067 (4/597)`, down from `0.0168 (10/597)`.
+
 ### Added
 
 - Bootstrapped sibling CAMAT edition repository structure for DdT 1, Vol. 2

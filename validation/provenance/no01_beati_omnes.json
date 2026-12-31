@@ -2,7 +2,7 @@
   "artifacts": {
     "ledger": {
       "path": "validation/runs/no01_beati_omnes/stage3/editorial_ledger.jsonl",
-      "sha256": "99214b385b7d7fbc39a2ad20b1f4b9a7deeef5b485caf80f49ffacb8c97d9a50",
+      "sha256": "1ff0c16aa38facf06a4e55272ad4e47ec92f579cb787d7a6f367a0e6c5978b37",
       "storage": "local_only"
     },
     "pass2_lyrics_receipt": {
@@ -12,7 +12,7 @@
     },
     "published_mei": {
       "path": "02_hassler_cantiones_sacrae_final/no01_beati_omnes_corr.mei",
-      "sha256": "98352332732bcc1466cd08aa91c0e92075056a6f1586cfbf526c9edad0076bd8",
+      "sha256": "9f97856b64f342e1d7a3a4213c25dbde9cade7f4ce2a6c59987f34dfe282a51b",
       "storage": "tracked"
     },
     "stage0_manifest": {
@@ -3943,9 +3943,134 @@
       ],
       "target_scope": "work",
       "unit_id": "no01_beati_omnes"
+    },
+    {
+      "author": "ai_coordinator",
+      "classification": "confirmed",
+      "entry_id": "28ac5db5-774e-425e-a356-fd12ad626693",
+      "measure_ids": [
+        "f1djnbgt",
+        "stqeruv"
+      ],
+      "model_revision": null,
+      "ops": [
+        {
+          "note_id": "stqeruv_s2_l1_n1",
+          "oct": 4,
+          "op": "set_pitch",
+          "pname": "a"
+        },
+        {
+          "note_id": "stqeruv_s2_l1_n2",
+          "oct": 4,
+          "op": "set_pitch",
+          "pname": "g"
+        },
+        {
+          "note_id": "f1djnbgt_s2_l1_n1",
+          "oct": 4,
+          "op": "set_pitch",
+          "pname": "a"
+        },
+        {
+          "note_id": "f1djnbgt_s2_l1_n2",
+          "oct": 4,
+          "op": "set_pitch",
+          "pname": "g"
+        }
+      ],
+      "recorded_utc": "2026-12-31T14:01:47.689594Z",
+      "seq": 9,
+      "stage": "a3_optical_audit",
+      "supersedes": [],
+      "target_scope": "page",
+      "unit_id": "bsb00023111_00027"
+    },
+    {
+      "author": "ai_coordinator",
+      "classification": "confirmed",
+      "entry_id": "fec3822d-56c5-47db-bad6-efaf8c48ca25",
+      "measure_ids": [
+        "sp1gdsq"
+      ],
+      "model_revision": null,
+      "ops": [
+        {
+          "note_id": "dcn2cyz",
+          "oct": 5,
+          "op": "set_pitch",
+          "pname": "d"
+        },
+        {
+          "note_id": "e1yxsxyh",
+          "oct": 5,
+          "op": "set_pitch",
+          "pname": "c"
+        }
+      ],
+      "recorded_utc": "2026-12-31T14:01:49.321194Z",
+      "seq": 10,
+      "stage": "a3_optical_audit",
+      "supersedes": [],
+      "target_scope": "page",
+      "unit_id": "bsb00023111_00028"
+    },
+    {
+      "author": "finalize_work",
+      "classification": "work_level_ops",
+      "entry_id": "b51925dd-8d30-44b0-84bc-c979c08c5c71",
+      "measure_ids": [
+        "l12poadj"
+      ],
+      "model_revision": null,
+      "ops": [
+        {
+          "label": "encoding-note",
+          "measure_id": "l12poadj",
+          "op": "add_editorial_annot",
+          "plist": [
+            "l12poadj"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining the cadential breve with the terminal longa (6/2 total duration under cut-time 4/2 meter); marked metcon=\"false\"."
+        },
+        {
+          "curvedir": "above",
+          "endid": "l12poadj_s3_l1_n2",
+          "measure_id": "l12poadj",
+          "op": "add_slur",
+          "staff_n": "3",
+          "startid": "l12poadj_s3_l1_n1"
+        }
+      ],
+      "recorded_utc": "2026-12-31T14:02:25.361472Z",
+      "seq": 11,
+      "stage": "finalize",
+      "supersedes": [
+        "9a31d4ab-1ec6-40da-bfa9-8c7b0c9082fc"
+      ],
+      "target_scope": "work",
+      "unit_id": "no01_beati_omnes"
+    },
+    {
+      "author": "finalize_work",
+      "classification": "work_rest_fix",
+      "entry_id": "a48ad126-41e7-4ef9-8ae5-cb38267f629c",
+      "measure_ids": [],
+      "model_revision": null,
+      "ops": [],
+      "recorded_utc": "2026-12-31T14:02:25.369342Z",
+      "seq": 12,
+      "stage": "finalize",
+      "supersedes": [
+        "b51925dd-8d30-44b0-84bc-c979c08c5c71"
+      ],
+      "target_scope": "work",
+      "unit_id": "no01_beati_omnes"
     }
   ],
-  "ledger_head_sha256": "decca32285971b51bfaf784342d442a0ac1eef6b78440cd8b263dabdf49e09c2",
+  "ledger_head_sha256": "123104a7f0f6a0a6cb1b7e805d9d26ec148db0befb9162cefe09ea753c454c82",
   "legacy_gaps": [],
   "provenance_tier": "verified_replayable",
   "review": null,
@@ -3996,7 +4121,7 @@
         },
         "stage3_mei": {
           "path": "validation/runs/no01_beati_omnes/stage3/bsb00023111_00027_stage3.mei",
-          "sha256": "2f8f433b1e2d1031bcbd90e0881c1abb7cb3c098de360d0526e83896f768d8fb",
+          "sha256": "c035a097cd1d0224d24b09161d1aeda95d9e9375cd42f9d7dc744f4917689fe1",
           "storage": "local_only"
         },
         "stage3_ops": {
@@ -4166,7 +4291,7 @@
         },
         "stage3_mei": {
           "path": "validation/runs/no01_beati_omnes/stage3/bsb00023111_00028_stage3.mei",
-          "sha256": "17023ec3475e57771fb9fac12cc4eff98bd5a4730d4ea84834ee1abb388b8f42",
+          "sha256": "6764497897b94c66ac05d0a25b84ab3223336c6313b906774128f2aff213909a",
           "storage": "local_only"
         },
         "stage3_ops": {

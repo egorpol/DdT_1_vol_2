@@ -28,7 +28,7 @@
          </editionStmt>
          <pubStmt>
             <publisher>CAMAT Corpus Editions</publisher>
-            <date isodate="2026-12-30">2026-12-30</date>
+            <date isodate="2026-12-31">2026-12-31</date>
             <identifier type="URI">https://github.com/egorpol/DdT_1_vol_2/blob/main/02_hassler_cantiones_sacrae_final/no08_tu_es_petrus_corr.mei</identifier>
             <availability>
                <useRestrict>MEI data released under <ref target="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</ref>.</useRestrict>
@@ -90,7 +90,7 @@
                <p>Initialized header from DdT 1 vol. 2 template.</p>
             </changeDesc>
          </change>
-         <change isodate="2026-12-30" resp="#resp.ai_loop">
+         <change isodate="2026-12-31" resp="#resp.ai_loop">
             <changeDesc>
                <p>Assembled DdT II No. 8 (pp. 21–22, BSB images 00041–00042) from Stage 2 closed-loop vision repair and Stage 3 independent visual audit.</p>
             </changeDesc>
@@ -1346,7 +1346,7 @@
                                  <syl xml:id="s1plbwbh_s3_l1_n2_v1_s1" wordpos="m" con="d">fi</syl>
                               </verse>
                            </note>
-                           <note xml:id="s1plbwbh_s3_l1_n3" dur="2" oct="3" pname="e" dots="1">
+                           <note xml:id="s1plbwbh_s3_l1_n3" dur="2" oct="3" pname="f" dots="1">
                               <verse n="1" xml:id="s1plbwbh_s3_l1_n3_v1">
                                  <syl xml:id="s1plbwbh_s3_l1_n3_v1_s1" wordpos="m" con="d">ca</syl>
                               </verse>
@@ -1363,7 +1363,6 @@
                            </note>
                         </layer>
                      </staff>
-                     <annot xml:id="ed3_annot1" type="editorial" label="source-reading" plist="#s1plbwbh_s3_l1_n3" resp="#resp.ai_loop" source="#src.ddt1894">DdT 1894 (p. 21, System 4, m. 21, Tenor) engraves the beat-3 dotted minim notehead in space 1 (e3) while its augmentation dot sits in space 2 (as for line-2 f3), where the D-minor harmony over Bassus d3:breve and the imitative 'aedificabo' motif (cf. m. 24 Tenor) imply f3; preserved diplomatically without silent emendation.</annot>
                   </measure>
                   <measure xml:id="i1of0p47" n="22" facs="#zone_2a0336d1688b497fa6">
                      <staff xml:id="i1of0p47_s1_st1" n="1">
@@ -3572,7 +3571,7 @@
                         </layer>
                      </staff>
                      <tie xml:id="p42_xtie_t9" startid="#k1dwrnel_s4_l1_n1" endid="#c1oltxod_s4_l1_n1"/>
-                     <annot xml:id="ed4_annot1" type="editorial" label="source-reading" plist="#k1dwrnel_s1_l1_n1" resp="#resp.ai_loop" source="#src.ddt1894">DdT 1894 (p. 22, System 5, m. 30, Cantus) engraves the beat-2 minim in space 1 (d4) against Altus editorial c#4@edit, where the parallel 'adversus' motif (cf. p. 22 m. 15 Tenor) and A-major harmony imply e4; preserved diplomatically without silent emendation.</annot>
+                     <annot xml:id="ed3_annot1" type="editorial" label="source-reading" plist="#k1dwrnel_s1_l1_n1" resp="#resp.ai_loop" source="#src.ddt1894">DdT 1894 (p. 22, System 5, m. 30, Cantus) engraves the beat-2 minim in space 1 (d4) against Altus editorial c#4@edit, where the parallel 'adversus' motif (cf. p. 22 m. 15 Tenor) and A-major harmony imply e4; preserved diplomatically without silent emendation.</annot>
                   </measure>
                   <measure xml:id="c1oltxod" n="58" facs="#zone_70f8f0f2766149b88e">
                      <staff xml:id="c1oltxod_s1_st1" n="1">
@@ -3889,7 +3888,7 @@
                            </note>
                         </layer>
                      </staff>
-                     <annot xml:id="ed5_annot1" type="editorial" label="encoding-note" plist="#q5xnc4b" resp="#resp.ai_loop" source="#src.ddt1894">Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining the cadential breve (4/2) with the terminal longa (dur="long", no fermatas printed); marked metcon="false".</annot>
+                     <annot xml:id="ed4_annot1" type="editorial" label="encoding-note" plist="#q5xnc4b" resp="#resp.ai_loop" source="#src.ddt1894">Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining the cadential breve (4/2) with the terminal longa (dur="long", no fermatas printed); marked metcon="false".</annot>
                   </measure>
                </section>
             </score>

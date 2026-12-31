@@ -43,17 +43,6 @@
     },
     {
       "op": "add_editorial_annot",
-      "measure_id": "s1plbwbh",
-      "label": "source-reading",
-      "plist": [
-        "s1plbwbh_s3_l1_n3"
-      ],
-      "resp": "#resp.ai_loop",
-      "source": "#src.ddt1894",
-      "text": "DdT 1894 (p. 21, System 4, m. 21, Tenor) engraves the beat-3 dotted minim notehead in space 1 (e3) while its augmentation dot sits in space 2 (as for line-2 f3), where the D-minor harmony over Bassus d3:breve and the imitative 'aedificabo' motif (cf. m. 24 Tenor) imply f3; preserved diplomatically without silent emendation."
-    },
-    {
-      "op": "add_editorial_annot",
       "measure_id": "k1dwrnel",
       "label": "source-reading",
       "plist": [

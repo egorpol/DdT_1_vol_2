@@ -2,7 +2,7 @@
   "artifacts": {
     "ledger": {
       "path": "validation/runs/no03_beatus_vir/stage3/editorial_ledger.jsonl",
-      "sha256": "ed0a7949577d9e4cd7582bf6c296db8678bdc008945c17aacab3853946794d23",
+      "sha256": "4588cc4d3bb7ec5faf7368aa12b6a80910939fb19ad1214c728bae8d4d4ee24e",
       "storage": "local_only"
     },
     "pass2_lyrics_receipt": {
@@ -12,7 +12,7 @@
     },
     "published_mei": {
       "path": "02_hassler_cantiones_sacrae_final/no03_beatus_vir_corr.mei",
-      "sha256": "dcd631c643351a1a299dc5e95b88f3404af66be505c9e4e86d563abc9d96f00c",
+      "sha256": "33ac63c6a6cc251e9349fd7df2ac7d43b786efbdabbf545117f1c5c1ada42ac1",
       "storage": "tracked"
     },
     "stage0_manifest": {
@@ -5493,9 +5493,87 @@
       ],
       "target_scope": "work",
       "unit_id": "no03_beatus_vir"
+    },
+    {
+      "author": "ai_coordinator",
+      "classification": "confirmed",
+      "entry_id": "60e696ec-aca4-4e2a-944e-59761f68cb8f",
+      "measure_ids": [
+        "j1jdayud"
+      ],
+      "model_revision": null,
+      "ops": [
+        {
+          "note_id": "j1jdayud_s2_l1_n1",
+          "oct": 4,
+          "op": "set_pitch",
+          "pname": "e"
+        }
+      ],
+      "recorded_utc": "2026-12-31T14:01:50.958124Z",
+      "seq": 10,
+      "stage": "a3_optical_audit",
+      "supersedes": [],
+      "target_scope": "page",
+      "unit_id": "bsb00023111_00031"
+    },
+    {
+      "author": "finalize_work",
+      "classification": "work_level_ops",
+      "entry_id": "fd5ef110-8928-401a-93be-c4593f41cff3",
+      "measure_ids": [
+        "ja7a80z",
+        "l2usyjf"
+      ],
+      "model_revision": null,
+      "ops": [
+        {
+          "curvedir": "above",
+          "endid": "l2usyjf_s4_l1_n2",
+          "measure_id": "l2usyjf",
+          "op": "add_slur",
+          "staff_n": "4",
+          "startid": "l2usyjf_s4_l1_n1"
+        },
+        {
+          "label": "encoding-note",
+          "measure_id": "ja7a80z",
+          "op": "add_editorial_annot",
+          "plist": [
+            "ja7a80z"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining the cadential breve (4/2) with the terminal longa (dur=\"long\", no fermatas printed); marked metcon=\"false\"."
+        }
+      ],
+      "recorded_utc": "2026-12-31T14:02:44.103150Z",
+      "seq": 11,
+      "stage": "finalize",
+      "supersedes": [
+        "20de707c-5f4d-4d09-9f0c-2e1a2bede1f5"
+      ],
+      "target_scope": "work",
+      "unit_id": "no03_beatus_vir"
+    },
+    {
+      "author": "finalize_work",
+      "classification": "work_rest_fix",
+      "entry_id": "3805669d-5f6e-4927-8502-74994310b354",
+      "measure_ids": [],
+      "model_revision": null,
+      "ops": [],
+      "recorded_utc": "2026-12-31T14:02:44.113127Z",
+      "seq": 12,
+      "stage": "finalize",
+      "supersedes": [
+        "fd5ef110-8928-401a-93be-c4593f41cff3"
+      ],
+      "target_scope": "work",
+      "unit_id": "no03_beatus_vir"
     }
   ],
-  "ledger_head_sha256": "b6a247f718a405b118a24e4613dfaafc2ca83148ad0fdd6c377444726bc595d5",
+  "ledger_head_sha256": "806541342b6c8b443cd93d4e07b6245330b9411d57cf9169c17be57f6df878be",
   "legacy_gaps": [],
   "provenance_tier": "verified_replayable",
   "review": null,
@@ -5664,7 +5742,7 @@
         },
         "stage3_mei": {
           "path": "validation/runs/no03_beatus_vir/stage3/bsb00023111_00031_stage3.mei",
-          "sha256": "99b72bd37befe0227c6cd6fb33dbc7c497cbe708b34494d75b145c0dbe0e0d7c",
+          "sha256": "98eaa8f462d8769adcdd0af8fff5e0d448c0044dae808244644975333096c690",
           "storage": "local_only"
         },
         "stage3_ops": {

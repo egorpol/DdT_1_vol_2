@@ -28,7 +28,7 @@
          </editionStmt>
          <pubStmt>
             <publisher>CAMAT Corpus Editions</publisher>
-            <date isodate="2026-12-29">2026-12-29</date>
+            <date isodate="2026-12-31">2026-12-31</date>
             <identifier type="URI">https://github.com/egorpol/DdT_1_vol_2/blob/main/02_hassler_cantiones_sacrae_final/no03_beatus_vir_corr.mei</identifier>
             <availability>
                <useRestrict>MEI data released under <ref target="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</ref>.</useRestrict>
@@ -90,7 +90,7 @@
                <p>Initialized header from DdT 1 vol. 2 template.</p>
             </changeDesc>
          </change>
-         <change isodate="2026-12-29" resp="#resp.ai_loop">
+         <change isodate="2026-12-31" resp="#resp.ai_loop">
             <changeDesc>
                <p>Assembled DdT II No. 3 (pp. 10–12, BSB images 00030–00032) from Stage 2 closed-loop vision repair and Stage 3 independent visual audit.</p>
             </changeDesc>
@@ -2890,7 +2890,7 @@
                      </staff>
                      <staff xml:id="j1jdayud_s2_st1" n="2">
                         <layer xml:id="j1jdayud_s2_l1_ly1" n="1">
-                           <note xml:id="j1jdayud_s2_l1_n1" dur="4" oct="4" pname="f">
+                           <note xml:id="j1jdayud_s2_l1_n1" dur="4" oct="4" pname="e">
                               <verse n="1" xml:id="j1jdayud_s2_l1_n1_v1">
                                  <syl xml:id="j1jdayud_s2_l1_n1_v1_s1" wordpos="i" con="d">se</syl>
                               </verse>

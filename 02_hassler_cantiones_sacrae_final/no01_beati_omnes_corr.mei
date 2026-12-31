@@ -28,7 +28,7 @@
          </editionStmt>
          <pubStmt>
             <publisher>CAMAT Corpus Editions</publisher>
-            <date isodate="2026-12-29">2026-12-29</date>
+            <date isodate="2026-12-31">2026-12-31</date>
             <identifier type="URI">https://github.com/egorpol/DdT_1_vol_2/blob/main/02_hassler_cantiones_sacrae_final/no01_beati_omnes_corr.mei</identifier>
             <availability>
                <useRestrict>MEI data released under <ref target="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</ref>.</useRestrict>
@@ -90,7 +90,7 @@
                <p>Initialized header from DdT 1 vol. 2 template.</p>
             </changeDesc>
          </change>
-         <change isodate="2026-12-29" resp="#resp.ai_loop">
+         <change isodate="2026-12-31" resp="#resp.ai_loop">
             <changeDesc>
                <p>Assembled DdT II No. 1 (pp. 7–8, BSB images 00027–00028) from Stage 2 closed-loop vision repair and Stage 3 independent visual audit.</p>
             </changeDesc>
@@ -516,12 +516,12 @@
                      </staff>
                      <staff xml:id="stqeruv_s2_st1" n="2">
                         <layer xml:id="stqeruv_s2_l1_ly1" n="1">
-                           <note xml:id="stqeruv_s2_l1_n1" dur="4" oct="4" pname="b">
+                           <note xml:id="stqeruv_s2_l1_n1" dur="4" oct="4" pname="a">
                               <verse n="1" xml:id="stqeruv_s2_l1_n1_v1">
                                  <syl xml:id="stqeruv_s2_l1_n1_v1_s1" wordpos="i" con="d">Do</syl>
                               </verse>
                            </note>
-                           <note xml:id="stqeruv_s2_l1_n2" dur="4" oct="4" pname="a"/>
+                           <note xml:id="stqeruv_s2_l1_n2" dur="4" oct="4" pname="g"/>
                            <note xml:id="stqeruv_s2_l1_n3" dur="1" oct="4" pname="g"/>
                            <note xml:id="stqeruv_s2_l1_n4" dur="2" oct="4" pname="f">
                               <accid xml:id="stqeruv_s2_l1_a1" accid="s" func="edit" place="above"/>
@@ -1212,12 +1212,12 @@
                      </staff>
                      <staff xml:id="f1djnbgt_s2_st1" n="2">
                         <layer xml:id="f1djnbgt_s2_l1_ly1" n="1">
-                           <note xml:id="f1djnbgt_s2_l1_n1" dur="4" oct="4" pname="b">
+                           <note xml:id="f1djnbgt_s2_l1_n1" dur="4" oct="4" pname="a">
                               <verse n="1" xml:id="f1djnbgt_s2_l1_n1_v1">
                                  <syl xml:id="f1djnbgt_s2_l1_n1_v1_s1" wordpos="i" con="d">e</syl>
                               </verse>
                            </note>
-                           <note xml:id="f1djnbgt_s2_l1_n2" dur="4" oct="4" pname="a"/>
+                           <note xml:id="f1djnbgt_s2_l1_n2" dur="4" oct="4" pname="g"/>
                            <note xml:id="f1djnbgt_s2_l1_n3" dur="1" oct="4" pname="g"/>
                            <note xml:id="f1djnbgt_s2_l1_n4" dur="2" oct="4" pname="f">
                               <accid xml:id="f1djnbgt_s2_l1_a1" accid="s" func="edit" place="above"/>
@@ -3027,12 +3027,12 @@
                   <measure xml:id="sp1gdsq" n="47" facs="#zone_e8c14c05e1c2475eac">
                      <staff xml:id="b191woyj" n="1">
                         <layer xml:id="cwn0xox" n="1">
-                           <note xml:id="dcn2cyz" dur="4" oct="5" pname="e" stem.dir="down">
+                           <note xml:id="dcn2cyz" dur="4" oct="5" pname="d" stem.dir="down">
                               <verse n="1" xml:id="dcn2cyz_v1">
                                  <syl xml:id="dcn2cyz_v1_s1" wordpos="i" con="d">tu</syl>
                               </verse>
                            </note>
-                           <note xml:id="e1yxsxyh" dur="4" oct="5" pname="d" stem.dir="down"/>
+                           <note xml:id="e1yxsxyh" dur="4" oct="5" pname="c" stem.dir="down"/>
                            <note xml:id="fntiyar" dur="1" oct="5" pname="c" stem.visible="false"/>
                            <note xml:id="gamvi3t" dur="2" oct="4" pname="b" stem.dir="down"/>
                         </layer>

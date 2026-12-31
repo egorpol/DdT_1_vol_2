@@ -2,7 +2,7 @@
   "artifacts": {
     "ledger": {
       "path": "validation/runs/no07_dixit_maria_ad_angelum/stage3/editorial_ledger.jsonl",
-      "sha256": "09ed9b0ac121c3e81438f5555ad5e17d045300e3b948f08441ee111ad1e9570c",
+      "sha256": "7956459aaf27a2b164dff7488c1df7938ee253007a3d96c1c9ef5862cfd60b4f",
       "storage": "local_only"
     },
     "pass2_lyrics_receipt": {
@@ -12,7 +12,7 @@
     },
     "published_mei": {
       "path": "02_hassler_cantiones_sacrae_final/no07_dixit_maria_ad_angelum_corr.mei",
-      "sha256": "ff39144cc42288c4ce17fb9790f411c707abca61342717a762f7296873f93776",
+      "sha256": "20188cf5fefb69de1846aa88f042ecd419b83a6b8620083cb6498e5fdb795e17",
       "storage": "tracked"
     },
     "stage0_manifest": {
@@ -4741,9 +4741,78 @@
       ],
       "target_scope": "work",
       "unit_id": "no07_dixit_maria_ad_angelum"
+    },
+    {
+      "author": "ai_coordinator",
+      "classification": "confirmed",
+      "entry_id": "c28071fa-39c7-4930-b511-03c119461479",
+      "measure_ids": [
+        "sx5sy3b"
+      ],
+      "model_revision": null,
+      "ops": [
+        {
+          "note_id": "sx5sy3b_s3_l1_n4",
+          "oct": 3,
+          "op": "set_pitch",
+          "pname": "b"
+        }
+      ],
+      "recorded_utc": "2026-12-31T14:01:52.614709Z",
+      "seq": 6,
+      "stage": "a3_optical_audit",
+      "supersedes": [],
+      "target_scope": "page",
+      "unit_id": "bsb00023111_00040"
+    },
+    {
+      "author": "finalize_work",
+      "classification": "work_level_ops",
+      "entry_id": "6a99dea7-440a-480f-9a2e-710145376f12",
+      "measure_ids": [
+        "i1m36ly8"
+      ],
+      "model_revision": null,
+      "ops": [
+        {
+          "label": "encoding-note",
+          "measure_id": "i1m36ly8",
+          "op": "add_editorial_annot",
+          "plist": [
+            "i1m36ly8"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining the cadential breve (4/2) with the terminal longa (dur=\"long\", no fermatas printed); marked metcon=\"false\"."
+        }
+      ],
+      "recorded_utc": "2026-12-31T14:03:00.759397Z",
+      "seq": 7,
+      "stage": "finalize",
+      "supersedes": [
+        "10a22b67-4f3b-4498-aed2-a661a5b36452"
+      ],
+      "target_scope": "work",
+      "unit_id": "no07_dixit_maria_ad_angelum"
+    },
+    {
+      "author": "finalize_work",
+      "classification": "work_rest_fix",
+      "entry_id": "50d3fd6a-c591-4fa6-8b6e-dafb74cf2484",
+      "measure_ids": [],
+      "model_revision": null,
+      "ops": [],
+      "recorded_utc": "2026-12-31T14:03:00.768511Z",
+      "seq": 8,
+      "stage": "finalize",
+      "supersedes": [
+        "6a99dea7-440a-480f-9a2e-710145376f12"
+      ],
+      "target_scope": "work",
+      "unit_id": "no07_dixit_maria_ad_angelum"
     }
   ],
-  "ledger_head_sha256": "a565722f949c8a557e3cfd86f6da04cbe92e1bcc37c587e121edb822546056e0",
+  "ledger_head_sha256": "336366abec8a47dba638f3450c127fed4f640fe9082d476ef370bbdde7bc9fb1",
   "legacy_gaps": [],
   "provenance_tier": "verified_replayable",
   "review": null,
@@ -4926,7 +4995,7 @@
         },
         "stage3_mei": {
           "path": "validation/runs/no07_dixit_maria_ad_angelum/stage3/bsb00023111_00040_stage3.mei",
-          "sha256": "9d23b749a320ec44de12f750ca7a86b8840f2ec1d424306f9b135a174f43224d",
+          "sha256": "7ca6c79ae80f66f902adbe4794e31a430587a1580c5547d240a6e7958137a83d",
           "storage": "local_only"
         },
         "stage3_ops": {

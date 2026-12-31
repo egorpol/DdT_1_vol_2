@@ -17,9 +17,9 @@
     {
       "editorial_status": "ai-audited-pending-human-review",
       "file": "no01_beati_omnes.json",
-      "ledger_head_sha256": "decca32285971b51bfaf784342d442a0ac1eef6b78440cd8b263dabdf49e09c2",
+      "ledger_head_sha256": "123104a7f0f6a0a6cb1b7e805d9d26ec148db0befb9162cefe09ea753c454c82",
       "provenance_tier": "verified_replayable",
-      "sha256": "24faddc79033882423fa74eae877a23c1e1be23fedb04269c407a049da541e0e",
+      "sha256": "afed49563b43dcec68cc6bf413ef88f7d02f4bb5fe1ed400bf533693d0cb7432",
       "storage": "tracked",
       "unit_count": 2,
       "work_key": "no01_beati_omnes"
@@ -37,9 +37,9 @@
     {
       "editorial_status": "ai-audited-pending-human-review",
       "file": "no03_beatus_vir.json",
-      "ledger_head_sha256": "b6a247f718a405b118a24e4613dfaafc2ca83148ad0fdd6c377444726bc595d5",
+      "ledger_head_sha256": "806541342b6c8b443cd93d4e07b6245330b9411d57cf9169c17be57f6df878be",
       "provenance_tier": "verified_replayable",
-      "sha256": "682f7e823251d1f4e7b5d3f386a1bbed4b2f002065a6e1329b1ccdd9cb055ba0",
+      "sha256": "7bbd072815a742d16814c8fc8e0b349ee0755ce92019fa8b9a04e1a4fa6f9541",
       "storage": "tracked",
       "unit_count": 3,
       "work_key": "no03_beatus_vir"
@@ -77,9 +77,9 @@
     {
       "editorial_status": "ai-audited-pending-human-review",
       "file": "no07_dixit_maria_ad_angelum.json",
-      "ledger_head_sha256": "a565722f949c8a557e3cfd86f6da04cbe92e1bcc37c587e121edb822546056e0",
+      "ledger_head_sha256": "336366abec8a47dba638f3450c127fed4f640fe9082d476ef370bbdde7bc9fb1",
       "provenance_tier": "verified_replayable",
-      "sha256": "7e7fbc1e758ea527955331abdb518467402c1ef3145c59e3e38a72361a8ed7a0",
+      "sha256": "fdce106843d40a5e20473783561c40511fc2af0539abf7ba8f63d48b5a6a841f",
       "storage": "tracked",
       "unit_count": 2,
       "work_key": "no07_dixit_maria_ad_angelum"
@@ -87,9 +87,9 @@
     {
       "editorial_status": "ai-audited-pending-human-review",
       "file": "no08_tu_es_petrus.json",
-      "ledger_head_sha256": "3dc29a69e231fbae522dfd7477755669d7215a5ffdd288ae7fdcf03b7ba33185",
+      "ledger_head_sha256": "ac0dd8905ffb6a5431fffc9f9ca5b571b95de24e2d654faf1a9d37b267ac94b3",
       "provenance_tier": "verified_replayable",
-      "sha256": "6165e41146983a7625a7c40df519ea3ca0365b3ad9495e69f7e23cc993f73f78",
+      "sha256": "6cb9ca124c291fe83ba230f503ddcb0841a406b82dfa1378b5a109216999ed4f",
       "storage": "tracked",
       "unit_count": 2,
       "work_key": "no08_tu_es_petrus"
