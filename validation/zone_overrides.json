@@ -6,6 +6,16 @@
         "action": "delete",
         "note": "Delete 365px editorial monophonic Intonatio. header box (Magnificat anima mea Dominum, added by Gehrmann 1894 per kb_06, not by Hassler; documented in source-reading annot)."
       }
+    },
+    "bsb00023111_00056": {
+      "zone_7914e44e952e404e8c": {
+        "action": "delete",
+        "note": "Delete 358px left half of editorial monophonic Intonatio. header box (Magnificat, added by Gehrmann 1894 per kb_06, not by Hassler; documented in source-reading annot)."
+      },
+      "zone_0899476f06694195b9": {
+        "action": "delete",
+        "note": "Delete 407px right half of editorial monophonic Intonatio. header box (anima mea Dominum, added by Gehrmann 1894 per kb_06, not by Hassler; documented in source-reading annot)."
+      }
     }
   }
 }

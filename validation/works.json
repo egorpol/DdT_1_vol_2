@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "scope": "Assembled works in progress (14 of 48 numbered motets assembled yet); this list does not declare the directory release-ready.",
+  "scope": "Assembled works in progress (15 of 48 numbered motets assembled yet); this list does not declare the directory release-ready.",
   "release_version": null,
   "release_date": null,
   "immutable_git_ref": null,
@@ -301,6 +301,28 @@
       "printed_page_range": {
         "from": "33",
         "to": "35"
+      },
+      "primary_canvas_prefix": "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb00023111/canvas/",
+      "staff_roles": {
+        "1": "cantus",
+        "2": "altus",
+        "3": "tenor",
+        "4": "bassus"
+      },
+      "editorial_status": "ai-audited-pending-human-review",
+      "review": null,
+      "annotation_reviews": {}
+    },
+    {
+      "key": "no15_magnificat_8_toni",
+      "file": "02_hassler_cantiones_sacrae_final/no15_magnificat_8_toni_corr.mei",
+      "catalogue": "DdT II No. 15",
+      "consulted_sources": [
+        "src.ddt1894"
+      ],
+      "printed_page_range": {
+        "from": "36",
+        "to": "39"
       },
       "primary_canvas_prefix": "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb00023111/canvas/",
       "staff_roles": {

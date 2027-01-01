@@ -266,6 +266,25 @@
         "4": "bassus"
       },
       "title": "Magnificat, V toni"
+    },
+    {
+      "catalogue": "DdT II No. 15",
+      "composer": "Hans Leo Hassler",
+      "id": "no15_magnificat_8_toni",
+      "key": "no15_magnificat_8_toni",
+      "label": "Motet XV",
+      "pages": {
+        "from": "36",
+        "to": "39"
+      },
+      "readme_note": "4vv (C1/C3/C4/F4); Pass 1 music notation & Pass 2 Latin text underlay complete (94 bars, 1,129 syllables, 11 editorial musica ficta, 2 printed ligature slurs, 0 fermatas, 1 Kritische Bemerkung [kb_06])",
+      "staff_roles": {
+        "1": "cantus",
+        "2": "altus",
+        "3": "tenor",
+        "4": "bassus"
+      },
+      "title": "Magnificat, VIII toni"
     }
   ]
 }

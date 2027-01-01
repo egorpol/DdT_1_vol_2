@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "work_key": "no15_magnificat_8_toni",
+  "work_id": "no15_magnificat_8_toni",
+  "label": "Motet XV",
+  "composer": "Hans Leo Hassler",
+  "title": "Magnificat, VIII toni",
+  "catalogue": "DdT II No. 15",
+  "pages": [56, 57, 58, 59],
+  "printed_from": "36",
+  "printed_to": "39",
+  "stage2_dir": "validation/runs/no15_magnificat_8_toni/stage2",
+  "stage3_dir": "validation/runs/no15_magnificat_8_toni/stage3",
+  "staffgrp_symbol": "brace",
+  "staff_roles": {
+    "1": "cantus",
+    "2": "altus",
+    "3": "tenor",
+    "4": "bassus"
+  },
+  "consulted_sources": [
+    "src.ddt1894"
+  ],
+  "work_level_ops": [
+    {
+      "op": "delete_event",
+      "event_id": "ed23_sd1"
+    },
+    {
+      "op": "delete_event",
+      "event_id": "ed9_sd1"
+    },
+    {
+      "op": "delete_event",
+      "event_id": "p58_ed23_sd1"
+    },
+    {
+      "op": "delete_event",
+      "event_id": "p1ttrn01"
+    },
+    {
+      "op": "add_slur",
+      "measure_id": "u2ddx22",
+      "staff_n": "4",
+      "startid": "u2ddx22_s4_l1_n3",
+      "endid": "kmshz24_s4_l1_n1",
+      "curvedir": "above"
+    },
+    {
+      "op": "add_slur",
+      "measure_id": "j179gksv",
+      "staff_n": "3",
+      "startid": "oyoug9d",
+      "endid": "bqcdpeu",
+      "curvedir": "above"
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "va33v20",
+      "label": "source-reading",
+      "plist": [
+        "va33v20"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Kritischer Commentar (DdT 1894, XIV. Seite 33, allgemein, cross-referencing XV. Seite 36 und 39, kb_06): Die Magnificat-Intonation auf Seite 33 und das »Gloria patri« auf Seite 35 sind nicht von Hassler, sondern von uns zugesetzt. Dasselbe gilt auch von den Intonationen in XV, auf Seite 36 und 39. — Above System 1 on p. 36, Gehrmann inserts a 1-staff unmeasured plainsong box labeled 'Intonatio.' (C4 clef, no key signature, black chant notation): Ma-[g3-a3] gni-[g3-c4] fi-[c4] cat[c4] | a-[c4] ni-[c4] ma[c4] me-[b3] a[c4] Do-[a3] mi-[g3] num.[g3] ||. Because Gehrmann explicitly added this monophonic intonation, it is omitted from the 4-voice polyphonic CMN measure stream."
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "b12twvfu",
+      "label": "encoding-note",
+      "plist": [
+        "b12twvfu"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Merged internal verse-closing bar (Schlussabschnitt, end of 'Et exultavit', Gehrmann Vorwort p. VIII) combining the cadential breve (4/2) with the terminal longa (dur=\"long\", no fermatas printed) before right=\"dbl\"; marked metcon=\"false\". DdT 1894 prints a reminder cut-time sign (¢) at the opening of the following verse ('Quia fecit mihi magna', p. 37 m. 1), omitted as a redundant <scoreDef> since active meter remains 4/2 cut."
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "kmshz24",
+      "label": "encoding-note",
+      "plist": [
+        "kmshz24"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Merged internal verse-closing bar (Schlussabschnitt, end of 'Quia fecit', Gehrmann Vorwort p. VIII) combining the half-bar cadential semibreve with the terminal longa (dur=\"long\", no fermatas printed) before right=\"dbl\"; marked metcon=\"false\". DdT 1894 prints a reminder cut-time sign (¢) at the opening of the following verse ('Fecit potentiam', p. 37 m. 23), omitted as a redundant <scoreDef> since active meter remains 4/2 cut."
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "a1k0vs2q",
+      "label": "encoding-note",
+      "plist": [
+        "a1k0vs2q"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Merged internal verse-closing bar (Schlussabschnitt, end of 'Fecit potentiam', Gehrmann Vorwort p. VIII) combining the half-bar cadential semibreve with the terminal longa (dur=\"long\", no fermatas printed) before right=\"dbl\"; marked metcon=\"false\". DdT 1894 prints a reminder cut-time sign (¢) at the opening of the following verse ('Esurientes', p. 38 m. 9), omitted as a redundant <scoreDef> since active meter remains 4/2 cut."
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "sj3sh0g",
+      "label": "encoding-note",
+      "plist": [
+        "sj3sh0g"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Merged internal verse-closing bar (Schlussabschnitt, end of 'Esurientes', Gehrmann Vorwort p. VIII) combining the half-bar cadential semibreve (Altus beat-1 g4:4 printed as a cross-barline augmentation dot tied from p. 38 m. 20) with the terminal longa (dur=\"long\", no fermatas printed); marked metcon=\"false\". DdT 1894 closes this verse with a single barline (not double) followed by a reminder cut-time sign (¢) at the opening of 'Sicut locutus' (p. 38 m. 22), omitted as a redundant <scoreDef> since active meter remains 4/2 cut."
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "mhu08h8",
+      "label": "encoding-note",
+      "plist": [
+        "mhu08h8"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Merged internal verse-closing bar (Schlussabschnitt, end of 'Sicut locutus', Gehrmann Vorwort p. VIII) combining the cadential breve (4/2) with the terminal longa (dur=\"long\", no fermatas printed) before right=\"dbl\"; marked metcon=\"false\"."
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "qiszrse",
+      "label": "source-reading",
+      "plist": [
+        "qiszrse"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Kritischer Commentar (DdT 1894, XIV. Seite 33 / XV. Seite 39, kb_06): Between Systems 2 and 3 on p. 39, Gehrmann inserts a 1-staff unmeasured plainsong box labeled 'Intonatio.' (C4 clef, no key signature, black chant notation): Glo-[g3-a3-g3-c4] ri-[c4] a[c4] Pa-[c4] tri,[c4] et[c4] Fi-[c4] li-[c4] o,[c4] | et[c4] Spi-[b3] ri-[c4-d4] tu-[d4] i[d4] san-[c4-d4] cto.[c4] ||. Because Gehrmann explicitly added this monophonic intonation ('nicht von Hassler, sondern von uns zugesetzt'), it is omitted from the 4-voice polyphonic CMN measure stream. DdT 1894 prints a reminder cut-time sign (¢) at the opening of 'Sicut erat' (p. 39 m. 9), omitted as a redundant <scoreDef> since active meter remains 4/2 cut."
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "wtfg3i9",
+      "label": "encoding-note",
+      "plist": [
+        "wtfg3i9"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Merged final bar (Schlussabschnitt, end of 'Sicut erat', Gehrmann Vorwort p. VIII) combining the half-bar cadential semibreve with the terminal longa (dur=\"long\", no fermatas printed) before right=\"end\"; marked metcon=\"false\"."
+    }
+  ],
+  "readme_note": "4vv (C1/C3/C4/F4); Pass 1 music notation & Pass 2 Latin text underlay complete (94 bars, 1,129 syllables, 11 editorial musica ficta, 2 printed ligature slurs, 0 fermatas, 1 Kritische Bemerkung [kb_06])"
+}
