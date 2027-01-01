@@ -2,7 +2,7 @@
   "artifacts": {
     "ledger": {
       "path": "validation/runs/no15_magnificat_8_toni/stage3/editorial_ledger.jsonl",
-      "sha256": "662d206746bede0045a0ce0c698d89defe06d8f1464577c757d4407afdd6ebc5",
+      "sha256": "1175cc9c6200e9a96cbd781f328532e773f1a3ca4f9cf387793945e49b44839a",
       "storage": "local_only"
     },
     "pass2_lyrics_receipt": {
@@ -12,7 +12,7 @@
     },
     "published_mei": {
       "path": "02_hassler_cantiones_sacrae_final/no15_magnificat_8_toni_corr.mei",
-      "sha256": "9cd9a1fd958b66d7ce02cf8e5eba30224778a27b7037eeff4d339f91f7641189",
+      "sha256": "b99832623b4fcf41f53c443c4e7566803d10b240dcbf47c8d72dcaf8bb9e0002",
       "storage": "tracked"
     },
     "stage0_manifest": {
@@ -9447,9 +9447,349 @@
       ],
       "target_scope": "work",
       "unit_id": "no15_magnificat_8_toni"
+    },
+    {
+      "author": "finalize_work",
+      "classification": "work_level_ops",
+      "entry_id": "29daf72e-6d73-4a9b-b0ca-3f4cbfb027fe",
+      "measure_ids": [
+        "a1k0vs2q",
+        "b12twvfu",
+        "j179gksv",
+        "kmshz24",
+        "mhu08h8",
+        "p1kasipc",
+        "qiszrse",
+        "sj3sh0g",
+        "u2ddx22",
+        "va33v20",
+        "wtfg3i9",
+        "zrg9zg1"
+      ],
+      "model_revision": null,
+      "ops": [
+        {
+          "event_id": "b86ujzz",
+          "op": "delete_event"
+        },
+        {
+          "event_id": "ed23_sd1",
+          "op": "delete_event"
+        },
+        {
+          "event_id": "ed9_sd1",
+          "op": "delete_event"
+        },
+        {
+          "event_id": "p58_ed23_sd1",
+          "op": "delete_event"
+        },
+        {
+          "event_id": "p1ttrn01",
+          "op": "delete_event"
+        },
+        {
+          "curvedir": "above",
+          "endid": "kmshz24_s4_l1_n1",
+          "measure_id": "u2ddx22",
+          "op": "add_slur",
+          "staff_n": "4",
+          "startid": "u2ddx22_s4_l1_n3"
+        },
+        {
+          "curvedir": "above",
+          "endid": "bqcdpeu",
+          "measure_id": "j179gksv",
+          "op": "add_slur",
+          "staff_n": "3",
+          "startid": "oyoug9d"
+        },
+        {
+          "label": "source-reading",
+          "measure_id": "va33v20",
+          "op": "add_editorial_annot",
+          "plist": [
+            "va33v20"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Kritischer Commentar (DdT 1894, XIV. Seite 33, allgemein, cross-referencing XV. Seite 36 und 39, kb_06): Die Magnificat-Intonation auf Seite 33 und das »Gloria patri« auf Seite 35 sind nicht von Hassler, sondern von uns zugesetzt. Dasselbe gilt auch von den Intonationen in XV, auf Seite 36 und 39. — Above System 1 on p. 36, Gehrmann inserts a 1-staff unmeasured plainsong box labeled 'Intonatio.' (C4 clef, no key signature, black chant notation): Ma-[g3-a3] gni-[g3-c4] fi-[c4] cat[c4] | a-[c4] ni-[c4] ma[c4] me-[b3] a[c4] Do-[a3] mi-[g3] num.[g3] ||. Because Gehrmann explicitly added this monophonic intonation, it is omitted from the 4-voice polyphonic CMN measure stream."
+        },
+        {
+          "label": "encoding-note",
+          "measure_id": "b12twvfu",
+          "op": "add_editorial_annot",
+          "plist": [
+            "b12twvfu"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Merged internal verse-closing bar (Schlussabschnitt, end of 'Et exultavit', Gehrmann Vorwort p. VIII) combining the cadential breve (4/2) with the terminal longa (dur=\"long\", no fermatas printed) before right=\"dbl\"; marked metcon=\"false\". DdT 1894 prints a reminder cut-time sign (¢) at the opening of the following verse ('Quia fecit mihi magna', p. 37 m. 1), omitted as a redundant <scoreDef> since active meter remains 4/2 cut."
+        },
+        {
+          "label": "encoding-note",
+          "measure_id": "kmshz24",
+          "op": "add_editorial_annot",
+          "plist": [
+            "kmshz24"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Merged internal verse-closing bar (Schlussabschnitt, end of 'Quia fecit', Gehrmann Vorwort p. VIII) combining the half-bar cadential semibreve with the terminal longa (dur=\"long\", no fermatas printed) before right=\"dbl\"; marked metcon=\"false\". DdT 1894 prints a reminder cut-time sign (¢) at the opening of the following verse ('Fecit potentiam', p. 37 m. 23), omitted as a redundant <scoreDef> since active meter remains 4/2 cut."
+        },
+        {
+          "label": "encoding-note",
+          "measure_id": "a1k0vs2q",
+          "op": "add_editorial_annot",
+          "plist": [
+            "a1k0vs2q"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Merged internal verse-closing bar (Schlussabschnitt, end of 'Fecit potentiam', Gehrmann Vorwort p. VIII) combining the half-bar cadential semibreve with the terminal longa (dur=\"long\", no fermatas printed) before right=\"dbl\"; marked metcon=\"false\". DdT 1894 prints a reminder cut-time sign (¢) at the opening of the following verse ('Esurientes', p. 38 m. 9), omitted as a redundant <scoreDef> since active meter remains 4/2 cut."
+        },
+        {
+          "label": "encoding-note",
+          "measure_id": "sj3sh0g",
+          "op": "add_editorial_annot",
+          "plist": [
+            "sj3sh0g"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Merged internal verse-closing bar (Schlussabschnitt, end of 'Esurientes', Gehrmann Vorwort p. VIII) combining the half-bar cadential semibreve (Altus beat-1 g4:4 printed as a cross-barline augmentation dot tied from p. 38 m. 20) with the terminal longa (dur=\"long\", no fermatas printed); marked metcon=\"false\". DdT 1894 closes this verse with a single barline (not double) followed by a reminder cut-time sign (¢) at the opening of 'Sicut locutus' (p. 38 m. 22), omitted as a redundant <scoreDef> since active meter remains 4/2 cut."
+        },
+        {
+          "label": "encoding-note",
+          "measure_id": "mhu08h8",
+          "op": "add_editorial_annot",
+          "plist": [
+            "mhu08h8"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Merged internal verse-closing bar (Schlussabschnitt, end of 'Sicut locutus', Gehrmann Vorwort p. VIII) combining the cadential breve (4/2) with the terminal longa (dur=\"long\", no fermatas printed) before right=\"dbl\"; marked metcon=\"false\"."
+        },
+        {
+          "label": "source-reading",
+          "measure_id": "qiszrse",
+          "op": "add_editorial_annot",
+          "plist": [
+            "qiszrse"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Kritischer Commentar (DdT 1894, XIV. Seite 33 / XV. Seite 39, kb_06): Between Systems 2 and 3 on p. 39, Gehrmann inserts a 1-staff unmeasured plainsong box labeled 'Intonatio.' (C4 clef, no key signature, black chant notation): Glo-[g3-a3-g3-c4] ri-[c4] a[c4] Pa-[c4] tri,[c4] et[c4] Fi-[c4] li-[c4] o,[c4] | et[c4] Spi-[b3] ri-[c4-d4] tu-[d4] i[d4] san-[c4-d4] cto.[c4] ||. Because Gehrmann explicitly added this monophonic intonation ('nicht von Hassler, sondern von uns zugesetzt'), it is omitted from the 4-voice polyphonic CMN measure stream. DdT 1894 prints a reminder cut-time sign (¢) at the opening of 'Sicut erat' (p. 39 m. 9), omitted as a redundant <scoreDef> since active meter remains 4/2 cut."
+        },
+        {
+          "label": "encoding-note",
+          "measure_id": "wtfg3i9",
+          "op": "add_editorial_annot",
+          "plist": [
+            "wtfg3i9"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Merged final bar (Schlussabschnitt, end of 'Sicut erat', Gehrmann Vorwort p. VIII) combining the half-bar cadential semibreve with the terminal longa (dur=\"long\", no fermatas printed) before right=\"end\"; marked metcon=\"false\"."
+        }
+      ],
+      "recorded_utc": "2027-01-01T12:39:58.757367Z",
+      "seq": 8,
+      "stage": "finalize",
+      "supersedes": [
+        "71bfc4e3-b81d-4b35-b5b1-518b4bb6075d"
+      ],
+      "target_scope": "work",
+      "unit_id": "no15_magnificat_8_toni"
+    },
+    {
+      "author": "finalize_work",
+      "classification": "work_rest_fix",
+      "entry_id": "e881be0e-74d1-43ff-a3fb-3bbbdcebc619",
+      "measure_ids": [],
+      "model_revision": null,
+      "ops": [],
+      "recorded_utc": "2027-01-01T12:39:58.768409Z",
+      "seq": 9,
+      "stage": "finalize",
+      "supersedes": [
+        "29daf72e-6d73-4a9b-b0ca-3f4cbfb027fe"
+      ],
+      "target_scope": "work",
+      "unit_id": "no15_magnificat_8_toni"
+    },
+    {
+      "author": "finalize_work",
+      "classification": "work_level_ops",
+      "entry_id": "e6a038ef-f901-415d-a1f7-4ece9a88cfb9",
+      "measure_ids": [
+        "a1k0vs2q",
+        "b12twvfu",
+        "j179gksv",
+        "kmshz24",
+        "mhu08h8",
+        "p1kasipc",
+        "qiszrse",
+        "sj3sh0g",
+        "u2ddx22",
+        "va33v20",
+        "wtfg3i9",
+        "zrg9zg1"
+      ],
+      "model_revision": null,
+      "ops": [
+        {
+          "event_id": "ed23_sd1",
+          "op": "delete_event"
+        },
+        {
+          "event_id": "ed9_sd1",
+          "op": "delete_event"
+        },
+        {
+          "event_id": "p58_ed23_sd1",
+          "op": "delete_event"
+        },
+        {
+          "event_id": "p1ttrn01",
+          "op": "delete_event"
+        },
+        {
+          "curvedir": "above",
+          "endid": "kmshz24_s4_l1_n1",
+          "measure_id": "u2ddx22",
+          "op": "add_slur",
+          "staff_n": "4",
+          "startid": "u2ddx22_s4_l1_n3"
+        },
+        {
+          "curvedir": "above",
+          "endid": "bqcdpeu",
+          "measure_id": "j179gksv",
+          "op": "add_slur",
+          "staff_n": "3",
+          "startid": "oyoug9d"
+        },
+        {
+          "label": "source-reading",
+          "measure_id": "va33v20",
+          "op": "add_editorial_annot",
+          "plist": [
+            "va33v20"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Kritischer Commentar (DdT 1894, XIV. Seite 33, allgemein, cross-referencing XV. Seite 36 und 39, kb_06): Die Magnificat-Intonation auf Seite 33 und das »Gloria patri« auf Seite 35 sind nicht von Hassler, sondern von uns zugesetzt. Dasselbe gilt auch von den Intonationen in XV, auf Seite 36 und 39. — Above System 1 on p. 36, Gehrmann inserts a 1-staff unmeasured plainsong box labeled 'Intonatio.' (C4 clef, no key signature, black chant notation): Ma-[g3-a3] gni-[g3-c4] fi-[c4] cat[c4] | a-[c4] ni-[c4] ma[c4] me-[b3] a[c4] Do-[a3] mi-[g3] num.[g3] ||. Because Gehrmann explicitly added this monophonic intonation, it is omitted from the 4-voice polyphonic CMN measure stream."
+        },
+        {
+          "label": "encoding-note",
+          "measure_id": "b12twvfu",
+          "op": "add_editorial_annot",
+          "plist": [
+            "b12twvfu"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Merged internal verse-closing bar (Schlussabschnitt, end of 'Et exultavit', Gehrmann Vorwort p. VIII) combining the cadential breve (4/2) with the terminal longa (dur=\"long\", no fermatas printed) before right=\"dbl\"; marked metcon=\"false\". DdT 1894 prints a reminder cut-time sign (¢) at the opening of the following verse ('Quia fecit mihi magna', p. 37 m. 1), omitted as a redundant <scoreDef> since active meter remains 4/2 cut."
+        },
+        {
+          "label": "encoding-note",
+          "measure_id": "kmshz24",
+          "op": "add_editorial_annot",
+          "plist": [
+            "kmshz24"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Merged internal verse-closing bar (Schlussabschnitt, end of 'Quia fecit', Gehrmann Vorwort p. VIII) combining the half-bar cadential semibreve with the terminal longa (dur=\"long\", no fermatas printed) before right=\"dbl\"; marked metcon=\"false\". DdT 1894 prints a reminder cut-time sign (¢) at the opening of the following verse ('Fecit potentiam', p. 37 m. 23), omitted as a redundant <scoreDef> since active meter remains 4/2 cut."
+        },
+        {
+          "label": "encoding-note",
+          "measure_id": "a1k0vs2q",
+          "op": "add_editorial_annot",
+          "plist": [
+            "a1k0vs2q"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Merged internal verse-closing bar (Schlussabschnitt, end of 'Fecit potentiam', Gehrmann Vorwort p. VIII) combining the half-bar cadential semibreve with the terminal longa (dur=\"long\", no fermatas printed) before right=\"dbl\"; marked metcon=\"false\". DdT 1894 prints a reminder cut-time sign (¢) at the opening of the following verse ('Esurientes', p. 38 m. 9), omitted as a redundant <scoreDef> since active meter remains 4/2 cut."
+        },
+        {
+          "label": "encoding-note",
+          "measure_id": "sj3sh0g",
+          "op": "add_editorial_annot",
+          "plist": [
+            "sj3sh0g"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Merged internal verse-closing bar (Schlussabschnitt, end of 'Esurientes', Gehrmann Vorwort p. VIII) combining the half-bar cadential semibreve (Altus beat-1 g4:4 printed as a cross-barline augmentation dot tied from p. 38 m. 20) with the terminal longa (dur=\"long\", no fermatas printed); marked metcon=\"false\". DdT 1894 closes this verse with a single barline (not double) followed by a reminder cut-time sign (¢) at the opening of 'Sicut locutus' (p. 38 m. 22), omitted as a redundant <scoreDef> since active meter remains 4/2 cut."
+        },
+        {
+          "label": "encoding-note",
+          "measure_id": "mhu08h8",
+          "op": "add_editorial_annot",
+          "plist": [
+            "mhu08h8"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Merged internal verse-closing bar (Schlussabschnitt, end of 'Sicut locutus', Gehrmann Vorwort p. VIII) combining the cadential breve (4/2) with the terminal longa (dur=\"long\", no fermatas printed) before right=\"dbl\"; marked metcon=\"false\"."
+        },
+        {
+          "label": "source-reading",
+          "measure_id": "qiszrse",
+          "op": "add_editorial_annot",
+          "plist": [
+            "qiszrse"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Kritischer Commentar (DdT 1894, XIV. Seite 33 / XV. Seite 39, kb_06): Between Systems 2 and 3 on p. 39, Gehrmann inserts a 1-staff unmeasured plainsong box labeled 'Intonatio.' (C4 clef, no key signature, black chant notation): Glo-[g3-a3-g3-c4] ri-[c4] a[c4] Pa-[c4] tri,[c4] et[c4] Fi-[c4] li-[c4] o,[c4] | et[c4] Spi-[b3] ri-[c4-d4] tu-[d4] i[d4] san-[c4-d4] cto.[c4] ||. Because Gehrmann explicitly added this monophonic intonation ('nicht von Hassler, sondern von uns zugesetzt'), it is omitted from the 4-voice polyphonic CMN measure stream. DdT 1894 prints a reminder cut-time sign (¢) at the opening of 'Sicut erat' (p. 39 m. 9), omitted as a redundant <scoreDef> since active meter remains 4/2 cut."
+        },
+        {
+          "label": "encoding-note",
+          "measure_id": "wtfg3i9",
+          "op": "add_editorial_annot",
+          "plist": [
+            "wtfg3i9"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Merged final bar (Schlussabschnitt, end of 'Sicut erat', Gehrmann Vorwort p. VIII) combining the half-bar cadential semibreve with the terminal longa (dur=\"long\", no fermatas printed) before right=\"end\"; marked metcon=\"false\"."
+        },
+        {
+          "event_id": "b86ujzz",
+          "op": "delete_event"
+        }
+      ],
+      "recorded_utc": "2027-01-01T12:46:06.155960Z",
+      "seq": 10,
+      "stage": "finalize",
+      "supersedes": [
+        "e881be0e-74d1-43ff-a3fb-3bbbdcebc619"
+      ],
+      "target_scope": "work",
+      "unit_id": "no15_magnificat_8_toni"
+    },
+    {
+      "author": "finalize_work",
+      "classification": "work_rest_fix",
+      "entry_id": "7ab87920-7499-430e-aaca-e58007e35bff",
+      "measure_ids": [],
+      "model_revision": null,
+      "ops": [],
+      "recorded_utc": "2027-01-01T12:46:06.171249Z",
+      "seq": 11,
+      "stage": "finalize",
+      "supersedes": [
+        "e6a038ef-f901-415d-a1f7-4ece9a88cfb9"
+      ],
+      "target_scope": "work",
+      "unit_id": "no15_magnificat_8_toni"
     }
   ],
-  "ledger_head_sha256": "72a0b3e1091e4d0cf44b570d529eb0adf646bf1beea494f311db2cd1eb64634b",
+  "ledger_head_sha256": "ade8d3d153a74b77912a66ab68d87c878a85147e7d2f3bd2d5b5906a926a29e7",
   "legacy_gaps": [],
   "provenance_tier": "verified_replayable",
   "review": null,

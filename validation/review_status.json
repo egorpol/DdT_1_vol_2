@@ -1782,14 +1782,14 @@
       "granularity": "none",
       "has_pending_edits": false,
       "has_stale_targets": false,
-      "header_text": "Human review status: ai-audited; acceptance unreviewed; granularity none; manual bars 0/94; systems 0/19; music_sha256=212d3a4a2e43.",
+      "header_text": "Human review status: ai-audited; acceptance unreviewed; granularity none; manual bars 0/94; systems 0/19; music_sha256=24cfc8ea1201.",
       "issues_count": 0,
       "key": "no15_magnificat_8_toni",
       "legacy_work_hash_bound": false,
-      "measure_targets_sha256": "79eec0917b53aba0b23c0f6619abceb0b374c914a6d23cb2545e319f3e6ae5f0",
+      "measure_targets_sha256": "e435a9c6daaf83ccb03cc7683c435693949dc96024dd5af9d8043f84dbcdf108",
       "median_seconds_per_bar": null,
-      "mei_sha256": "9cd9a1fd958b66d7ce02cf8e5eba30224778a27b7037eeff4d339f91f7641189",
-      "music_sha256": "212d3a4a2e4362d223b929173242f155175016eb8f0046e613afecb0adf7b0d8",
+      "mei_sha256": "b99832623b4fcf41f53c443c4e7566803d10b240dcbf47c8d72dcaf8bb9e0002",
+      "music_sha256": "24cfc8ea1201607cadd44e892be9298415437cba85d72ec5b5fc31db0235c24c",
       "pages": [
         {
           "acceptance_state": "unreviewed",
@@ -1807,7 +1807,7 @@
           "issues": [],
           "issues_count": 0,
           "legacy_work_hash_bound": false,
-          "measure_targets_sha256": "8319fbe5e2de998112ead5da58bf34a52964aad0d1431a0a00d0dd82f913828a",
+          "measure_targets_sha256": "43f9ba798918194e09f569be01029baefe063465452a29ef6d1e7b92ce448171",
           "median_seconds_per_bar": null,
           "pending_edits_count": 0,
           "printed_page": 36,
@@ -1821,7 +1821,7 @@
           "surface_index": 1,
           "system_target_hashes": {
             "1": "f68a7cfc574696d2d12e075f73e61518c7561fbcf0b88cb3518ed971ee72e5d2",
-            "2": "67ae97a5af04e64af5f50c9193822d73d6a86d9a5c1f64c2a50400a61a903e05",
+            "2": "ec6f61a4774eace69c678528897b6e319b5cd05a48dbe85e99d538127ff92af3",
             "3": "9bb5c0e14bf12f0bfcd9ebfe2dfe13d28b713d5ed73c0bf61793db33b8bb7c7d",
             "4": "b658758585ee7e8341c1b5cabd4806e4003de8e279cd2484b4d6c81a00a4f9e1"
           },

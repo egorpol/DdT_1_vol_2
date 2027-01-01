@@ -38,7 +38,11 @@ _NEGATED_TIE_RE = re.compile(
     r"\b(?:none|untied|no\s+(?:(?:incoming|outgoing|visible|cross.page)\s+)*ties?\b"
     r"|not\s+(?:visibly\s+)?tied\b|ties?\s+(?:not\s+visible|absent))\b", re.I,
 )
-_STRAY_CONTROL_TAGS = ("dir", "dynam", "fermata", "artic", "hairpin")
+_STRAY_CONTROL_TAGS = (
+    "dir", "dynam", "fermata", "artic", "hairpin",
+    "harm", "tempo", "trill", "mordent", "turn", "ornam",
+    "arpeg", "pedal", "fing", "octave", "repeatMark",
+)
 _SYSTEM_HEADING_RE = re.compile(r"^## System (\d+)\b([^\n]*)$", re.M)
 _MEASURE_HEADING_RE = re.compile(r"^### m\.([^\s(]+)\s*\(`([^`]+)`[^\n]*$", re.M)
 

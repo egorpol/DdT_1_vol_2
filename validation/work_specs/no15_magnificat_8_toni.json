@@ -141,6 +141,10 @@
       "resp": "#resp.ai_loop",
       "source": "#src.ddt1894",
       "text": "Merged final bar (Schlussabschnitt, end of 'Sicut erat', Gehrmann Vorwort p. VIII) combining the half-bar cadential semibreve with the terminal longa (dur=\"long\", no fermatas printed) before right=\"end\"; marked metcon=\"false\"."
+    },
+    {
+      "op": "delete_event",
+      "event_id": "b86ujzz"
     }
   ],
   "readme_note": "4vv (C1/C3/C4/F4); Pass 1 music notation & Pass 2 Latin text underlay complete (94 bars, 1,129 syllables, 11 editorial musica ficta, 2 printed ligature slurs, 0 fermatas, 1 Kritische Bemerkung [kb_06])"

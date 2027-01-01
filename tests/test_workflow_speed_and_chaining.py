@@ -367,6 +367,50 @@ def test_initialize_apply_stage3_units_idempotent_and_hygiene_scan(tmp_path: Pat
     assert hygiene["position_flags_total"] == 1
 
 
+def test_scan_stage3_hygiene_detects_harm_and_other_omr_controls(tmp_path: Path):
+    stage2 = tmp_path / "stage2"
+    stage3 = tmp_path / "stage3"
+    stage2.mkdir()
+    stage3.mkdir()
+    uid = "bsb00023111_00056"
+    extra_ctrls = "\n".join([
+        '<harm xml:id="b86ujzz" staff="1" tstamp="2.75">E</harm>',
+        '<pedal xml:id="ped1" staff="1" tstamp="1" dir="up"/>',
+        '<trill xml:id="tr1" staff="1" startid="#n1"/>',
+        '<mordent xml:id="mo1" staff="1" startid="#n1"/>',
+        '<turn xml:id="tu1" staff="1" startid="#n1"/>',
+        '<ornam xml:id="or1" staff="1" startid="#n1"/>',
+        '<arpeg xml:id="ar1" plist="#n1"/>',
+        '<fing xml:id="fi1" staff="1" startid="#n1">2</fing>',
+        '<tempo xml:id="te1" staff="1" tstamp="1">Allegro</tempo>',
+        '<octave xml:id="oc1" staff="1" tstamp="1" dis="8" dis.place="above"/>',
+        '<repeatMark xml:id="rm1" staff="1" tstamp="1" func="segno"/>',
+        '<slur xml:id="sl1" staff="1" startid="#n1" endid="#n1"/>',
+        '<tie xml:id="ti1" staff="1" startid="#n1" endid="#n1"/>',
+        '<annot xml:id="an1" plist="#m1">editorial note</annot>',
+    ])
+    (stage3 / f"{uid}_stage3.mei").write_text(
+        _minimal_page_mei(measure_id="m1", measure_n="12", note_id="n1", pname="a", octv="4", extra_ctrl=extra_ctrls),
+        encoding="utf-8",
+    )
+    hygiene = scan_stage3_hygiene(unit_ids=[uid], stage2_dir=stage2, stage3_dir=stage3)
+    found = hygiene["stray_controls_by_unit"][uid]
+    assert hygiene["stray_controls_total"] == 11
+    assert hygiene["slur_counts_by_unit"][uid] == 1
+    assert {item["tag"] for item in found} == {
+        "harm", "pedal", "trill", "mordent", "turn", "ornam",
+        "arpeg", "fing", "tempo", "octave", "repeatMark",
+    }
+    harm_item = next(item for item in found if item["tag"] == "harm")
+    assert harm_item == {
+        "measure_n": "12",
+        "measure_id": "m1",
+        "tag": "harm",
+        "xml_id": "b86ujzz",
+        "text": "E",
+    }
+
+
 def test_run_subworkflow_script_executes_top_level_await(tmp_path: Path):
     script = tmp_path / "mini_wf.py"
     script.write_text(

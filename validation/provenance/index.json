@@ -157,9 +157,9 @@
     {
       "editorial_status": "ai-audited-pending-human-review",
       "file": "no15_magnificat_8_toni.json",
-      "ledger_head_sha256": "72a0b3e1091e4d0cf44b570d529eb0adf646bf1beea494f311db2cd1eb64634b",
+      "ledger_head_sha256": "ade8d3d153a74b77912a66ab68d87c878a85147e7d2f3bd2d5b5906a926a29e7",
       "provenance_tier": "verified_replayable",
-      "sha256": "e6babd99927b9a2f5d15295993fcc912962a887cfdbb85bb1a8dc9b8f1f157d3",
+      "sha256": "feed550ba77614200769a4701b44efa1fef9b8663cdd4cdd5af2fa77efd58842",
       "storage": "tracked",
       "unit_count": 4,
       "work_key": "no15_magnificat_8_toni"
