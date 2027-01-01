@@ -1,4 +1,11 @@
 {
   "format_version": 1,
-  "pages": {}
+  "pages": {
+    "bsb00023111_00053": {
+      "zone_c5fae2509863439baf": {
+        "action": "delete",
+        "note": "Delete 365px editorial monophonic Intonatio. header box (Magnificat anima mea Dominum, added by Gehrmann 1894 per kb_06, not by Hassler; documented in source-reading annot)."
+      }
+    }
+  }
 }

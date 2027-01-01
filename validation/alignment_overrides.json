@@ -1730,6 +1730,452 @@
           "raw_measure_n": "27"
         }
       ]
+    },
+    "bsb00023111_00053": {
+      "note": "Verified against bsb00023111_00053.jpg (Motet XIV p. 33, 23 printed 4vv bars across 4 systems [4,6,7,6]): dropped raw m. 1 (Intonatio. editorial plainsong box added by Gehrmann per kb_06, zone_c5fae2509863439baf deleted in zone_overrides.json), dropped leading raw scoreDef (lav0wge) and repeated same-meter 4/2:cut scoreDef before m. 8 (i1dldbqj, Quia fecit), corrected opening clefs from G2/G2/G2/C4 to C1/C2/C3/F3, and dropped bogus inline F4 clef a7xjjw8 in raw m. 11 (post-alignment m. 10).",
+      "opening_clefs": {
+        "1": "C1",
+        "2": "C2",
+        "3": "C3",
+        "4": "F3"
+      },
+      "drop_inline_clefs": [
+        "a7xjjw8"
+      ],
+      "drop_leading_scoredefs": true,
+      "drop_scoredefs_before": [
+        "8"
+      ],
+      "allow_drop_closing_barlines": true,
+      "drop_raw_measures": [
+        "1"
+      ],
+      "zone_alignments": [
+        {
+          "zone_id": "zone_404807bb46af43e0a8",
+          "op": "match",
+          "raw_measure_n": "2"
+        },
+        {
+          "zone_id": "zone_42290e0c9bba4bb3a7",
+          "op": "match",
+          "raw_measure_n": "3"
+        },
+        {
+          "zone_id": "zone_4300922ccc1045288e",
+          "op": "match",
+          "raw_measure_n": "4"
+        },
+        {
+          "zone_id": "zone_fdc04c44b9de4b2881",
+          "op": "match",
+          "raw_measure_n": "5"
+        },
+        {
+          "zone_id": "zone_6767243e9e934fe99c",
+          "op": "match",
+          "raw_measure_n": "6"
+        },
+        {
+          "zone_id": "zone_d44c8b01d196452f95",
+          "op": "match",
+          "raw_measure_n": "7"
+        },
+        {
+          "zone_id": "zone_1994e7af9f2441f3bc",
+          "op": "match",
+          "raw_measure_n": "8"
+        },
+        {
+          "zone_id": "zone_5a6864d2fc154bb79b",
+          "op": "match",
+          "raw_measure_n": "9"
+        },
+        {
+          "zone_id": "zone_1b00d22430574136ae",
+          "op": "match",
+          "raw_measure_n": "10"
+        },
+        {
+          "zone_id": "zone_98907f1bbd8b47cfa2",
+          "op": "match",
+          "raw_measure_n": "11"
+        },
+        {
+          "zone_id": "zone_bb60def6d93440ca94",
+          "op": "match",
+          "raw_measure_n": "12"
+        },
+        {
+          "zone_id": "zone_85694eb04bda40d197",
+          "op": "match",
+          "raw_measure_n": "13"
+        },
+        {
+          "zone_id": "zone_25b77474ad004f8bac",
+          "op": "match",
+          "raw_measure_n": "14"
+        },
+        {
+          "zone_id": "zone_1bf8527a0afe43059a",
+          "op": "match",
+          "raw_measure_n": "15"
+        },
+        {
+          "zone_id": "zone_b0b804fc7e224082a6",
+          "op": "match",
+          "raw_measure_n": "16"
+        },
+        {
+          "zone_id": "zone_2f50ba41de614789af",
+          "op": "match",
+          "raw_measure_n": "17"
+        },
+        {
+          "zone_id": "zone_b6d0e833ed534aa097",
+          "op": "match",
+          "raw_measure_n": "18"
+        },
+        {
+          "zone_id": "zone_63e7561a88b242079f",
+          "op": "match",
+          "raw_measure_n": "19"
+        },
+        {
+          "zone_id": "zone_a410b85f8c764f7482",
+          "op": "match",
+          "raw_measure_n": "20"
+        },
+        {
+          "zone_id": "zone_76ebb6480b24415fb5",
+          "op": "match",
+          "raw_measure_n": "21"
+        },
+        {
+          "zone_id": "zone_2b7fb7bdc4094097ab",
+          "op": "match",
+          "raw_measure_n": "22"
+        },
+        {
+          "zone_id": "zone_24263476ed354f6996",
+          "op": "match",
+          "raw_measure_n": "23"
+        },
+        {
+          "zone_id": "zone_afb0db2512924f3094",
+          "op": "match",
+          "raw_measure_n": "24"
+        }
+      ]
+    },
+    "bsb00023111_00054": {
+      "note": "Verified against bsb00023111_00054.jpg (Motet XIV p. 34, 30 printed 4vv bars across 5 systems [5,5,5,7,8]): raw OMR split Sys 2 Bar 5 into raw mm. 10-11 (keep 10, drop split fragment 11 with bogus right=dbl and inline F4 clef v1kqm676), dropped repeated same-meter 4/2:cut scoreDef before post-alignment m. 14 (fzfybad, Esurientes), corrected opening clefs from G2/C2/C3/G2 to C1/C2/C3/F3, and dropped bogus inline clefs hdrc47t (raw m. 5), aw1zch8 (raw m. 16), and p1lffywa (raw m. 23).",
+      "opening_clefs": {
+        "1": "C1",
+        "2": "C2",
+        "3": "C3",
+        "4": "F3"
+      },
+      "drop_inline_clefs": [
+        "hdrc47t",
+        "aw1zch8",
+        "p1lffywa"
+      ],
+      "drop_scoredefs_before": [
+        "14"
+      ],
+      "allow_drop_closing_barlines": true,
+      "drop_raw_measures": [
+        "11"
+      ],
+      "zone_alignments": [
+        {
+          "zone_id": "zone_1d45400cb51a4d8f9d",
+          "op": "match",
+          "raw_measure_n": "1"
+        },
+        {
+          "zone_id": "zone_7aadd9ce8efb4cd2a3",
+          "op": "match",
+          "raw_measure_n": "2"
+        },
+        {
+          "zone_id": "zone_6acc9106fa684e48aa",
+          "op": "match",
+          "raw_measure_n": "3"
+        },
+        {
+          "zone_id": "zone_7bce99c53a054cbd84",
+          "op": "match",
+          "raw_measure_n": "4"
+        },
+        {
+          "zone_id": "zone_c35ee21861284fa0be",
+          "op": "match",
+          "raw_measure_n": "5"
+        },
+        {
+          "zone_id": "zone_c528b169145b4efaac",
+          "op": "match",
+          "raw_measure_n": "6"
+        },
+        {
+          "zone_id": "zone_6527ac1ef1e442edac",
+          "op": "match",
+          "raw_measure_n": "7"
+        },
+        {
+          "zone_id": "zone_b73d837b57514e54a8",
+          "op": "match",
+          "raw_measure_n": "8"
+        },
+        {
+          "zone_id": "zone_02d9e74f528b46d1a3",
+          "op": "match",
+          "raw_measure_n": "9"
+        },
+        {
+          "zone_id": "zone_a9ac562ccd2e40c3b1",
+          "op": "match",
+          "raw_measure_n": "10"
+        },
+        {
+          "zone_id": "zone_691160991518443f83",
+          "op": "match",
+          "raw_measure_n": "12"
+        },
+        {
+          "zone_id": "zone_885bfbb478304a9a8f",
+          "op": "match",
+          "raw_measure_n": "13"
+        },
+        {
+          "zone_id": "zone_258ab444a9054e19a4",
+          "op": "match",
+          "raw_measure_n": "14"
+        },
+        {
+          "zone_id": "zone_a5a914ff2c7f41b4bd",
+          "op": "match",
+          "raw_measure_n": "15"
+        },
+        {
+          "zone_id": "zone_05aefa3e32f04ece9a",
+          "op": "match",
+          "raw_measure_n": "16"
+        },
+        {
+          "zone_id": "zone_c2543f944dee41f3a9",
+          "op": "match",
+          "raw_measure_n": "17"
+        },
+        {
+          "zone_id": "zone_e311f465f6cb4b3b98",
+          "op": "match",
+          "raw_measure_n": "18"
+        },
+        {
+          "zone_id": "zone_9847f3e28a6641cbaf",
+          "op": "match",
+          "raw_measure_n": "19"
+        },
+        {
+          "zone_id": "zone_0269384792d943a2a1",
+          "op": "match",
+          "raw_measure_n": "20"
+        },
+        {
+          "zone_id": "zone_2012a34797c14d51ab",
+          "op": "match",
+          "raw_measure_n": "21"
+        },
+        {
+          "zone_id": "zone_c6e8954d38734adb97",
+          "op": "match",
+          "raw_measure_n": "22"
+        },
+        {
+          "zone_id": "zone_c8082f99efc84689a6",
+          "op": "match",
+          "raw_measure_n": "23"
+        },
+        {
+          "zone_id": "zone_62cd4029fdf4435fad",
+          "op": "match",
+          "raw_measure_n": "24"
+        },
+        {
+          "zone_id": "zone_67f741e093b64ca0b9",
+          "op": "match",
+          "raw_measure_n": "25"
+        },
+        {
+          "zone_id": "zone_2bccc1b6eb4f47d8be",
+          "op": "match",
+          "raw_measure_n": "26"
+        },
+        {
+          "zone_id": "zone_ac2208b36ab1462a80",
+          "op": "match",
+          "raw_measure_n": "27"
+        },
+        {
+          "zone_id": "zone_6f6f96af9248421d98",
+          "op": "match",
+          "raw_measure_n": "28"
+        },
+        {
+          "zone_id": "zone_3371f0a5887f46d4a1",
+          "op": "match",
+          "raw_measure_n": "29"
+        },
+        {
+          "zone_id": "zone_902aef82c8ef4fa4b7",
+          "op": "match",
+          "raw_measure_n": "30"
+        },
+        {
+          "zone_id": "zone_d93924b51fc6461bb9",
+          "op": "match",
+          "raw_measure_n": "31"
+        }
+      ]
+    },
+    "bsb00023111_00055": {
+      "note": "Verified against bsb00023111_00055.jpg (Motet XIV p. 35, 23 printed 4vv bars across 5 systems [5,5,5,4,4]): dropped raw mm. 11-13 (Gloria Patri editorial monophonic Intonatio. added by Gehrmann per kb_06, no facsimile zones) and empty phantom raw m. 17 (h1t5dbgw); preserved genuine meter change 6/1 -> 4/2:cut scoreDef t72aa4x before post-alignment m. 11 (Sicut erat), corrected opening clefs from G2/C2/C3/F4 to C1/C2/C3/F3, and dropped bogus inline G2 clef d1iqsdsp in raw m. 5.",
+      "opening_clefs": {
+        "1": "C1",
+        "2": "C2",
+        "3": "C3",
+        "4": "F3"
+      },
+      "drop_inline_clefs": [
+        "d1iqsdsp"
+      ],
+      "allow_drop_closing_barlines": true,
+      "drop_raw_measures": [
+        "11",
+        "12",
+        "13",
+        "17"
+      ],
+      "zone_alignments": [
+        {
+          "zone_id": "zone_2da625838db048f492",
+          "op": "match",
+          "raw_measure_n": "1"
+        },
+        {
+          "zone_id": "zone_fbd7172bba104c4cbc",
+          "op": "match",
+          "raw_measure_n": "2"
+        },
+        {
+          "zone_id": "zone_0585bb5cf046449b88",
+          "op": "match",
+          "raw_measure_n": "3"
+        },
+        {
+          "zone_id": "zone_09ece7f5f8bd46e4aa",
+          "op": "match",
+          "raw_measure_n": "4"
+        },
+        {
+          "zone_id": "zone_dfe462187da64815b4",
+          "op": "match",
+          "raw_measure_n": "5"
+        },
+        {
+          "zone_id": "zone_d2f835cdccc34678a2",
+          "op": "match",
+          "raw_measure_n": "6"
+        },
+        {
+          "zone_id": "zone_7091492c1ed4474a9e",
+          "op": "match",
+          "raw_measure_n": "7"
+        },
+        {
+          "zone_id": "zone_78a9fffc68264439a8",
+          "op": "match",
+          "raw_measure_n": "8"
+        },
+        {
+          "zone_id": "zone_0680ad648a924211bf",
+          "op": "match",
+          "raw_measure_n": "9"
+        },
+        {
+          "zone_id": "zone_94cc9592de8140c789",
+          "op": "match",
+          "raw_measure_n": "10"
+        },
+        {
+          "zone_id": "zone_29e76a86b19b42c2b4",
+          "op": "match",
+          "raw_measure_n": "14"
+        },
+        {
+          "zone_id": "zone_18f63598858b4273bb",
+          "op": "match",
+          "raw_measure_n": "15"
+        },
+        {
+          "zone_id": "zone_9a6ef22da3b1412193",
+          "op": "match",
+          "raw_measure_n": "16"
+        },
+        {
+          "zone_id": "zone_61ffaced295d49bfae",
+          "op": "match",
+          "raw_measure_n": "18"
+        },
+        {
+          "zone_id": "zone_55449b4494be4741b6",
+          "op": "match",
+          "raw_measure_n": "19"
+        },
+        {
+          "zone_id": "zone_c8d9bdbbd2ac48199a",
+          "op": "match",
+          "raw_measure_n": "20"
+        },
+        {
+          "zone_id": "zone_a5890c2d2c7641a093",
+          "op": "match",
+          "raw_measure_n": "21"
+        },
+        {
+          "zone_id": "zone_ef4fe96e9f3a4b8d97",
+          "op": "match",
+          "raw_measure_n": "22"
+        },
+        {
+          "zone_id": "zone_c35bc80df248422d82",
+          "op": "match",
+          "raw_measure_n": "23"
+        },
+        {
+          "zone_id": "zone_cda6177bce3548879b",
+          "op": "match",
+          "raw_measure_n": "24"
+        },
+        {
+          "zone_id": "zone_17ac7ec9b7154b16b7",
+          "op": "match",
+          "raw_measure_n": "25"
+        },
+        {
+          "zone_id": "zone_5f8ed9ef167245eda9",
+          "op": "match",
+          "raw_measure_n": "26"
+        },
+        {
+          "zone_id": "zone_1276f1169036467ea3",
+          "op": "match",
+          "raw_measure_n": "27"
+        }
+      ]
     }
   }
 }

@@ -502,7 +502,7 @@ def test_band_two_exact_corpus_detects_cyclic_and_reverse_shifts():
     for path in sorted(CORPUS.glob("*_facs_zones.mei")):
         stem = path.name.removesuffix("_facs_zones.mei")
         ann = s0.page_zone_source(CORPUS, stem)
-        zones, _ = s0.load_annotation_zones(ann, stem)
+        zones, _ = s0.load_annotation_zones(ann, stem, zone_overrides={})
         systems, _ = s0.cluster_zones_into_systems(zones, stage0=load_edition_config(ROOT).stage0)
         root = ET.parse(path).getroot()
         sec = root.find(f".//{MEI}section")

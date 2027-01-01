@@ -2,7 +2,7 @@
   "artifacts": {
     "works_manifest": {
       "path": "validation/works.json",
-      "sha256": "ebd1c038d33ba902a83a4c0dbed2e852019bbe89b7392d9e6e366517c4712a49",
+      "sha256": "230a7130a53ae65cc1aef19278cb784bf3ad0614434de09ae6681495c00a9fdc",
       "storage": "tracked"
     }
   },
@@ -11,8 +11,8 @@
   "corrected_work_count": 0,
   "legacy_gap_counts": {},
   "schema_version": 1,
-  "unit_count": 27,
-  "work_count": 13,
+  "unit_count": 30,
+  "work_count": 14,
   "works": [
     {
       "editorial_status": "ai-audited-pending-human-review",
@@ -143,6 +143,16 @@
       "storage": "tracked",
       "unit_count": 2,
       "work_key": "no13_quia_vidisti_me_thoma"
+    },
+    {
+      "editorial_status": "ai-audited-pending-human-review",
+      "file": "no14_magnificat_5_toni.json",
+      "ledger_head_sha256": "b757dea06f1c856242ebb0d053302f8fb17597ab60e596ca5bb3b69f6a50be20",
+      "provenance_tier": "verified_replayable",
+      "sha256": "3284cc975f7c1ce9eb7fc882a477fe31e358bf6a69ec62017f21d4df5f433ec3",
+      "storage": "tracked",
+      "unit_count": 3,
+      "work_key": "no14_magnificat_5_toni"
     }
   ]
 }
