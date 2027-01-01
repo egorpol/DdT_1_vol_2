@@ -2,7 +2,7 @@
   "artifacts": {
     "works_manifest": {
       "path": "validation/works.json",
-      "sha256": "0328b36b2bc3a6c621edd2739ca8bf05142c41e1a255df0a30b0686cce7a7870",
+      "sha256": "aa30415d3e410c88b1c71932634d78e50d7ec04f5c750a225c3d838d8d327ace",
       "storage": "tracked"
     }
   },
@@ -11,8 +11,8 @@
   "corrected_work_count": 0,
   "legacy_gap_counts": {},
   "schema_version": 1,
-  "unit_count": 41,
-  "work_count": 17,
+  "unit_count": 44,
+  "work_count": 18,
   "works": [
     {
       "editorial_status": "ai-audited-pending-human-review",
@@ -183,6 +183,16 @@
       "storage": "tracked",
       "unit_count": 4,
       "work_key": "no17_nisi_dominus_aedificaverit"
+    },
+    {
+      "editorial_status": "ai-audited-pending-human-review",
+      "file": "no18_cum_dederit_dilectis_suis.json",
+      "ledger_head_sha256": "46455b336ec771d524adb262e42db280eb72fb84d1a6a680a6e89d2b29032814",
+      "provenance_tier": "verified_replayable",
+      "sha256": "d75072261072fd4f2eb7bad7615e49994f9f707e2500594166b028819e4b0f3c",
+      "storage": "tracked",
+      "unit_count": 3,
+      "work_key": "no18_cum_dederit_dilectis_suis"
     }
   ]
 }

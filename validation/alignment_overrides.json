@@ -2766,6 +2766,205 @@
         "4": "C4",
         "5": "F4"
       }
+    },
+    "bsb00023111_00065_s2-3": {
+      "note": "Verified against bsb00023111_00065.jpg (Motet XVIII Cum dederit dilectis suis, Secunda pars, shared p. 45 Systems 2-3, 16 printed 5vv bars [8,8], mm. 8-23, keySig 0, 4/2 cut): corrected Staff 1 opening clef from C2 to C1 (full score C1/C3/C4/C4/F4).",
+      "opening_clefs": {
+        "1": "C1",
+        "2": "C3",
+        "3": "C4",
+        "4": "C4",
+        "5": "F4"
+      }
+    },
+    "bsb00023111_00066": {
+      "note": "Verified 1:1 exact alignment against bsb00023111_00066.jpg (Motet XVIII Cum dederit dilectis suis, p. 46, 32 printed 5vv bars across 4 systems [8,8,8,8], keySig 0, 4/2 cut; bogus OMR right=\"dbl\" on raw m. 7 tripped exact_closing_barline_misaligned): exact 32-zone/32-measure correspondence; corrected Staff 1 opening clef from G2 to C1 (full score C1/C3/C4/C4/F4) and dropped bogus inline C2 clef i12xd57y in m. 8.",
+      "opening_clefs": {
+        "1": "C1",
+        "2": "C3",
+        "3": "C4",
+        "4": "C4",
+        "5": "F4"
+      },
+      "drop_inline_clefs": [
+        "i12xd57y"
+      ],
+      "drop_raw_measures": [],
+      "zone_alignments": [
+        {
+          "zone_id": "zone_555632d1b3e14389b5",
+          "op": "match",
+          "raw_measure_n": "1"
+        },
+        {
+          "zone_id": "zone_b861401256f14592a4",
+          "op": "match",
+          "raw_measure_n": "2"
+        },
+        {
+          "zone_id": "zone_758611d1e433409d82",
+          "op": "match",
+          "raw_measure_n": "3"
+        },
+        {
+          "zone_id": "zone_38b29f6b51c14aa8b6",
+          "op": "match",
+          "raw_measure_n": "4"
+        },
+        {
+          "zone_id": "zone_e769bbc6b4874640bb",
+          "op": "match",
+          "raw_measure_n": "5"
+        },
+        {
+          "zone_id": "zone_b9ce4289b452423988",
+          "op": "match",
+          "raw_measure_n": "6"
+        },
+        {
+          "zone_id": "zone_eb23cb66383b4685aa",
+          "op": "match",
+          "raw_measure_n": "7"
+        },
+        {
+          "zone_id": "zone_afcce37373274d909b",
+          "op": "match",
+          "raw_measure_n": "8"
+        },
+        {
+          "zone_id": "zone_67d185e1a38e40f5ac",
+          "op": "match",
+          "raw_measure_n": "9"
+        },
+        {
+          "zone_id": "zone_9114eb5c0a0149b2b4",
+          "op": "match",
+          "raw_measure_n": "10"
+        },
+        {
+          "zone_id": "zone_0541f8e727964c4285",
+          "op": "match",
+          "raw_measure_n": "11"
+        },
+        {
+          "zone_id": "zone_80bf1d1fa1ad409898",
+          "op": "match",
+          "raw_measure_n": "12"
+        },
+        {
+          "zone_id": "zone_f29a8da1cbc84dfaa8",
+          "op": "match",
+          "raw_measure_n": "13"
+        },
+        {
+          "zone_id": "zone_22e407610a814640a2",
+          "op": "match",
+          "raw_measure_n": "14"
+        },
+        {
+          "zone_id": "zone_1883b521798c4c01af",
+          "op": "match",
+          "raw_measure_n": "15"
+        },
+        {
+          "zone_id": "zone_ebe29d12ad4f40998a",
+          "op": "match",
+          "raw_measure_n": "16"
+        },
+        {
+          "zone_id": "zone_85a8c1f0d79046e791",
+          "op": "match",
+          "raw_measure_n": "17"
+        },
+        {
+          "zone_id": "zone_0264405876d444129b",
+          "op": "match",
+          "raw_measure_n": "18"
+        },
+        {
+          "zone_id": "zone_8d1e9ac6827b4a4ca7",
+          "op": "match",
+          "raw_measure_n": "19"
+        },
+        {
+          "zone_id": "zone_93bf6152a293413699",
+          "op": "match",
+          "raw_measure_n": "20"
+        },
+        {
+          "zone_id": "zone_94b89c3b04a9466f93",
+          "op": "match",
+          "raw_measure_n": "21"
+        },
+        {
+          "zone_id": "zone_5cf30d825e4f4d7b92",
+          "op": "match",
+          "raw_measure_n": "22"
+        },
+        {
+          "zone_id": "zone_f7351d2e57f849b8bf",
+          "op": "match",
+          "raw_measure_n": "23"
+        },
+        {
+          "zone_id": "zone_077a3f03114b4518a1",
+          "op": "match",
+          "raw_measure_n": "24"
+        },
+        {
+          "zone_id": "zone_fe74e99a7de34d4da3",
+          "op": "match",
+          "raw_measure_n": "25"
+        },
+        {
+          "zone_id": "zone_ba0b20145f424a00a4",
+          "op": "match",
+          "raw_measure_n": "26"
+        },
+        {
+          "zone_id": "zone_3ff55c2834ff4a77b9",
+          "op": "match",
+          "raw_measure_n": "27"
+        },
+        {
+          "zone_id": "zone_3c2ac19c60804bc1a6",
+          "op": "match",
+          "raw_measure_n": "28"
+        },
+        {
+          "zone_id": "zone_7fb14c5b0d7d47a295",
+          "op": "match",
+          "raw_measure_n": "29"
+        },
+        {
+          "zone_id": "zone_840761373e4b44e1a4",
+          "op": "match",
+          "raw_measure_n": "30"
+        },
+        {
+          "zone_id": "zone_9746e4366e224a2991",
+          "op": "match",
+          "raw_measure_n": "31"
+        },
+        {
+          "zone_id": "zone_904ebbe026a94226bd",
+          "op": "match",
+          "raw_measure_n": "32"
+        }
+      ]
+    },
+    "bsb00023111_00067": {
+      "note": "Verified against bsb00023111_00067.jpg (Motet XVIII Cum dederit dilectis suis, p. 47, 29 printed 5vv bars across 4 systems [8,7,7,7], keySig 0, 4/2 cut): exact 29-zone/29-measure alignment; corrected Staff 1 opening clef from G2 to C1 (full score C1/C3/C4/C4/F4) and dropped bogus inline C2 clef k13w1x8e in m. 15.",
+      "opening_clefs": {
+        "1": "C1",
+        "2": "C3",
+        "3": "C4",
+        "4": "C4",
+        "5": "F4"
+      },
+      "drop_inline_clefs": [
+        "k13w1x8e"
+      ]
     }
   }
 }

@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "work_key": "no18_cum_dederit_dilectis_suis",
+  "work_id": "no18_cum_dederit_dilectis_suis",
+  "label": "Motet XVIII",
+  "composer": "Hans Leo Hassler",
+  "title": "Cum dederit dilectis suis (Secunda pars)",
+  "catalogue": "DdT II No. 18",
+  "pages": [65, 66, 67],
+  "page_slices": {
+    "65": {
+      "unit_id": "bsb00023111_00065_s2-3",
+      "systems": [2, 3],
+      "from_measure": 8,
+      "to_measure": 23
+    }
+  },
+  "printed_from": "45",
+  "printed_to": "47",
+  "stage2_dir": "validation/runs/no18_cum_dederit_dilectis_suis/stage2",
+  "stage3_dir": "validation/runs/no18_cum_dederit_dilectis_suis/stage3",
+  "staffgrp_symbol": "brace",
+  "staff_roles": {
+    "1": "cantus",
+    "2": "altus",
+    "3": "tenor_1",
+    "4": "tenor_2",
+    "5": "bassus"
+  },
+  "consulted_sources": [
+    "src.ddt1894"
+  ],
+  "versus_headings": {
+    "65:8": "Secunda pars."
+  },
+  "work_level_ops": [
+    {
+      "op": "delete_event",
+      "event_id": "c35rxgb"
+    },
+    {
+      "op": "delete_event",
+      "event_id": "krjasrj"
+    },
+    {
+      "op": "update_editorial_annot",
+      "annot_id": "annot_kb_09",
+      "label": "source-reading",
+      "plist": [
+        "kyyc0nr_s3_l1_n4"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Kritischer Commentar (DdT 1894, XVIII. Seite 46, Syst. 2, Abschn. 7, kb_09): XVIII. Seite 46, Syst. 2, Abschn. 7. Die 4. Note im 1. Tenor heisst in beiden Ausgaben fälschlich d. — DdT 1894 prints Gehrmann's emended e3:4 (kyyc0nr_s3_l1_n4, melisma on '-git-') in Tenor 1."
+    },
+    {
+      "op": "update_editorial_annot",
+      "annot_id": "kb_10",
+      "label": "source-reading",
+      "plist": [
+        "uo81dzb"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Kritischer Commentar (DdT 1894, XVIII. Seite 47, Syst. 2, Abschn. 2, kb_10): XVIII. Seite 47, Syst. 2, Abschn. 2. Die 1. Note im 2. Tenor heisst in beiden Ausgaben h. Analog dem Alt in Syst. 1, Abschn. 6 muss es aber ein d' sein. — DdT 1894 prints Gehrmann's emended d4:4 (uo81dzb, 'i-') in Tenor 2."
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "o1n0xrjs",
+      "label": "source-reading",
+      "plist": [
+        "o1n0xrjs_s3_l1_n3"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Kritischer Commentar (DdT 1894, V. Seite 16 / XVIII. Seite 47, Syst. 3, Abschn. 2, kb_02): XVIII. Seite 47, Syst. 3, Abschn. 2. Die 2. Note im 1. Tenor ist in der Ausgabe von 1607 zu einer Semiminima verdruckt. — DdT 1894 prints this note (2nd printed note in Abschn. 2 after the beat-1 post-barline augmentation dot ~b3:2) correctly as a half note (minima): Tenor 1 c4:2 (o1n0xrjs_s3_l1_n3, '-que-')."
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "i1ecd3x1",
+      "label": "source-reading",
+      "plist": [
+        "i1ecd3x1_s4_l1_n3",
+        "xmjs48q_s4_l1_n1"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "DdT 1894 (XVIII. Seite 46, Syst. 1 Abschn. 8 -> Syst. 2 Abschn. 1) prints a curved arc across the system break in Tenor 2 from e4:1 ('ven-') to d4:1 (untexted continuation before '-tris,'). Because e4 and d4 are distinct, harmonically required pitches, the printed arc is encoded as a cross-system descending two-semibreve ligature <slur> (parallel to p. 46 m. 26->27 Bassus f3:1->e3:1 and m. 30 Tenor 1 f4:1->e4:1) rather than a <tie>."
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "mblb7eq",
+      "label": "source-reading",
+      "plist": [
+        "mblb7eq_s3_l1_n1"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "DdT 1894 (XVIII. Seite 47, Syst. 1, Abschn. 8) leaves the post-barline augmentation dot unprinted on beat 1 of Tenor 1 (~e3:2, continuing m. 7 beat 3-4 e3:1 'de-' before beat-2 g3:2 'si-'), whereas Altus, Tenor 2, and Bassus all print matching post-barline dots and align 'si-' on beat 2; encoded as tied continuation ~e3:2 to preserve meter and vertical alignment."
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "m9xfxjh",
+      "label": "encoding-note",
+      "plist": [
+        "m9xfxjh"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining an 8-quarter cadential bar with terminal longas (dur=\"long\", no printed fermatas) in all five voices before right=\"end\"; marked metcon=\"false\"."
+    }
+  ],
+  "readme_note": "5vv (C1/C3/C4/C4/F4); Pass 1 music notation & Pass 2 Latin text underlay complete (77 bars, 754 syllables, 12 editorial musica ficta, 64 ties [2 cross-page], 5 printed ligature slurs, 0 fermatas, 3 Kritische Bemerkungen [kb_02, kb_09, kb_10], shared p. 45 slice s2-3)"
+}
