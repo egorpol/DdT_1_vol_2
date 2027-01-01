@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "work_key": "no16_ecce_quam_bonum",
+  "work_id": "no16_ecce_quam_bonum",
+  "label": "Motet XVI",
+  "composer": "Hans Leo Hassler",
+  "title": "Ecce quam bonum",
+  "catalogue": "DdT II No. 16",
+  "pages": [60, 61, 62],
+  "page_slices": {
+    "62": {
+      "unit_id": "bsb00023111_00062_s1-2",
+      "systems": [1, 2],
+      "from_measure": 1,
+      "to_measure": 9
+    }
+  },
+  "printed_from": "40",
+  "printed_to": "42",
+  "stage2_dir": "validation/runs/no16_ecce_quam_bonum/stage2",
+  "stage3_dir": "validation/runs/no16_ecce_quam_bonum/stage3",
+  "staffgrp_symbol": "brace",
+  "staff_roles": {
+    "1": "cantus",
+    "2": "mezzosopran",
+    "3": "altus",
+    "4": "tenor",
+    "5": "bassus"
+  },
+  "consulted_sources": [
+    "src.ddt1894"
+  ],
+  "work_level_ops": [
+    {
+      "op": "delete_event",
+      "event_id": "rkzvbt2"
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "ydjhbsx",
+      "label": "source-reading",
+      "plist": [
+        "ydjhbsx_s4_l1_n3",
+        "ydjhbsx_s5_l1_n6"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Kritischer Commentar (DdT 1894, V. Seite 16 / XVI. Seite 41, Syst. 3, Abschn. 4, kb_02): XVI. Seite 41, Syst. 3, Abschn. 4. Die 3. Note im Tenor ist in der Ausgabe von 1607 zu einer Semiminima verdruckt, dasselbe gilt von der letzten Bassnote in demselben Abschnitt. — DdT 1894 prints both notes correctly as half notes (minimae): Tenor f3:2 (ydjhbsx_s4_l1_n3, '-tem') and Bassus g2:2 (ydjhbsx_s5_l1_n6, 'Zi-')."
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "q9xhtz",
+      "label": "encoding-note",
+      "plist": [
+        "q9xhtz"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining a 12-quarter plagal coda ('usque in seculum.') in Cantus, Altus, and Bassus over sustained terminal longas (dur=\"long\", no fermatas printed) entering on beat 1 in Mezzosopran (f4:long) and Tenor (f3:long) and resolving to terminal longas in all five voices before right=\"end\"; marked metcon=\"false\"."
+    }
+  ],
+  "readme_note": "5vv (C1/C2/C3/C4/F4); Pass 1 music notation & Pass 2 Latin text underlay complete (41 bars, 854 syllables, 2 editorial musica ficta, 14 ties, 0 fermatas, 1 Kritische Bemerkung [kb_02], shared p. 42 slice s1-2)"
+}

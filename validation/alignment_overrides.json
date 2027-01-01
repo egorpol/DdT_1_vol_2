@@ -2476,6 +2476,132 @@
           "raw_measure_n": "25"
         }
       ]
+    },
+    "bsb00023111_00060": {
+      "note": "Verified against bsb00023111_00060.jpg (Motet XVI Ecce quam bonum, p. 40, 14 printed 5vv bars across 3 systems [4,5,5], keySig 1f, 4/2 cut): exact 14-zone/14-measure alignment; corrected Staff 1 opening clef from G2 to C1 (full score C1/C2/C3/C4/F4) and dropped bogus inline C2 clef x1h0qkrg in m. 4.",
+      "opening_clefs": {
+        "1": "C1",
+        "2": "C2",
+        "3": "C3",
+        "4": "C4",
+        "5": "F4"
+      },
+      "drop_inline_clefs": [
+        "x1h0qkrg"
+      ]
+    },
+    "bsb00023111_00061": {
+      "note": "Verified against bsb00023111_00061.jpg (Motet XVI Ecce quam bonum, p. 41, 18 printed 5vv bars across 4 systems [4,5,4,5], keySig 1f, 4/2 cut): exact 18-zone/18-measure alignment; corrected Staff 1 opening clef from G2 to C1 (full score C1/C2/C3/C4/F4) and dropped bogus inline C2 clef qwgoox3 in m. 4.",
+      "opening_clefs": {
+        "1": "C1",
+        "2": "C2",
+        "3": "C3",
+        "4": "C4",
+        "5": "F4"
+      },
+      "drop_inline_clefs": [
+        "qwgoox3"
+      ]
+    },
+    "bsb00023111_00062": {
+      "note": "Verified 1:1 exact alignment against bsb00023111_00062.jpg (shared p. 42: Systems 1-2 Motet XVI mm. 1-9 [5,4], System 3 Motet XVII mm. 10-16 [7], exact 16-zone/16-measure correspondence).",
+      "drop_raw_measures": [],
+      "zone_alignments": [
+        {
+          "zone_id": "zone_9ff4d319b50843c8ab",
+          "op": "match",
+          "raw_measure_n": "1"
+        },
+        {
+          "zone_id": "zone_141baec2b75b4e77bb",
+          "op": "match",
+          "raw_measure_n": "2"
+        },
+        {
+          "zone_id": "zone_663361ee34574aa081",
+          "op": "match",
+          "raw_measure_n": "3"
+        },
+        {
+          "zone_id": "zone_42203c6202da4b29ac",
+          "op": "match",
+          "raw_measure_n": "4"
+        },
+        {
+          "zone_id": "zone_8d983569351b49f39b",
+          "op": "match",
+          "raw_measure_n": "5"
+        },
+        {
+          "zone_id": "zone_1018c34f99e24cc3b9",
+          "op": "match",
+          "raw_measure_n": "6"
+        },
+        {
+          "zone_id": "zone_9070716505cc42a19c",
+          "op": "match",
+          "raw_measure_n": "7"
+        },
+        {
+          "zone_id": "zone_f0959048ced64fa3a8",
+          "op": "match",
+          "raw_measure_n": "8"
+        },
+        {
+          "zone_id": "zone_bccbde535fd043ab8f",
+          "op": "match",
+          "raw_measure_n": "9"
+        },
+        {
+          "zone_id": "zone_f0516523b2534510be",
+          "op": "match",
+          "raw_measure_n": "10"
+        },
+        {
+          "zone_id": "zone_89392c56a4c049e6ad",
+          "op": "match",
+          "raw_measure_n": "11"
+        },
+        {
+          "zone_id": "zone_d84380945080480983",
+          "op": "match",
+          "raw_measure_n": "12"
+        },
+        {
+          "zone_id": "zone_b5de6ac47e0a44dfb9",
+          "op": "match",
+          "raw_measure_n": "13"
+        },
+        {
+          "zone_id": "zone_5d909eb42c114219a6",
+          "op": "match",
+          "raw_measure_n": "14"
+        },
+        {
+          "zone_id": "zone_9115ac9af0d24255a0",
+          "op": "match",
+          "raw_measure_n": "15"
+        },
+        {
+          "zone_id": "zone_b91606e3e2fe47ffab",
+          "op": "match",
+          "raw_measure_n": "16"
+        }
+      ]
+    },
+    "bsb00023111_00062_s1-2": {
+      "note": "Verified against bsb00023111_00062.jpg (Motet XVI Ecce quam bonum, shared p. 42 Systems 1-2, 9 printed 5vv bars [5,4], keySig 1f, 4/2 cut): corrected Staff 1 opening clef from G2 to C1 (full score C1/C2/C3/C4/F4) and dropped bogus inline C3/C4 clefs nrtgy24 and y16xkxtr in final m. 9.",
+      "opening_clefs": {
+        "1": "C1",
+        "2": "C2",
+        "3": "C3",
+        "4": "C4",
+        "5": "F4"
+      },
+      "drop_inline_clefs": [
+        "nrtgy24",
+        "y16xkxtr"
+      ]
     }
   }
 }

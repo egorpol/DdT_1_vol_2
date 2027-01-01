@@ -1,7 +1,7 @@
 {
   "format_version": 1,
   "review_only": true,
-  "scope": "Editorial reports and web preview for assembled work-level scores (15 of 48 numbered motets assembled yet).",
+  "scope": "Editorial reports and web preview for assembled work-level scores (16 of 48 numbered motets assembled yet).",
   "configuration_basis": "Hans Leo Hassler, Cantiones sacrae für 4 bis 12 Stimmen (DdT 1, vol. 2, ed. Hermann Gehrmann, Leipzig: Breitkopf & Härtel, 1894; BSB bsb00023111; printed page = BSB image number minus 20). Open-score vocal polyphony (4–12 staves/voices; clefs G2/C1/C2/C3/C4/F3/F4) with two-pass workflow: musical notation (pitches, rhythm, clefs, accidentals) first, Latin <verse>/<syl> text underlay in a dedicated second pass.",
   "release_version": null,
   "release_date": null,
@@ -332,6 +332,29 @@
         "2": "altus",
         "3": "tenor",
         "4": "bassus"
+      },
+      "editorial_status": "ai-audited-pending-human-review",
+      "review": null,
+      "annotation_reviews": {}
+    },
+    {
+      "key": "no16_ecce_quam_bonum",
+      "file": "02_hassler_cantiones_sacrae_final/no16_ecce_quam_bonum_corr.mei",
+      "catalogue": "DdT II No. 16",
+      "consulted_sources": [
+        "src.ddt1894"
+      ],
+      "printed_page_range": {
+        "from": "40",
+        "to": "42"
+      },
+      "primary_canvas_prefix": "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb00023111/canvas/",
+      "staff_roles": {
+        "1": "cantus",
+        "2": "mezzosopran",
+        "3": "altus",
+        "4": "tenor",
+        "5": "bassus"
       },
       "editorial_status": "ai-audited-pending-human-review",
       "review": null,

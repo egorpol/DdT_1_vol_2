@@ -285,6 +285,26 @@
         "4": "bassus"
       },
       "title": "Magnificat, VIII toni"
+    },
+    {
+      "catalogue": "DdT II No. 16",
+      "composer": "Hans Leo Hassler",
+      "id": "no16_ecce_quam_bonum",
+      "key": "no16_ecce_quam_bonum",
+      "label": "Motet XVI",
+      "pages": {
+        "from": "40",
+        "to": "42"
+      },
+      "readme_note": "5vv (C1/C2/C3/C4/F4); Pass 1 music notation & Pass 2 Latin text underlay complete (41 bars, 854 syllables, 2 editorial musica ficta, 14 ties, 0 fermatas, 1 Kritische Bemerkung [kb_02], shared p. 42 slice s1-2)",
+      "staff_roles": {
+        "1": "cantus",
+        "2": "mezzosopran",
+        "3": "altus",
+        "4": "tenor",
+        "5": "bassus"
+      },
+      "title": "Ecce quam bonum"
     }
   ]
 }

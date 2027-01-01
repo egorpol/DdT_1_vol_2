@@ -737,3 +737,97 @@ def test_neutral_line_number_ruler_is_clef_independent_and_blind_protocol_guarde
 
     src = (ROOT / "scripts" / "workflows" / "stage3_visual_audit.py").read_text(encoding="utf-8")
     assert "L1" in src and "L5" in src and "ONE pass per bar" in src
+
+
+def test_stage3_visual_audit_resolves_mixed_full_page_and_slice_units(tmp_path: Path):
+    stage3 = tmp_path / "stage3"
+    stage3.mkdir()
+    img = tmp_path / "zoom.png"
+    img.write_bytes(b"png")
+
+    def _pkt(stem: str, printed: int, mid: str) -> str:
+        return (
+            f"# Stage 3 Blind Visual Audit Packet — `{stem}` (p. {printed}, 1 system)\n"
+            f"- Mode: blind\n\n"
+            f"## System 1 — Measures 1–1\n"
+            f"- BSB facsimile system strip: `{img}`\n\n"
+            f"### m.1 (`{mid}`)\n"
+            f"- Zoomed BSB PNG: `{img}`\n"
+        )
+
+    # Full page uses 5-digit packet name; shared-page slice uses full unit_id packet name.
+    (stage3 / "stage3_audit_packet_00060.md").write_text(_pkt("bsb00023111_00060", 40, "m60"), encoding="utf-8")
+    (stage3 / "stage3_audit_packet_bsb00023111_00062_s1-2.md").write_text(
+        _pkt("bsb00023111_00062_s1-2", 42, "m62"), encoding="utf-8"
+    )
+
+    seen_stems: list[str] = []
+
+    def fake_agent(prompt=None, schema=None, role=None, **kwargs):
+        async def _run():
+            stem = "bsb00023111_00060" if "bsb00023111_00060" in prompt else "bsb00023111_00062_s1-2"
+            mid = "m60" if stem == "bsb00023111_00060" else "m62"
+            printed = 40 if stem == "bsb00023111_00060" else 42
+            seen_stems.append(stem)
+            return {
+                "bsb_stem": stem,
+                "page": printed,
+                "systems_audited": [1],
+                "bars_checked": 1,
+                "measures": [{
+                    "system": 1,
+                    "measure_n": "1",
+                    "measure_id": mid,
+                    "staff_dsl": {"1": ["c5:breve"]},
+                    "right_barline": None,
+                    "left_barline": None,
+                    "metcon": None,
+                    "confidence": "high",
+                    "doubts": [],
+                    "non_dsl_notes": [],
+                }],
+                "page_edge_ties": {"m1_incoming": [], "last_bar_outgoing": []},
+                "summary": "ok",
+            }
+        return _run()
+
+    async def fake_parallel(items, fn):
+        return [await fn(x) for x in items]
+
+    runtime = {
+        "WORKSPACES": (str(ROOT),),
+        "agent": fake_agent,
+        "parallel": fake_parallel,
+        "phase": lambda _n: None,
+        "log": lambda *_a: None,
+    }
+    out, _ = asyncio.run(run_subworkflow_script(
+        ROOT / "scripts" / "workflows" / "stage3_visual_audit.py",
+        sub_args={
+            "stage3_dir": str(stage3),
+            "units": [
+                {"unit": "bsb00023111_00060", "page": 60},
+                {"unit": "bsb00023111_00062_s1-2", "page": 62},
+            ],
+            "mode": "blind",
+            "max_systems_per_slice": 1,
+            "resume": False,
+        },
+        runtime_globals=runtime,
+    ))
+    assert seen_stems == ["bsb00023111_00060", "bsb00023111_00062_s1-2"]
+    assert out["slices_completed"] == 2
+    assert out["total_bars_checked"] == 2
+
+    # A genuinely missing slice packet must still raise FileNotFoundError (never silently fall back).
+    with pytest.raises(FileNotFoundError, match="stage3_audit_packet_bsb00023111_00060_s1-1.md"):
+        asyncio.run(run_subworkflow_script(
+            ROOT / "scripts" / "workflows" / "stage3_visual_audit.py",
+            sub_args={
+                "stage3_dir": str(stage3),
+                "units": [{"unit": "bsb00023111_00060_s1-1", "page": 60}],
+                "mode": "blind",
+                "resume": False,
+            },
+            runtime_globals=runtime,
+        ))

@@ -364,6 +364,12 @@ def build_slices() -> list[dict]:
             p = int(u_spec["page"]) if isinstance(u_spec, dict) else 0
             pkt_path = STAGE3_DIR / f"stage3_audit_packet_{u}.md"
             if not pkt_path.is_file():
+                parsed_p = p or EDITION_CONFIG.parse_page_number(u) or 0
+                if parsed_p and u == EDITION_CONFIG.page_stem(parsed_p):
+                    page_pkt = STAGE3_DIR / f"stage3_audit_packet_{parsed_p:0{EDITION_CONFIG.source.page_digits}d}.md"
+                    if page_pkt.is_file():
+                        pkt_path = page_pkt
+            if not pkt_path.is_file():
                 raise FileNotFoundError(f"Missing Stage 3 audit packet: {pkt_path}")
             pkt_text = pkt_path.read_text(encoding="utf-8")
             if p == 0:
@@ -432,7 +438,18 @@ log("Slices: " + ", ".join(sl["label"] for sl in SLICES))
 
 def packet_for(sl: dict) -> Path:
     unit = sl.get("unit")
-    return STAGE3_DIR / (f"stage3_audit_packet_{unit}.md" if unit else f"stage3_audit_packet_{sl['page']:0{EDITION_CONFIG.source.page_digits}d}.md")
+    page = int(sl["page"])
+    if unit:
+        unit_path = STAGE3_DIR / f"stage3_audit_packet_{unit}.md"
+        if unit_path.is_file():
+            return unit_path
+        parsed_page = page or EDITION_CONFIG.parse_page_number(unit) or 0
+        if parsed_page and unit == EDITION_CONFIG.page_stem(parsed_page):
+            page_path = STAGE3_DIR / f"stage3_audit_packet_{parsed_page:0{EDITION_CONFIG.source.page_digits}d}.md"
+            if page_path.is_file():
+                return page_path
+        return unit_path
+    return STAGE3_DIR / f"stage3_audit_packet_{page:0{EDITION_CONFIG.source.page_digits}d}.md"
 
 
 def audit_prompt(sl: dict) -> str:

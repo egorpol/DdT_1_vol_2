@@ -1,0 +1,7604 @@
+{
+  "artifacts": {
+    "ledger": {
+      "path": "validation/runs/no16_ecce_quam_bonum/stage3/editorial_ledger.jsonl",
+      "sha256": "f8ef687cd419ec97fce5d738a6628304a81be3d3a34f76f17aa72fa94323a1d5",
+      "storage": "local_only"
+    },
+    "pass2_lyrics_receipt": {
+      "path": "validation/runs/no16_ecce_quam_bonum/pass2/pass2_lyrics_receipt.json",
+      "sha256": "0d48edbf840cff45a67f876c36451873fc9e0f2616e0d9dde4e8938c184529d5",
+      "storage": "local_only"
+    },
+    "published_mei": {
+      "path": "02_hassler_cantiones_sacrae_final/no16_ecce_quam_bonum_corr.mei",
+      "sha256": "0992e8c883f8b3a33e0ea840039a3a7f9765440c4605c692c5b3d6aeaec9cdfd",
+      "storage": "tracked"
+    },
+    "stage0_manifest": {
+      "path": "validation/runs/no16_ecce_quam_bonum/stage0/stage0_manifest.json",
+      "sha256": "c0e4c440f9a500a132b2507f472751c263a590b7d6e4b5f4d2ed9dd9259a8ed4",
+      "storage": "local_only"
+    },
+    "stage3_adjudications": {
+      "path": "validation/runs/no16_ecce_quam_bonum/stage3/stage3_adjudications.json",
+      "sha256": "8bdecb4aaff22995c944d2dfba5722edf62f4daa6247685525dc290b686f43f6",
+      "storage": "local_only"
+    },
+    "stage3_blind_readings": {
+      "path": "validation/runs/no16_ecce_quam_bonum/stage3/stage3_blind_readings.json",
+      "sha256": "1afff1aefd6d4650c279e4dd28e6ca1e22ca9094956e40f03c736f383c5c5bab",
+      "storage": "local_only"
+    },
+    "stage3_comparison_findings": {
+      "path": "validation/runs/no16_ecce_quam_bonum/stage3/stage3_comparison_findings.json",
+      "sha256": "5a8dd8964b2f97e47dfa91d85d3f2e1967a6ed5a874d51ccfabec68e8d237e58",
+      "storage": "local_only"
+    },
+    "stage3_findings": {
+      "path": "validation/runs/no16_ecce_quam_bonum/stage3/stage3_comparison_findings.json",
+      "sha256": "5a8dd8964b2f97e47dfa91d85d3f2e1967a6ed5a874d51ccfabec68e8d237e58",
+      "storage": "local_only"
+    },
+    "stage3_patch_plan": {
+      "path": "validation/runs/no16_ecce_quam_bonum/stage3/stage3_patch_plan.json",
+      "sha256": "1a3f682719dc88a2ff1875b16fc807ff48d6fde450c6364d445356cc11a7e775",
+      "storage": "local_only"
+    },
+    "stage3a_receipt": {
+      "path": "validation/runs/no16_ecce_quam_bonum/stage3/stage3a_audit_receipt.json",
+      "sha256": "3bc86d8e53fc83717c4c462e011c827ba595d75882ec993fd119e9ac07b71d85",
+      "storage": "local_only"
+    },
+    "stage3b_receipt": {
+      "path": "validation/runs/no16_ecce_quam_bonum/stage3/stage3b_adjudication_receipt.json",
+      "sha256": "077079852cae7168ef8967035eb5b2d9a28a629df127223bf21e40d3c0ff8bb1",
+      "storage": "local_only"
+    }
+  },
+  "band1_a2": null,
+  "catalogue": "DdT II No. 16",
+  "editorial_status": "ai-audited-pending-human-review",
+  "ledger_entries": [
+    {
+      "author": "stage3b_adjudicate_findings",
+      "classification": "confirmed",
+      "entry_id": "6a458560-23a8-4c35-ab44-3a65302fe705",
+      "measure_ids": [
+        "p14gk024"
+      ],
+      "model_revision": "gemini-4-neon-xhigh",
+      "ops": [
+        {
+          "measure_id": "p14gk024",
+          "op": "replace_measure_dsl",
+          "staff_dsl": {
+            "1": [
+              "g4:2 c5:1 bn4:2"
+            ],
+            "2": [
+              "e4:1 g4:1"
+            ],
+            "3": [
+              "c4:4 d4:4 e4:4 [d4:8 c4:8] d4:1"
+            ],
+            "4": [
+              "g3:2 g3:2 g3:1"
+            ],
+            "5": [
+              "c3:2. [b2:8 a2:8] g2:1"
+            ]
+          }
+        }
+      ],
+      "recorded_utc": "2027-01-01T11:09:01.338053Z",
+      "seq": 1,
+      "stage": "stage3b_adjudication",
+      "supersedes": [],
+      "target_scope": "page",
+      "unit_id": "bsb00023111_00061"
+    },
+    {
+      "author": "stage3b_adjudicate_findings",
+      "classification": "confirmed",
+      "entry_id": "f74a58c0-a386-405d-addb-a88dfa034fd5",
+      "measure_ids": [
+        "ofv43d6",
+        "x38yhvj"
+      ],
+      "model_revision": "gemini-4-neon-xhigh",
+      "ops": [
+        {
+          "measure_id": "ofv43d6",
+          "op": "replace_measure_dsl",
+          "staff_dsl": {
+            "1": [
+              "g4:2 g4:4 a4:4 b4:8 g4:8 d5:2 bn4:4@edit"
+            ],
+            "2": [
+              "e4:2 d4:4 c4:4 d4:4 f4:4 d4:4. d4:8"
+            ],
+            "3": [
+              "c4:2 b3:4 a3:4 g3:4 a3:4 g3:4. g3:8"
+            ],
+            "4": [
+              "mRest"
+            ],
+            "5": [
+              "mRest"
+            ]
+          }
+        },
+        {
+          "measure_id": "x38yhvj",
+          "op": "replace_measure_dsl",
+          "staff_dsl": {
+            "1": [
+              "g4:2 g4:4 g4:4 c5:4 c5:4 c5:4. c5:8"
+            ],
+            "2": [
+              "e4:2 e4:4 e4:4 e4:8 c4:8 f4:2 e4:4"
+            ],
+            "3": [
+              "c4:2 c4:4 c4:4 c4:4 c4:4 c4:4. c4:8"
+            ],
+            "4": [
+              "g3:2 g3:4 g3:4 a3:4 a3:4 g3:4. g3:8"
+            ],
+            "5": [
+              "c3:2 c3:4 c3:4 f2:4. a2:8 c3:4 c3:4"
+            ]
+          }
+        }
+      ],
+      "recorded_utc": "2027-01-01T11:09:02.664636Z",
+      "seq": 2,
+      "stage": "stage3b_adjudication",
+      "supersedes": [],
+      "target_scope": "page",
+      "unit_id": "bsb00023111_00062_s1-2"
+    },
+    {
+      "author": "pass2_work_lyrics",
+      "classification": "accepted",
+      "entry_id": "13083a8c-fd16-484c-857e-a21c517a3766",
+      "measure_ids": [
+        "capc63p",
+        "d1c4qz0x",
+        "fv907h8",
+        "g1s9ahav",
+        "j1pc05bs",
+        "krf5bqa",
+        "m1aykcx2",
+        "n10ed8is",
+        "p635gss",
+        "q1bpt807",
+        "t1790v68",
+        "uqrqvr0",
+        "wxfee4s",
+        "znwnbmn"
+      ],
+      "model_revision": "gemini-4-neon-xhigh",
+      "ops": [
+        {
+          "con": "d",
+          "note_id": "q1bpt807_s1_l1_n1",
+          "op": "set_syl",
+          "text": "Ec",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "q1bpt807_s1_l1_n2",
+          "op": "set_syl",
+          "text": "ce",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "q1bpt807_s1_l1_n3",
+          "op": "set_syl",
+          "text": "quam",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "q1bpt807_s1_l1_n4",
+          "op": "set_syl",
+          "text": "bo",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "q1bpt807_s1_l1_n5",
+          "op": "set_syl",
+          "text": "num",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "q1bpt807_s1_l1_n6",
+          "op": "set_syl",
+          "text": "et",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "q1bpt807_s2_l1_n1",
+          "op": "set_syl",
+          "text": "Ec",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "q1bpt807_s2_l1_n2",
+          "op": "set_syl",
+          "text": "ce",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "q1bpt807_s2_l1_n3",
+          "op": "set_syl",
+          "text": "quam",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "q1bpt807_s2_l1_n4",
+          "op": "set_syl",
+          "text": "bo",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "q1bpt807_s2_l1_n5",
+          "op": "set_syl",
+          "text": "num",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "q1bpt807_s2_l1_n6",
+          "op": "set_syl",
+          "text": "et",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "q1bpt807_s3_l1_n1",
+          "op": "set_syl",
+          "text": "Ec",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "q1bpt807_s3_l1_n2",
+          "op": "set_syl",
+          "text": "ce",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "q1bpt807_s3_l1_n3",
+          "op": "set_syl",
+          "text": "quam",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "q1bpt807_s3_l1_n4",
+          "op": "set_syl",
+          "text": "bo",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "q1bpt807_s3_l1_n5",
+          "op": "set_syl",
+          "text": "num",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "q1bpt807_s3_l1_n6",
+          "op": "set_syl",
+          "text": "et",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "q1bpt807_s4_l1_n1",
+          "op": "set_syl",
+          "text": "Ec",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "q1bpt807_s4_l1_n2",
+          "op": "set_syl",
+          "text": "ce",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "q1bpt807_s4_l1_n3",
+          "op": "set_syl",
+          "text": "quam",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "q1bpt807_s4_l1_n4",
+          "op": "set_syl",
+          "text": "bo",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "q1bpt807_s4_l1_n5",
+          "op": "set_syl",
+          "text": "num",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "q1bpt807_s4_l1_n6",
+          "op": "set_syl",
+          "text": "et",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": null,
+          "note_id": "j1pc05bs_s1_l1_n1",
+          "op": "set_syl",
+          "text": "quam",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "j1pc05bs_s1_l1_n2",
+          "op": "set_syl",
+          "text": "ju",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "j1pc05bs_s1_l1_n3",
+          "op": "set_syl",
+          "text": "cun",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "j1pc05bs_s1_l1_n4",
+          "op": "set_syl",
+          "text": "dum,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "j1pc05bs_s1_l1_n5",
+          "op": "set_syl",
+          "text": "ha",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "j1pc05bs_s1_l1_n6",
+          "op": "set_syl",
+          "text": "bi",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "j1pc05bs_s2_l1_n1",
+          "op": "set_syl",
+          "text": "quam",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "j1pc05bs_s2_l1_n2",
+          "op": "set_syl",
+          "text": "ju",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "j1pc05bs_s2_l1_n3",
+          "op": "set_syl",
+          "text": "cun",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "j1pc05bs_s2_l1_n4",
+          "op": "set_syl",
+          "text": "dum,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "j1pc05bs_s2_l1_n5",
+          "op": "set_syl",
+          "text": "ha",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "j1pc05bs_s2_l1_n6",
+          "op": "set_syl",
+          "text": "bi",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "j1pc05bs_s3_l1_n1",
+          "op": "set_syl",
+          "text": "quam",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "j1pc05bs_s3_l1_n2",
+          "op": "set_syl",
+          "text": "ju",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "j1pc05bs_s3_l1_n3",
+          "op": "set_syl",
+          "text": "cun",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "j1pc05bs_s3_l1_n4",
+          "op": "set_syl",
+          "text": "dum,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "j1pc05bs_s3_l1_n5",
+          "op": "set_syl",
+          "text": "ha",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "j1pc05bs_s3_l1_n6",
+          "op": "set_syl",
+          "text": "bi",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "j1pc05bs_s4_l1_n1",
+          "op": "set_syl",
+          "text": "quam",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "j1pc05bs_s4_l1_n2",
+          "op": "set_syl",
+          "text": "ju",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "j1pc05bs_s4_l1_n3",
+          "op": "set_syl",
+          "text": "cun",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "j1pc05bs_s4_l1_n4",
+          "op": "set_syl",
+          "text": "dum,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "j1pc05bs_s4_l1_n5",
+          "op": "set_syl",
+          "text": "ha",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "j1pc05bs_s4_l1_n6",
+          "op": "set_syl",
+          "text": "bi",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "d1c4qz0x_s1_l1_n1",
+          "op": "set_syl",
+          "text": "ta",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "d1c4qz0x_s1_l1_n2",
+          "op": "set_syl",
+          "text": "re",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "d1c4qz0x_s1_l1_n3",
+          "op": "set_syl",
+          "text": "fra",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "d1c4qz0x_s1_l1_n4",
+          "op": "set_syl",
+          "text": "tres",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "d1c4qz0x_s1_l1_n5",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "d1c4qz0x_s2_l1_n1",
+          "op": "set_syl",
+          "text": "ta",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "d1c4qz0x_s2_l1_n2",
+          "op": "set_syl",
+          "text": "re",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "d1c4qz0x_s2_l1_n3",
+          "op": "set_syl",
+          "text": "fra",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "d1c4qz0x_s2_l1_n4",
+          "op": "set_syl",
+          "text": "tres",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "d1c4qz0x_s2_l1_n5",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "d1c4qz0x_s3_l1_n1",
+          "op": "set_syl",
+          "text": "ta",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "d1c4qz0x_s3_l1_n2",
+          "op": "set_syl",
+          "text": "re",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "d1c4qz0x_s3_l1_n3",
+          "op": "set_syl",
+          "text": "fra",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "d1c4qz0x_s3_l1_n4",
+          "op": "set_syl",
+          "text": "tres",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "d1c4qz0x_s3_l1_n5",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "d1c4qz0x_s4_l1_n1",
+          "op": "set_syl",
+          "text": "ta",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "d1c4qz0x_s4_l1_n2",
+          "op": "set_syl",
+          "text": "re",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "d1c4qz0x_s4_l1_n3",
+          "op": "set_syl",
+          "text": "fra",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "d1c4qz0x_s4_l1_n4",
+          "op": "set_syl",
+          "text": "tres",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "d1c4qz0x_s4_l1_n5",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "uqrqvr0_s1_l1_n1",
+          "op": "set_syl",
+          "text": "u",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "uqrqvr0_s1_l1_n5",
+          "op": "set_syl",
+          "text": "num,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "uqrqvr0_s2_l1_n1",
+          "op": "set_syl",
+          "text": "u",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "uqrqvr0_s2_l1_n4",
+          "op": "set_syl",
+          "text": "num,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "uqrqvr0_s3_l1_n1",
+          "op": "set_syl",
+          "text": "u",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "uqrqvr0_s3_l1_n5",
+          "op": "set_syl",
+          "text": "num,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "uqrqvr0_s4_l1_n1",
+          "op": "set_syl",
+          "text": "u",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "uqrqvr0_s4_l1_n2",
+          "op": "set_syl",
+          "text": "num,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "m1aykcx2_s1_l1_n1",
+          "op": "set_syl",
+          "text": "ec",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "m1aykcx2_s1_l1_n2",
+          "op": "set_syl",
+          "text": "ce",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "m1aykcx2_s1_l1_n3",
+          "op": "set_syl",
+          "text": "quam",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "m1aykcx2_s1_l1_n4",
+          "op": "set_syl",
+          "text": "bo",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "m1aykcx2_s1_l1_n5",
+          "op": "set_syl",
+          "text": "num",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "m1aykcx2_s1_l1_n6",
+          "op": "set_syl",
+          "text": "et",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "m1aykcx2_s2_l1_n1",
+          "op": "set_syl",
+          "text": "ec",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "m1aykcx2_s2_l1_n2",
+          "op": "set_syl",
+          "text": "ce",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "m1aykcx2_s2_l1_n3",
+          "op": "set_syl",
+          "text": "quam",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "m1aykcx2_s2_l1_n4",
+          "op": "set_syl",
+          "text": "bo",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "m1aykcx2_s2_l1_n5",
+          "op": "set_syl",
+          "text": "num",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "m1aykcx2_s2_l1_n6",
+          "op": "set_syl",
+          "text": "et",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "m1aykcx2_s3_l1_n1",
+          "op": "set_syl",
+          "text": "ec",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "m1aykcx2_s3_l1_n2",
+          "op": "set_syl",
+          "text": "ce",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "m1aykcx2_s3_l1_n3",
+          "op": "set_syl",
+          "text": "quam",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "m1aykcx2_s3_l1_n4",
+          "op": "set_syl",
+          "text": "bo",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "m1aykcx2_s3_l1_n5",
+          "op": "set_syl",
+          "text": "num",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "m1aykcx2_s3_l1_n6",
+          "op": "set_syl",
+          "text": "et",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "m1aykcx2_s4_l1_n1",
+          "op": "set_syl",
+          "text": "ec",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "m1aykcx2_s4_l1_n2",
+          "op": "set_syl",
+          "text": "ce",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "m1aykcx2_s4_l1_n3",
+          "op": "set_syl",
+          "text": "quam",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "m1aykcx2_s4_l1_n4",
+          "op": "set_syl",
+          "text": "bo",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "m1aykcx2_s4_l1_n5",
+          "op": "set_syl",
+          "text": "num",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "m1aykcx2_s4_l1_n6",
+          "op": "set_syl",
+          "text": "et",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "m1aykcx2_s5_l1_n1",
+          "op": "set_syl",
+          "text": "Ec",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "m1aykcx2_s5_l1_n2",
+          "op": "set_syl",
+          "text": "ce",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "m1aykcx2_s5_l1_n3",
+          "op": "set_syl",
+          "text": "quam",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "m1aykcx2_s5_l1_n4",
+          "op": "set_syl",
+          "text": "bo",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "m1aykcx2_s5_l1_n5",
+          "op": "set_syl",
+          "text": "num",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "m1aykcx2_s5_l1_n6",
+          "op": "set_syl",
+          "text": "et",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": null,
+          "note_id": "g1s9ahav_s1_l1_n1",
+          "op": "set_syl",
+          "text": "quam",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "g1s9ahav_s1_l1_n2",
+          "op": "set_syl",
+          "text": "ju",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "g1s9ahav_s1_l1_n3",
+          "op": "set_syl",
+          "text": "cun",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "g1s9ahav_s1_l1_n4",
+          "op": "set_syl",
+          "text": "dum,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "g1s9ahav_s1_l1_n5",
+          "op": "set_syl",
+          "text": "ha",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "g1s9ahav_s1_l1_n6",
+          "op": "set_syl",
+          "text": "bi",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "g1s9ahav_s2_l1_n1",
+          "op": "set_syl",
+          "text": "quam",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "g1s9ahav_s2_l1_n2",
+          "op": "set_syl",
+          "text": "ju",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "g1s9ahav_s2_l1_n3",
+          "op": "set_syl",
+          "text": "cun",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "g1s9ahav_s2_l1_n4",
+          "op": "set_syl",
+          "text": "dum,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "g1s9ahav_s2_l1_n5",
+          "op": "set_syl",
+          "text": "ha",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "g1s9ahav_s2_l1_n6",
+          "op": "set_syl",
+          "text": "bi",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "g1s9ahav_s3_l1_n1",
+          "op": "set_syl",
+          "text": "quam",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "g1s9ahav_s3_l1_n2",
+          "op": "set_syl",
+          "text": "ju",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "g1s9ahav_s3_l1_n3",
+          "op": "set_syl",
+          "text": "cun",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "g1s9ahav_s3_l1_n4",
+          "op": "set_syl",
+          "text": "dum,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "g1s9ahav_s3_l1_n5",
+          "op": "set_syl",
+          "text": "ha",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "g1s9ahav_s3_l1_n6",
+          "op": "set_syl",
+          "text": "bi",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "g1s9ahav_s4_l1_n1",
+          "op": "set_syl",
+          "text": "quam",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "g1s9ahav_s4_l1_n2",
+          "op": "set_syl",
+          "text": "ju",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "g1s9ahav_s4_l1_n3",
+          "op": "set_syl",
+          "text": "cun",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "g1s9ahav_s4_l1_n4",
+          "op": "set_syl",
+          "text": "dum,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "g1s9ahav_s4_l1_n5",
+          "op": "set_syl",
+          "text": "ha",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "g1s9ahav_s4_l1_n6",
+          "op": "set_syl",
+          "text": "bi",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "g1s9ahav_s5_l1_n1",
+          "op": "set_syl",
+          "text": "quam",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "g1s9ahav_s5_l1_n2",
+          "op": "set_syl",
+          "text": "ju",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "g1s9ahav_s5_l1_n3",
+          "op": "set_syl",
+          "text": "cun",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "g1s9ahav_s5_l1_n4",
+          "op": "set_syl",
+          "text": "dum,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "g1s9ahav_s5_l1_n5",
+          "op": "set_syl",
+          "text": "ha",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "g1s9ahav_s5_l1_n6",
+          "op": "set_syl",
+          "text": "bi",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "znwnbmn_s1_l1_n1",
+          "op": "set_syl",
+          "text": "ta",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "znwnbmn_s1_l1_n2",
+          "op": "set_syl",
+          "text": "re",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "znwnbmn_s1_l1_n3",
+          "op": "set_syl",
+          "text": "fra",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "znwnbmn_s1_l1_n4",
+          "op": "set_syl",
+          "text": "tres",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "znwnbmn_s1_l1_n5",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "znwnbmn_s2_l1_n1",
+          "op": "set_syl",
+          "text": "ta",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "znwnbmn_s2_l1_n2",
+          "op": "set_syl",
+          "text": "re",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "znwnbmn_s2_l1_n3",
+          "op": "set_syl",
+          "text": "fra",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "znwnbmn_s2_l1_n4",
+          "op": "set_syl",
+          "text": "tres",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "znwnbmn_s2_l1_n5",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "znwnbmn_s3_l1_n1",
+          "op": "set_syl",
+          "text": "ta",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "znwnbmn_s3_l1_n2",
+          "op": "set_syl",
+          "text": "re",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "znwnbmn_s3_l1_n3",
+          "op": "set_syl",
+          "text": "fra",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "znwnbmn_s3_l1_n4",
+          "op": "set_syl",
+          "text": "tres",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "znwnbmn_s3_l1_n5",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "znwnbmn_s4_l1_n1",
+          "op": "set_syl",
+          "text": "ta",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "znwnbmn_s4_l1_n2",
+          "op": "set_syl",
+          "text": "re",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "znwnbmn_s4_l1_n3",
+          "op": "set_syl",
+          "text": "fra",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "znwnbmn_s4_l1_n4",
+          "op": "set_syl",
+          "text": "tres",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "znwnbmn_s4_l1_n5",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "znwnbmn_s5_l1_n1",
+          "op": "set_syl",
+          "text": "ta",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "znwnbmn_s5_l1_n2",
+          "op": "set_syl",
+          "text": "re",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "znwnbmn_s5_l1_n3",
+          "op": "set_syl",
+          "text": "fra",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "znwnbmn_s5_l1_n4",
+          "op": "set_syl",
+          "text": "tres",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "znwnbmn_s5_l1_n5",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "p635gss_s1_l1_n1",
+          "op": "set_syl",
+          "text": "u",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "p635gss_s1_l1_n2",
+          "op": "set_syl",
+          "text": "num!",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "p635gss_s2_l1_n1",
+          "op": "set_syl",
+          "text": "u",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "p635gss_s2_l1_n5",
+          "op": "set_syl",
+          "text": "num!",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "p635gss_s3_l1_n1",
+          "op": "set_syl",
+          "text": "u",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "p635gss_s3_l1_n2",
+          "op": "set_syl",
+          "text": "num!",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "p635gss_s4_l1_n1",
+          "op": "set_syl",
+          "text": "u",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "p635gss_s4_l1_n3",
+          "op": "set_syl",
+          "text": "num!",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "p635gss_s5_l1_n1",
+          "op": "set_syl",
+          "text": "u",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "p635gss_s5_l1_n4",
+          "op": "set_syl",
+          "text": "num!",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "capc63p_s1_l1_n1",
+          "op": "set_syl",
+          "text": "Sic",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "capc63p_s1_l1_n2",
+          "op": "set_syl",
+          "text": "ut",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "capc63p_s1_l1_n3",
+          "op": "set_syl",
+          "text": "un",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "capc63p_s1_l1_n4",
+          "op": "set_syl",
+          "text": "guen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "capc63p_s1_l1_n5",
+          "op": "set_syl",
+          "text": "tum,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "capc63p_s2_l1_n1",
+          "op": "set_syl",
+          "text": "Sic",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "capc63p_s2_l1_n2",
+          "op": "set_syl",
+          "text": "ut",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "capc63p_s2_l1_n3",
+          "op": "set_syl",
+          "text": "un",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "capc63p_s2_l1_n4",
+          "op": "set_syl",
+          "text": "guen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "capc63p_s2_l1_n5",
+          "op": "set_syl",
+          "text": "tum,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "capc63p_s3_l1_n1",
+          "op": "set_syl",
+          "text": "Sic",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "capc63p_s3_l1_n2",
+          "op": "set_syl",
+          "text": "ut",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "capc63p_s3_l1_n3",
+          "op": "set_syl",
+          "text": "un",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "capc63p_s3_l1_n4",
+          "op": "set_syl",
+          "text": "guen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "capc63p_s3_l1_n5",
+          "op": "set_syl",
+          "text": "tum,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "capc63p_s4_l1_n1",
+          "op": "set_syl",
+          "text": "Sic",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "capc63p_s4_l1_n2",
+          "op": "set_syl",
+          "text": "ut",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "capc63p_s4_l1_n3",
+          "op": "set_syl",
+          "text": "un",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "capc63p_s4_l1_n4",
+          "op": "set_syl",
+          "text": "guen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "capc63p_s4_l1_n5",
+          "op": "set_syl",
+          "text": "tum,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "t1790v68_s1_l1_n1",
+          "op": "set_syl",
+          "text": "sic",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "t1790v68_s1_l1_n2",
+          "op": "set_syl",
+          "text": "ut",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "t1790v68_s1_l1_n3",
+          "op": "set_syl",
+          "text": "un",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "t1790v68_s1_l1_n4",
+          "op": "set_syl",
+          "text": "guen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "t1790v68_s1_l1_n5",
+          "op": "set_syl",
+          "text": "tum",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "t1790v68_s1_l1_n6",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "t1790v68_s2_l1_n1",
+          "op": "set_syl",
+          "text": "sic",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "t1790v68_s2_l1_n2",
+          "op": "set_syl",
+          "text": "ut",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "t1790v68_s2_l1_n3",
+          "op": "set_syl",
+          "text": "un",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "t1790v68_s2_l1_n4",
+          "op": "set_syl",
+          "text": "guen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "t1790v68_s2_l1_n5",
+          "op": "set_syl",
+          "text": "tum",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "t1790v68_s2_l1_n6",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "t1790v68_s3_l1_n1",
+          "op": "set_syl",
+          "text": "sic",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "t1790v68_s3_l1_n2",
+          "op": "set_syl",
+          "text": "ut",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "t1790v68_s3_l1_n3",
+          "op": "set_syl",
+          "text": "un",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "t1790v68_s3_l1_n4",
+          "op": "set_syl",
+          "text": "guen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "t1790v68_s3_l1_n5",
+          "op": "set_syl",
+          "text": "tum",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "t1790v68_s3_l1_n6",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "t1790v68_s4_l1_n1",
+          "op": "set_syl",
+          "text": "sic",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "t1790v68_s4_l1_n2",
+          "op": "set_syl",
+          "text": "ut",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "t1790v68_s4_l1_n3",
+          "op": "set_syl",
+          "text": "un",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "t1790v68_s4_l1_n4",
+          "op": "set_syl",
+          "text": "guen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "t1790v68_s4_l1_n5",
+          "op": "set_syl",
+          "text": "tum",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "t1790v68_s4_l1_n6",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "t1790v68_s5_l1_n1",
+          "op": "set_syl",
+          "text": "Sic",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "t1790v68_s5_l1_n2",
+          "op": "set_syl",
+          "text": "ut",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "t1790v68_s5_l1_n3",
+          "op": "set_syl",
+          "text": "un",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "t1790v68_s5_l1_n4",
+          "op": "set_syl",
+          "text": "guen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "t1790v68_s5_l1_n5",
+          "op": "set_syl",
+          "text": "tum",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "t1790v68_s5_l1_n6",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "n10ed8is_s1_l1_n1",
+          "op": "set_syl",
+          "text": "ca",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "n10ed8is_s1_l1_n2",
+          "op": "set_syl",
+          "text": "pi",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "n10ed8is_s1_l1_n3",
+          "op": "set_syl",
+          "text": "te,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "n10ed8is_s1_l1_n4",
+          "op": "set_syl",
+          "text": "quod",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "n10ed8is_s1_l1_n5",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "n10ed8is_s1_l1_n6",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "n10ed8is_s2_l1_n1",
+          "op": "set_syl",
+          "text": "ca",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "n10ed8is_s2_l1_n2",
+          "op": "set_syl",
+          "text": "pi",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "n10ed8is_s2_l1_n3",
+          "op": "set_syl",
+          "text": "te,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "n10ed8is_s2_l1_n4",
+          "op": "set_syl",
+          "text": "quod",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "n10ed8is_s2_l1_n5",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "n10ed8is_s2_l1_n6",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "n10ed8is_s3_l1_n1",
+          "op": "set_syl",
+          "text": "ca",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "n10ed8is_s3_l1_n2",
+          "op": "set_syl",
+          "text": "pi",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "n10ed8is_s3_l1_n3",
+          "op": "set_syl",
+          "text": "te,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "n10ed8is_s3_l1_n4",
+          "op": "set_syl",
+          "text": "quod",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "n10ed8is_s3_l1_n5",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "n10ed8is_s3_l1_n6",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "n10ed8is_s4_l1_n1",
+          "op": "set_syl",
+          "text": "ca",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "n10ed8is_s4_l1_n2",
+          "op": "set_syl",
+          "text": "pi",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "n10ed8is_s4_l1_n3",
+          "op": "set_syl",
+          "text": "te,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "n10ed8is_s5_l1_n1",
+          "op": "set_syl",
+          "text": "ca",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "n10ed8is_s5_l1_n2",
+          "op": "set_syl",
+          "text": "pi",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "n10ed8is_s5_l1_n3",
+          "op": "set_syl",
+          "text": "te,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "fv907h8_s1_l1_n1",
+          "op": "set_syl",
+          "text": "dit",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "fv907h8_s1_l1_n2",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "fv907h8_s1_l1_n3",
+          "op": "set_syl",
+          "text": "bar",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "fv907h8_s1_l1_n4",
+          "op": "set_syl",
+          "text": "bam,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "fv907h8_s2_l1_n1",
+          "op": "set_syl",
+          "text": "dit",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "fv907h8_s2_l1_n2",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "fv907h8_s2_l1_n3",
+          "op": "set_syl",
+          "text": "bar",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "fv907h8_s2_l1_n4",
+          "op": "set_syl",
+          "text": "bam,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "fv907h8_s2_l1_n5",
+          "op": "set_syl",
+          "text": "quod",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "fv907h8_s2_l1_n6",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "fv907h8_s3_l1_n1",
+          "op": "set_syl",
+          "text": "dit",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "fv907h8_s3_l1_n2",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "fv907h8_s3_l1_n3",
+          "op": "set_syl",
+          "text": "bar",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "fv907h8_s3_l1_n4",
+          "op": "set_syl",
+          "text": "bam,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "fv907h8_s4_l1_n1",
+          "op": "set_syl",
+          "text": "quod",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "fv907h8_s4_l1_n2",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "fv907h8_s5_l1_n1",
+          "op": "set_syl",
+          "text": "quod",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "fv907h8_s5_l1_n2",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "wxfee4s_s2_l1_n1",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "wxfee4s_s2_l1_n2",
+          "op": "set_syl",
+          "text": "dit",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "wxfee4s_s2_l1_n3",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "wxfee4s_s2_l1_n4",
+          "op": "set_syl",
+          "text": "bar",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "wxfee4s_s2_l1_n5",
+          "op": "set_syl",
+          "text": "bam,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "wxfee4s_s4_l1_n1",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "wxfee4s_s4_l1_n2",
+          "op": "set_syl",
+          "text": "dit",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "wxfee4s_s4_l1_n3",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "wxfee4s_s4_l1_n4",
+          "op": "set_syl",
+          "text": "bar",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "wxfee4s_s4_l1_n5",
+          "op": "set_syl",
+          "text": "bam,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "wxfee4s_s5_l1_n1",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "wxfee4s_s5_l1_n2",
+          "op": "set_syl",
+          "text": "dit",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "wxfee4s_s5_l1_n3",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "wxfee4s_s5_l1_n4",
+          "op": "set_syl",
+          "text": "bar",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "wxfee4s_s5_l1_n5",
+          "op": "set_syl",
+          "text": "bam,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "krf5bqa_s1_l1_n1",
+          "op": "set_syl",
+          "text": "bar",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "krf5bqa_s2_l1_n1",
+          "op": "set_syl",
+          "text": "bar",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "krf5bqa_s3_l1_n1",
+          "op": "set_syl",
+          "text": "bar",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "krf5bqa_s3_l1_n6",
+          "op": "set_syl",
+          "text": "bam",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "krf5bqa_s4_l1_n1",
+          "op": "set_syl",
+          "text": "bar",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "krf5bqa_s5_l1_n1",
+          "op": "set_syl",
+          "text": "bar",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "krf5bqa_s5_l1_n2",
+          "op": "set_syl",
+          "text": "bam",
+          "verse_n": "1",
+          "wordpos": "t"
+        }
+      ],
+      "recorded_utc": "2027-01-01T11:12:42.135741Z",
+      "seq": 3,
+      "stage": "pass2_lyrics",
+      "supersedes": [],
+      "target_scope": "page",
+      "unit_id": "bsb00023111_00060"
+    },
+    {
+      "author": "pass2_work_lyrics",
+      "classification": "accepted",
+      "entry_id": "b11426ae-a27f-40ec-859d-6ed3b7d6bcd9",
+      "measure_ids": [
+        "b1mi4c5d",
+        "e7zcgdy",
+        "ej7n9pj",
+        "f1p0185j",
+        "g1izemw8",
+        "hzo6wo5",
+        "ibn28fh",
+        "m10ck2kg",
+        "narphko",
+        "o1jdxx63",
+        "p14gk024",
+        "r19r5shd",
+        "r1s9fu9t",
+        "ug3rzc4",
+        "x10p8jh4",
+        "x14khpr8",
+        "xaasd7d",
+        "ydjhbsx"
+      ],
+      "model_revision": "gemini-4-neon-xhigh",
+      "ops": [
+        {
+          "con": null,
+          "note_id": "p14gk024_s1_l1_n1",
+          "op": "set_syl",
+          "text": "bam",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "p14gk024_s1_l1_n2",
+          "op": "set_syl",
+          "text": "Aa",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "p14gk024_s2_l1_n1",
+          "op": "set_syl",
+          "text": "bam",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "p14gk024_s2_l1_n2",
+          "op": "set_syl",
+          "text": "Aa",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "p14gk024_s3_l1_n1",
+          "op": "set_syl",
+          "text": "Aa",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "p14gk024_s4_l1_n2",
+          "op": "set_syl",
+          "text": "bam",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "p14gk024_s4_l1_n3",
+          "op": "set_syl",
+          "text": "Aa",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "p14gk024_s5_l1_n1",
+          "op": "set_syl",
+          "text": "Aa",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "ej7n9pj_s1_l1_n1",
+          "op": "set_syl",
+          "text": "ron,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "ej7n9pj_s1_l1_n2",
+          "op": "set_syl",
+          "text": "quod",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "ej7n9pj_s1_l1_n3",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "ej7n9pj_s1_l1_n4",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "ej7n9pj_s1_l1_n5",
+          "op": "set_syl",
+          "text": "dit,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "ej7n9pj_s2_l1_n1",
+          "op": "set_syl",
+          "text": "ron,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "ej7n9pj_s2_l1_n2",
+          "op": "set_syl",
+          "text": "quod",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "ej7n9pj_s2_l1_n3",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "ej7n9pj_s2_l1_n4",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "ej7n9pj_s3_l1_n1",
+          "op": "set_syl",
+          "text": "ron,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "ej7n9pj_s4_l1_n1",
+          "op": "set_syl",
+          "text": "ron,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "ej7n9pj_s4_l1_n2",
+          "op": "set_syl",
+          "text": "quod",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "ej7n9pj_s4_l1_n3",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "ej7n9pj_s5_l1_n1",
+          "op": "set_syl",
+          "text": "ron,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "ug3rzc4_s1_l1_n1",
+          "op": "set_syl",
+          "text": "quod",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "ug3rzc4_s1_l1_n2",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "ug3rzc4_s1_l1_n3",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "ug3rzc4_s1_l1_n4",
+          "op": "set_syl",
+          "text": "dit,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "ug3rzc4_s1_l1_n5",
+          "op": "set_syl",
+          "text": "quod",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "ug3rzc4_s1_l1_n6",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "ug3rzc4_s2_l1_n1",
+          "op": "set_syl",
+          "text": "dit,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "ug3rzc4_s2_l1_n2",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "ug3rzc4_s2_l1_n3",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "ug3rzc4_s3_l1_n1",
+          "op": "set_syl",
+          "text": "quod",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "ug3rzc4_s3_l1_n2",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "ug3rzc4_s3_l1_n3",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "ug3rzc4_s3_l1_n4",
+          "op": "set_syl",
+          "text": "dit,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "ug3rzc4_s3_l1_n5",
+          "op": "set_syl",
+          "text": "quod",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "ug3rzc4_s3_l1_n6",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "ug3rzc4_s4_l1_n1",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "ug3rzc4_s4_l1_n2",
+          "op": "set_syl",
+          "text": "dit",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "ug3rzc4_s4_l1_n3",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "ug3rzc4_s4_l1_n4",
+          "op": "set_syl",
+          "text": "o",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "ug3rzc4_s4_l1_n5",
+          "op": "set_syl",
+          "text": "ram,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "ug3rzc4_s5_l1_n1",
+          "op": "set_syl",
+          "text": "quod",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "ug3rzc4_s5_l1_n2",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "ug3rzc4_s5_l1_n3",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "m10ck2kg_s1_l1_n1",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "m10ck2kg_s1_l1_n2",
+          "op": "set_syl",
+          "text": "dit",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "m10ck2kg_s1_l1_n3",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "m10ck2kg_s1_l1_n4",
+          "op": "set_syl",
+          "text": "o",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "m10ck2kg_s1_l1_n5",
+          "op": "set_syl",
+          "text": "ram",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "m10ck2kg_s2_l1_n1",
+          "op": "set_syl",
+          "text": "dit",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "m10ck2kg_s2_l1_n2",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "m10ck2kg_s2_l1_n3",
+          "op": "set_syl",
+          "text": "o",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "m10ck2kg_s2_l1_n6",
+          "op": "set_syl",
+          "text": "ram",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "m10ck2kg_s3_l1_n1",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "m10ck2kg_s3_l1_n2",
+          "op": "set_syl",
+          "text": "dit",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "m10ck2kg_s3_l1_n3",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": null,
+          "note_id": "m10ck2kg_s4_l1_n2",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "m10ck2kg_s4_l1_n3",
+          "op": "set_syl",
+          "text": "o",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "m10ck2kg_s4_l1_n4",
+          "op": "set_syl",
+          "text": "ram",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "m10ck2kg_s4_l1_n5",
+          "op": "set_syl",
+          "text": "ve",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "m10ck2kg_s4_l1_n6",
+          "op": "set_syl",
+          "text": "sti",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "m10ck2kg_s5_l1_n1",
+          "op": "set_syl",
+          "text": "dit,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "m10ck2kg_s5_l1_n2",
+          "op": "set_syl",
+          "text": "quod",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "m10ck2kg_s5_l1_n3",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "m10ck2kg_s5_l1_n4",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "m10ck2kg_s5_l1_n5",
+          "op": "set_syl",
+          "text": "dit",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "m10ck2kg_s5_l1_n6",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "f1p0185j_s1_l1_n1",
+          "op": "set_syl",
+          "text": "ve",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "f1p0185j_s1_l1_n2",
+          "op": "set_syl",
+          "text": "sti",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "f1p0185j_s1_l1_n3",
+          "op": "set_syl",
+          "text": "men",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "f1p0185j_s1_l1_n4",
+          "op": "set_syl",
+          "text": "ti",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "f1p0185j_s1_l1_n5",
+          "op": "set_syl",
+          "text": "e",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "f1p0185j_s2_l1_n2",
+          "op": "set_syl",
+          "text": "ve",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "f1p0185j_s2_l1_n3",
+          "op": "set_syl",
+          "text": "sti",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "f1p0185j_s2_l1_n4",
+          "op": "set_syl",
+          "text": "men",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "f1p0185j_s2_l1_n5",
+          "op": "set_syl",
+          "text": "ti",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "f1p0185j_s2_l1_n6",
+          "op": "set_syl",
+          "text": "e",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "f1p0185j_s3_l1_n1",
+          "op": "set_syl",
+          "text": "o",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "f1p0185j_s3_l1_n2",
+          "op": "set_syl",
+          "text": "ram",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "f1p0185j_s3_l1_n3",
+          "op": "set_syl",
+          "text": "ve",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "f1p0185j_s3_l1_n4",
+          "op": "set_syl",
+          "text": "sti",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "f1p0185j_s4_l1_n1",
+          "op": "set_syl",
+          "text": "men",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "f1p0185j_s4_l1_n2",
+          "op": "set_syl",
+          "text": "ti",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "f1p0185j_s4_l1_n3",
+          "op": "set_syl",
+          "text": "e",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "f1p0185j_s4_l1_n4",
+          "op": "set_syl",
+          "text": "jus,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "f1p0185j_s5_l1_n1",
+          "op": "set_syl",
+          "text": "o",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "f1p0185j_s5_l1_n2",
+          "op": "set_syl",
+          "text": "ram",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "f1p0185j_s5_l1_n3",
+          "op": "set_syl",
+          "text": "ve",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "f1p0185j_s5_l1_n4",
+          "op": "set_syl",
+          "text": "sti",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "f1p0185j_s5_l1_n5",
+          "op": "set_syl",
+          "text": "men",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "f1p0185j_s5_l1_n6",
+          "op": "set_syl",
+          "text": "ti",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "e7zcgdy_s1_l1_n4",
+          "op": "set_syl",
+          "text": "jus,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "e7zcgdy_s1_l1_n5",
+          "op": "set_syl",
+          "text": "sic",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "e7zcgdy_s2_l1_n1",
+          "op": "set_syl",
+          "text": "jus,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "e7zcgdy_s2_l1_n7",
+          "op": "set_syl",
+          "text": "sic",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "e7zcgdy_s3_l1_n1",
+          "op": "set_syl",
+          "text": "men",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "e7zcgdy_s3_l1_n2",
+          "op": "set_syl",
+          "text": "ti",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "e7zcgdy_s3_l1_n3",
+          "op": "set_syl",
+          "text": "e",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "e7zcgdy_s3_l1_n4",
+          "op": "set_syl",
+          "text": "jus,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "e7zcgdy_s3_l1_n5",
+          "op": "set_syl",
+          "text": "sic",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "e7zcgdy_s4_l1_n1",
+          "op": "set_syl",
+          "text": "e",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "e7zcgdy_s4_l1_n2",
+          "op": "set_syl",
+          "text": "jus,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "e7zcgdy_s4_l1_n3",
+          "op": "set_syl",
+          "text": "sic",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "e7zcgdy_s5_l1_n1",
+          "op": "set_syl",
+          "text": "e",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "e7zcgdy_s5_l1_n2",
+          "op": "set_syl",
+          "text": "jus,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "x10p8jh4_s1_l1_n1",
+          "op": "set_syl",
+          "text": "ut",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "x10p8jh4_s1_l1_n2",
+          "op": "set_syl",
+          "text": "ros",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "x10p8jh4_s1_l1_n3",
+          "op": "set_syl",
+          "text": "Her",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "x10p8jh4_s1_l1_n4",
+          "op": "set_syl",
+          "text": "mon,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "x10p8jh4_s2_l1_n1",
+          "op": "set_syl",
+          "text": "ut",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "x10p8jh4_s2_l1_n2",
+          "op": "set_syl",
+          "text": "ros",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "x10p8jh4_s2_l1_n3",
+          "op": "set_syl",
+          "text": "Her",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "x10p8jh4_s2_l1_n4",
+          "op": "set_syl",
+          "text": "mon,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "x10p8jh4_s2_l1_n5",
+          "op": "set_syl",
+          "text": "sic",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "x10p8jh4_s3_l1_n1",
+          "op": "set_syl",
+          "text": "ut",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "x10p8jh4_s3_l1_n2",
+          "op": "set_syl",
+          "text": "ros",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "x10p8jh4_s3_l1_n3",
+          "op": "set_syl",
+          "text": "Her",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "x10p8jh4_s3_l1_n4",
+          "op": "set_syl",
+          "text": "mon,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "x10p8jh4_s3_l1_n5",
+          "op": "set_syl",
+          "text": "sic",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "x10p8jh4_s4_l1_n1",
+          "op": "set_syl",
+          "text": "ut",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "x10p8jh4_s4_l1_n2",
+          "op": "set_syl",
+          "text": "ros",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "x10p8jh4_s4_l1_n3",
+          "op": "set_syl",
+          "text": "Her",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "x10p8jh4_s4_l1_n4",
+          "op": "set_syl",
+          "text": "mon,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "x10p8jh4_s4_l1_n5",
+          "op": "set_syl",
+          "text": "sic",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "x10p8jh4_s5_l1_n1",
+          "op": "set_syl",
+          "text": "sic",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "narphko_s2_l1_n1",
+          "op": "set_syl",
+          "text": "ut",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "narphko_s2_l1_n2",
+          "op": "set_syl",
+          "text": "ros",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "narphko_s2_l1_n3",
+          "op": "set_syl",
+          "text": "Her",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "narphko_s2_l1_n4",
+          "op": "set_syl",
+          "text": "mon,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "narphko_s2_l1_n5",
+          "op": "set_syl",
+          "text": "qui",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "narphko_s2_l1_n6",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "narphko_s3_l1_n1",
+          "op": "set_syl",
+          "text": "ut",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "narphko_s3_l1_n2",
+          "op": "set_syl",
+          "text": "ros",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "narphko_s3_l1_n3",
+          "op": "set_syl",
+          "text": "Her",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "narphko_s3_l1_n4",
+          "op": "set_syl",
+          "text": "mon,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "narphko_s3_l1_n5",
+          "op": "set_syl",
+          "text": "qui",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "narphko_s3_l1_n6",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "narphko_s4_l1_n1",
+          "op": "set_syl",
+          "text": "ut",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "narphko_s4_l1_n2",
+          "op": "set_syl",
+          "text": "ros",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "narphko_s4_l1_n3",
+          "op": "set_syl",
+          "text": "Her",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "narphko_s4_l1_n4",
+          "op": "set_syl",
+          "text": "mon,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "narphko_s5_l1_n1",
+          "op": "set_syl",
+          "text": "ut",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "narphko_s5_l1_n2",
+          "op": "set_syl",
+          "text": "ros",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "narphko_s5_l1_n3",
+          "op": "set_syl",
+          "text": "Her",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "narphko_s5_l1_n4",
+          "op": "set_syl",
+          "text": "mon,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "narphko_s5_l1_n5",
+          "op": "set_syl",
+          "text": "qui",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "narphko_s5_l1_n6",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "b1mi4c5d_s1_l1_n1",
+          "op": "set_syl",
+          "text": "qui",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "b1mi4c5d_s1_l1_n2",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "b1mi4c5d_s1_l1_n3",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "b1mi4c5d_s1_l1_n4",
+          "op": "set_syl",
+          "text": "dit,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "b1mi4c5d_s2_l1_n1",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "b1mi4c5d_s2_l1_n2",
+          "op": "set_syl",
+          "text": "dit,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "b1mi4c5d_s2_l1_n3",
+          "op": "set_syl",
+          "text": "qui",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "b1mi4c5d_s2_l1_n4",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "b1mi4c5d_s3_l1_n1",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "b1mi4c5d_s3_l1_n2",
+          "op": "set_syl",
+          "text": "dit,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "b1mi4c5d_s3_l1_n3",
+          "op": "set_syl",
+          "text": "qui",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "b1mi4c5d_s3_l1_n4",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "b1mi4c5d_s4_l1_n1",
+          "op": "set_syl",
+          "text": "qui",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "b1mi4c5d_s4_l1_n2",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "b1mi4c5d_s4_l1_n3",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "b1mi4c5d_s4_l1_n4",
+          "op": "set_syl",
+          "text": "dit,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "b1mi4c5d_s5_l1_n1",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "b1mi4c5d_s5_l1_n2",
+          "op": "set_syl",
+          "text": "dit,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "b1mi4c5d_s5_l1_n3",
+          "op": "set_syl",
+          "text": "qui",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "b1mi4c5d_s5_l1_n4",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "x14khpr8_s1_l1_n1",
+          "op": "set_syl",
+          "text": "qui",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "x14khpr8_s1_l1_n2",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "x14khpr8_s1_l1_n3",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "x14khpr8_s1_l1_n4",
+          "op": "set_syl",
+          "text": "dit",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "x14khpr8_s1_l1_n5",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "x14khpr8_s2_l1_n1",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "x14khpr8_s2_l1_n2",
+          "op": "set_syl",
+          "text": "dit",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "x14khpr8_s2_l1_n3",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "x14khpr8_s2_l1_n4",
+          "op": "set_syl",
+          "text": "mon",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "x14khpr8_s2_l1_n5",
+          "op": "set_syl",
+          "text": "tem,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "x14khpr8_s2_l1_n6",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "x14khpr8_s3_l1_n1",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "x14khpr8_s3_l1_n2",
+          "op": "set_syl",
+          "text": "dit",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "x14khpr8_s3_l1_n3",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "x14khpr8_s3_l1_n4",
+          "op": "set_syl",
+          "text": "mon",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "x14khpr8_s3_l1_n5",
+          "op": "set_syl",
+          "text": "tem",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "x14khpr8_s4_l1_n1",
+          "op": "set_syl",
+          "text": "qui",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "x14khpr8_s4_l1_n2",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "x14khpr8_s4_l1_n3",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "x14khpr8_s4_l1_n4",
+          "op": "set_syl",
+          "text": "dit",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "x14khpr8_s4_l1_n5",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "x14khpr8_s5_l1_n1",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "x14khpr8_s5_l1_n2",
+          "op": "set_syl",
+          "text": "dit,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "r19r5shd_s1_l1_n1",
+          "op": "set_syl",
+          "text": "mon",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "r19r5shd_s1_l1_n2",
+          "op": "set_syl",
+          "text": "tem",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "r19r5shd_s1_l1_n3",
+          "op": "set_syl",
+          "text": "Zi",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "r19r5shd_s1_l1_n4",
+          "op": "set_syl",
+          "text": "on,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "r19r5shd_s2_l1_n1",
+          "op": "set_syl",
+          "text": "mon",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "r19r5shd_s2_l1_n2",
+          "op": "set_syl",
+          "text": "tem",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "r19r5shd_s2_l1_n3",
+          "op": "set_syl",
+          "text": "Zi",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "r19r5shd_s2_l1_n4",
+          "op": "set_syl",
+          "text": "on,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "r19r5shd_s2_l1_n5",
+          "op": "set_syl",
+          "text": "qui",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "r19r5shd_s2_l1_n6",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "r19r5shd_s3_l1_n1",
+          "op": "set_syl",
+          "text": "Zi",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "r19r5shd_s3_l1_n6",
+          "op": "set_syl",
+          "text": "on,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "r19r5shd_s3_l1_n7",
+          "op": "set_syl",
+          "text": "qui",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "r19r5shd_s3_l1_n8",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "r19r5shd_s4_l1_n1",
+          "op": "set_syl",
+          "text": "mon",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "r19r5shd_s4_l1_n2",
+          "op": "set_syl",
+          "text": "tem",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "r19r5shd_s4_l1_n3",
+          "op": "set_syl",
+          "text": "Zi",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "r19r5shd_s4_l1_n4",
+          "op": "set_syl",
+          "text": "on,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "r19r5shd_s5_l1_n1",
+          "op": "set_syl",
+          "text": "qui",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "r19r5shd_s5_l1_n2",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "hzo6wo5_s1_l1_n1",
+          "op": "set_syl",
+          "text": "qui",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "hzo6wo5_s1_l1_n2",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "hzo6wo5_s1_l1_n3",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "hzo6wo5_s1_l1_n4",
+          "op": "set_syl",
+          "text": "dit,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "hzo6wo5_s1_l1_n5",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "hzo6wo5_s2_l1_n1",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "hzo6wo5_s2_l1_n2",
+          "op": "set_syl",
+          "text": "dit,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "hzo6wo5_s2_l1_n3",
+          "op": "set_syl",
+          "text": "qui",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "hzo6wo5_s2_l1_n4",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "hzo6wo5_s3_l1_n1",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "hzo6wo5_s3_l1_n2",
+          "op": "set_syl",
+          "text": "dit,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "hzo6wo5_s3_l1_n3",
+          "op": "set_syl",
+          "text": "qui",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "hzo6wo5_s3_l1_n4",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "hzo6wo5_s3_l1_n5",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "hzo6wo5_s4_l1_n1",
+          "op": "set_syl",
+          "text": "qui",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "hzo6wo5_s4_l1_n2",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "hzo6wo5_s4_l1_n3",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "hzo6wo5_s4_l1_n4",
+          "op": "set_syl",
+          "text": "dit",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "hzo6wo5_s5_l1_n1",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "hzo6wo5_s5_l1_n2",
+          "op": "set_syl",
+          "text": "dit,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "hzo6wo5_s5_l1_n3",
+          "op": "set_syl",
+          "text": "qui",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "hzo6wo5_s5_l1_n4",
+          "op": "set_syl",
+          "text": "de",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "ydjhbsx_s1_l1_n1",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "ydjhbsx_s1_l1_n2",
+          "op": "set_syl",
+          "text": "dit",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "ydjhbsx_s1_l1_n3",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "ydjhbsx_s1_l1_n4",
+          "op": "set_syl",
+          "text": "mon",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "ydjhbsx_s1_l1_n5",
+          "op": "set_syl",
+          "text": "tem",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "ydjhbsx_s1_l1_n6",
+          "op": "set_syl",
+          "text": "Zi",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "ydjhbsx_s2_l1_n1",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "ydjhbsx_s2_l1_n2",
+          "op": "set_syl",
+          "text": "dit",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "ydjhbsx_s2_l1_n3",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "ydjhbsx_s2_l1_n4",
+          "op": "set_syl",
+          "text": "mon",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "ydjhbsx_s2_l1_n5",
+          "op": "set_syl",
+          "text": "tem",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "ydjhbsx_s2_l1_n6",
+          "op": "set_syl",
+          "text": "Zi",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "ydjhbsx_s3_l1_n1",
+          "op": "set_syl",
+          "text": "dit",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "ydjhbsx_s3_l1_n2",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "ydjhbsx_s3_l1_n3",
+          "op": "set_syl",
+          "text": "mon",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "ydjhbsx_s3_l1_n4",
+          "op": "set_syl",
+          "text": "tem",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "ydjhbsx_s3_l1_n5",
+          "op": "set_syl",
+          "text": "Zi",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "ydjhbsx_s4_l1_n1",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "ydjhbsx_s4_l1_n2",
+          "op": "set_syl",
+          "text": "mon",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "ydjhbsx_s4_l1_n3",
+          "op": "set_syl",
+          "text": "tem",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "ydjhbsx_s4_l1_n4",
+          "op": "set_syl",
+          "text": "Zi",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "ydjhbsx_s5_l1_n1",
+          "op": "set_syl",
+          "text": "scen",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "ydjhbsx_s5_l1_n2",
+          "op": "set_syl",
+          "text": "dit",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "ydjhbsx_s5_l1_n3",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "ydjhbsx_s5_l1_n4",
+          "op": "set_syl",
+          "text": "mon",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "ydjhbsx_s5_l1_n5",
+          "op": "set_syl",
+          "text": "tem",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "ydjhbsx_s5_l1_n6",
+          "op": "set_syl",
+          "text": "Zi",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "r1s9fu9t_s1_l1_n1",
+          "op": "set_syl",
+          "text": "on,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "r1s9fu9t_s1_l1_n2",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "r1s9fu9t_s1_l1_n3",
+          "op": "set_syl",
+          "text": "mon",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "r1s9fu9t_s1_l1_n4",
+          "op": "set_syl",
+          "text": "tem",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "r1s9fu9t_s2_l1_n1",
+          "op": "set_syl",
+          "text": "on,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "r1s9fu9t_s2_l1_n2",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "r1s9fu9t_s2_l1_n3",
+          "op": "set_syl",
+          "text": "mon",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "r1s9fu9t_s2_l1_n4",
+          "op": "set_syl",
+          "text": "tem",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "r1s9fu9t_s2_l1_n5",
+          "op": "set_syl",
+          "text": "Zi",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "r1s9fu9t_s3_l1_n1",
+          "op": "set_syl",
+          "text": "on,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "r1s9fu9t_s3_l1_n2",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "r1s9fu9t_s3_l1_n3",
+          "op": "set_syl",
+          "text": "mon",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "r1s9fu9t_s3_l1_n4",
+          "op": "set_syl",
+          "text": "tem",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "r1s9fu9t_s4_l1_n1",
+          "op": "set_syl",
+          "text": "on,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "r1s9fu9t_s4_l1_n2",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "r1s9fu9t_s4_l1_n3",
+          "op": "set_syl",
+          "text": "mon",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "r1s9fu9t_s4_l1_n4",
+          "op": "set_syl",
+          "text": "tem",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "r1s9fu9t_s5_l1_n1",
+          "op": "set_syl",
+          "text": "on,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "r1s9fu9t_s5_l1_n2",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "r1s9fu9t_s5_l1_n3",
+          "op": "set_syl",
+          "text": "mon",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "r1s9fu9t_s5_l1_n4",
+          "op": "set_syl",
+          "text": "tem",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "ibn28fh_s1_l1_n1",
+          "op": "set_syl",
+          "text": "Zi",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "ibn28fh_s1_l1_n2",
+          "op": "set_syl",
+          "text": "on.",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "ibn28fh_s1_l1_n3",
+          "op": "set_syl",
+          "text": "Quo",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "ibn28fh_s2_l1_n3",
+          "op": "set_syl",
+          "text": "on.",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "ibn28fh_s2_l1_n4",
+          "op": "set_syl",
+          "text": "Quo",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "ibn28fh_s3_l1_n1",
+          "op": "set_syl",
+          "text": "Zi",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "ibn28fh_s3_l1_n2",
+          "op": "set_syl",
+          "text": "on.",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "ibn28fh_s3_l1_n3",
+          "op": "set_syl",
+          "text": "Quo",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "ibn28fh_s4_l1_n1",
+          "op": "set_syl",
+          "text": "Zi",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "ibn28fh_s4_l1_n2",
+          "op": "set_syl",
+          "text": "on.",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "ibn28fh_s5_l1_n1",
+          "op": "set_syl",
+          "text": "Zi",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "ibn28fh_s5_l1_n2",
+          "op": "set_syl",
+          "text": "on.",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "xaasd7d_s1_l1_n2",
+          "op": "set_syl",
+          "text": "ni",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "xaasd7d_s1_l1_n3",
+          "op": "set_syl",
+          "text": "am",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "xaasd7d_s1_l1_n4",
+          "op": "set_syl",
+          "text": "il",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "xaasd7d_s1_l1_n5",
+          "op": "set_syl",
+          "text": "lic",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "xaasd7d_s1_l1_n6",
+          "op": "set_syl",
+          "text": "man",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "xaasd7d_s2_l1_n2",
+          "op": "set_syl",
+          "text": "ni",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "xaasd7d_s2_l1_n3",
+          "op": "set_syl",
+          "text": "am",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "xaasd7d_s2_l1_n4",
+          "op": "set_syl",
+          "text": "il",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "xaasd7d_s2_l1_n5",
+          "op": "set_syl",
+          "text": "lic",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "xaasd7d_s2_l1_n6",
+          "op": "set_syl",
+          "text": "man",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "xaasd7d_s3_l1_n2",
+          "op": "set_syl",
+          "text": "ni",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "xaasd7d_s3_l1_n3",
+          "op": "set_syl",
+          "text": "am",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "xaasd7d_s3_l1_n4",
+          "op": "set_syl",
+          "text": "il",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "xaasd7d_s3_l1_n5",
+          "op": "set_syl",
+          "text": "lic",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "xaasd7d_s3_l1_n6",
+          "op": "set_syl",
+          "text": "man",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "o1jdxx63_s1_l1_n1",
+          "op": "set_syl",
+          "text": "da",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "o1jdxx63_s1_l1_n2",
+          "op": "set_syl",
+          "text": "vit",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "o1jdxx63_s1_l1_n3",
+          "op": "set_syl",
+          "text": "Do",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "o1jdxx63_s1_l1_n4",
+          "op": "set_syl",
+          "text": "mi",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "o1jdxx63_s1_l1_n5",
+          "op": "set_syl",
+          "text": "nus",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "o1jdxx63_s1_l1_n6",
+          "op": "set_syl",
+          "text": "be",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "o1jdxx63_s2_l1_n1",
+          "op": "set_syl",
+          "text": "da",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "o1jdxx63_s2_l1_n2",
+          "op": "set_syl",
+          "text": "vit",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "o1jdxx63_s2_l1_n3",
+          "op": "set_syl",
+          "text": "Do",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "o1jdxx63_s2_l1_n4",
+          "op": "set_syl",
+          "text": "mi",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "o1jdxx63_s2_l1_n5",
+          "op": "set_syl",
+          "text": "nus",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "o1jdxx63_s2_l1_n6",
+          "op": "set_syl",
+          "text": "be",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "o1jdxx63_s3_l1_n1",
+          "op": "set_syl",
+          "text": "da",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "o1jdxx63_s3_l1_n2",
+          "op": "set_syl",
+          "text": "vit",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "o1jdxx63_s3_l1_n3",
+          "op": "set_syl",
+          "text": "Do",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "o1jdxx63_s3_l1_n4",
+          "op": "set_syl",
+          "text": "mi",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "o1jdxx63_s3_l1_n5",
+          "op": "set_syl",
+          "text": "nus",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "o1jdxx63_s3_l1_n6",
+          "op": "set_syl",
+          "text": "be",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "g1izemw8_s1_l1_n2",
+          "op": "set_syl",
+          "text": "ne",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "g1izemw8_s1_l1_n3",
+          "op": "set_syl",
+          "text": "di",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "g1izemw8_s1_l1_n4",
+          "op": "set_syl",
+          "text": "cti",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "g1izemw8_s1_l1_n5",
+          "op": "set_syl",
+          "text": "o",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "g1izemw8_s1_l1_n6",
+          "op": "set_syl",
+          "text": "nem",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "g1izemw8_s1_l1_n7",
+          "op": "set_syl",
+          "text": "et",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "g1izemw8_s2_l1_n2",
+          "op": "set_syl",
+          "text": "ne",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "g1izemw8_s2_l1_n3",
+          "op": "set_syl",
+          "text": "di",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "g1izemw8_s2_l1_n4",
+          "op": "set_syl",
+          "text": "cti",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "g1izemw8_s2_l1_n5",
+          "op": "set_syl",
+          "text": "o",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "g1izemw8_s2_l1_n6",
+          "op": "set_syl",
+          "text": "nem",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "g1izemw8_s2_l1_n7",
+          "op": "set_syl",
+          "text": "et",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "g1izemw8_s3_l1_n2",
+          "op": "set_syl",
+          "text": "ne",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "g1izemw8_s3_l1_n3",
+          "op": "set_syl",
+          "text": "di",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "g1izemw8_s3_l1_n4",
+          "op": "set_syl",
+          "text": "cti",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "g1izemw8_s3_l1_n5",
+          "op": "set_syl",
+          "text": "o",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "g1izemw8_s3_l1_n6",
+          "op": "set_syl",
+          "text": "nem",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "g1izemw8_s3_l1_n7",
+          "op": "set_syl",
+          "text": "et",
+          "verse_n": "1",
+          "wordpos": "s"
+        }
+      ],
+      "recorded_utc": "2027-01-01T11:12:44.769521Z",
+      "seq": 4,
+      "stage": "pass2_lyrics",
+      "supersedes": [],
+      "target_scope": "page",
+      "unit_id": "bsb00023111_00061"
+    },
+    {
+      "author": "pass2_work_lyrics",
+      "classification": "accepted",
+      "entry_id": "bc921513-dc87-45b0-b00b-7bed34f67ccd",
+      "measure_ids": [
+        "cu1l4ix",
+        "h15xugln",
+        "k146a2kb",
+        "ofv43d6",
+        "oiyjd12",
+        "q9xhtz",
+        "ueoc7tf",
+        "x1lyiw7o",
+        "x38yhvj"
+      ],
+      "model_revision": "gemini-4-neon-xhigh",
+      "ops": [
+        {
+          "con": "d",
+          "note_id": "ofv43d6_s1_l1_n1",
+          "op": "set_syl",
+          "text": "vi",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "ofv43d6_s1_l1_n2",
+          "op": "set_syl",
+          "text": "tam",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "ofv43d6_s1_l1_n3",
+          "op": "set_syl",
+          "text": "us",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "ofv43d6_s1_l1_n4",
+          "op": "set_syl",
+          "text": "que",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "ofv43d6_s1_l1_n5",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "ofv43d6_s1_l1_n6",
+          "op": "set_syl",
+          "text": "se",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "ofv43d6_s1_l1_n7",
+          "op": "set_syl",
+          "text": "cu",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "ofv43d6_s2_l1_n1",
+          "op": "set_syl",
+          "text": "vi",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "ofv43d6_s2_l1_n2",
+          "op": "set_syl",
+          "text": "tam",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "ofv43d6_s2_l1_n3",
+          "op": "set_syl",
+          "text": "us",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "ofv43d6_s2_l1_n4",
+          "op": "set_syl",
+          "text": "que",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "ofv43d6_s2_l1_n5",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "ofv43d6_s2_l1_n6",
+          "op": "set_syl",
+          "text": "se",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "ofv43d6_s2_l1_n7",
+          "op": "set_syl",
+          "text": "cu",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "ofv43d6_s3_l1_n1",
+          "op": "set_syl",
+          "text": "vi",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "ofv43d6_s3_l1_n2",
+          "op": "set_syl",
+          "text": "tam",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "ofv43d6_s3_l1_n3",
+          "op": "set_syl",
+          "text": "us",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "ofv43d6_s3_l1_n4",
+          "op": "set_syl",
+          "text": "que",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "ofv43d6_s3_l1_n5",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "ofv43d6_s3_l1_n6",
+          "op": "set_syl",
+          "text": "se",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "ofv43d6_s3_l1_n7",
+          "op": "set_syl",
+          "text": "cu",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "oiyjd12_s1_l1_n1",
+          "op": "set_syl",
+          "text": "lum,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "oiyjd12_s2_l1_n1",
+          "op": "set_syl",
+          "text": "lum,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "oiyjd12_s2_l1_n2",
+          "op": "set_syl",
+          "text": "quo",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "oiyjd12_s2_l1_n3",
+          "op": "set_syl",
+          "text": "ni",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "oiyjd12_s2_l1_n4",
+          "op": "set_syl",
+          "text": "am",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "oiyjd12_s3_l1_n1",
+          "op": "set_syl",
+          "text": "lum,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "oiyjd12_s4_l1_n1",
+          "op": "set_syl",
+          "text": "Quo",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "oiyjd12_s4_l1_n2",
+          "op": "set_syl",
+          "text": "ni",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "oiyjd12_s4_l1_n3",
+          "op": "set_syl",
+          "text": "am",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "oiyjd12_s5_l1_n1",
+          "op": "set_syl",
+          "text": "Quo",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "oiyjd12_s5_l1_n2",
+          "op": "set_syl",
+          "text": "ni",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "oiyjd12_s5_l1_n3",
+          "op": "set_syl",
+          "text": "am",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "h15xugln_s2_l1_n1",
+          "op": "set_syl",
+          "text": "il",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "h15xugln_s2_l1_n2",
+          "op": "set_syl",
+          "text": "lic",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "h15xugln_s2_l1_n3",
+          "op": "set_syl",
+          "text": "man",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "h15xugln_s2_l1_n4",
+          "op": "set_syl",
+          "text": "da",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "h15xugln_s2_l1_n5",
+          "op": "set_syl",
+          "text": "vit",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "h15xugln_s2_l1_n6",
+          "op": "set_syl",
+          "text": "Do",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "h15xugln_s2_l1_n7",
+          "op": "set_syl",
+          "text": "mi",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "h15xugln_s4_l1_n1",
+          "op": "set_syl",
+          "text": "il",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "h15xugln_s4_l1_n2",
+          "op": "set_syl",
+          "text": "lic",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "h15xugln_s4_l1_n3",
+          "op": "set_syl",
+          "text": "man",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "h15xugln_s4_l1_n4",
+          "op": "set_syl",
+          "text": "da",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "h15xugln_s4_l1_n5",
+          "op": "set_syl",
+          "text": "vit",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "h15xugln_s4_l1_n6",
+          "op": "set_syl",
+          "text": "Do",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "h15xugln_s4_l1_n7",
+          "op": "set_syl",
+          "text": "mi",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "h15xugln_s5_l1_n1",
+          "op": "set_syl",
+          "text": "il",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "h15xugln_s5_l1_n2",
+          "op": "set_syl",
+          "text": "lic",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "h15xugln_s5_l1_n3",
+          "op": "set_syl",
+          "text": "man",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "h15xugln_s5_l1_n4",
+          "op": "set_syl",
+          "text": "da",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "h15xugln_s5_l1_n5",
+          "op": "set_syl",
+          "text": "vit",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "h15xugln_s5_l1_n6",
+          "op": "set_syl",
+          "text": "Do",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "h15xugln_s5_l1_n7",
+          "op": "set_syl",
+          "text": "mi",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "ueoc7tf_s1_l1_n1",
+          "op": "set_syl",
+          "text": "be",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "ueoc7tf_s1_l1_n2",
+          "op": "set_syl",
+          "text": "ne",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "ueoc7tf_s1_l1_n3",
+          "op": "set_syl",
+          "text": "dic",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "ueoc7tf_s1_l1_n4",
+          "op": "set_syl",
+          "text": "ti",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "ueoc7tf_s2_l1_n1",
+          "op": "set_syl",
+          "text": "nus",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "ueoc7tf_s2_l1_n2",
+          "op": "set_syl",
+          "text": "be",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "ueoc7tf_s2_l1_n3",
+          "op": "set_syl",
+          "text": "ne",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "ueoc7tf_s2_l1_n4",
+          "op": "set_syl",
+          "text": "dic",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "ueoc7tf_s2_l1_n5",
+          "op": "set_syl",
+          "text": "ti",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "ueoc7tf_s3_l1_n1",
+          "op": "set_syl",
+          "text": "be",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "ueoc7tf_s3_l1_n2",
+          "op": "set_syl",
+          "text": "ne",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "ueoc7tf_s3_l1_n3",
+          "op": "set_syl",
+          "text": "dic",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "ueoc7tf_s3_l1_n4",
+          "op": "set_syl",
+          "text": "ti",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "ueoc7tf_s4_l1_n1",
+          "op": "set_syl",
+          "text": "nus",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "ueoc7tf_s4_l1_n2",
+          "op": "set_syl",
+          "text": "be",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "ueoc7tf_s4_l1_n3",
+          "op": "set_syl",
+          "text": "ne",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "ueoc7tf_s4_l1_n4",
+          "op": "set_syl",
+          "text": "dic",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "ueoc7tf_s4_l1_n5",
+          "op": "set_syl",
+          "text": "ti",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "ueoc7tf_s5_l1_n1",
+          "op": "set_syl",
+          "text": "nus",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "ueoc7tf_s5_l1_n2",
+          "op": "set_syl",
+          "text": "be",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "ueoc7tf_s5_l1_n3",
+          "op": "set_syl",
+          "text": "ne",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "ueoc7tf_s5_l1_n4",
+          "op": "set_syl",
+          "text": "dic",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "ueoc7tf_s5_l1_n5",
+          "op": "set_syl",
+          "text": "ti",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "k146a2kb_s1_l1_n1",
+          "op": "set_syl",
+          "text": "o",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "k146a2kb_s1_l1_n2",
+          "op": "set_syl",
+          "text": "nem",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "k146a2kb_s1_l1_n3",
+          "op": "set_syl",
+          "text": "et",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "k146a2kb_s1_l1_n4",
+          "op": "set_syl",
+          "text": "vi",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "k146a2kb_s1_l1_n5",
+          "op": "set_syl",
+          "text": "tam",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "k146a2kb_s1_l1_n6",
+          "op": "set_syl",
+          "text": "us",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "k146a2kb_s2_l1_n1",
+          "op": "set_syl",
+          "text": "o",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "k146a2kb_s2_l1_n2",
+          "op": "set_syl",
+          "text": "nem",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "k146a2kb_s2_l1_n3",
+          "op": "set_syl",
+          "text": "et",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "k146a2kb_s2_l1_n4",
+          "op": "set_syl",
+          "text": "vi",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "k146a2kb_s2_l1_n5",
+          "op": "set_syl",
+          "text": "tam",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "k146a2kb_s2_l1_n6",
+          "op": "set_syl",
+          "text": "us",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "k146a2kb_s3_l1_n1",
+          "op": "set_syl",
+          "text": "o",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "k146a2kb_s3_l1_n2",
+          "op": "set_syl",
+          "text": "nem",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "k146a2kb_s3_l1_n3",
+          "op": "set_syl",
+          "text": "et",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "k146a2kb_s3_l1_n4",
+          "op": "set_syl",
+          "text": "vi",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "k146a2kb_s3_l1_n5",
+          "op": "set_syl",
+          "text": "tam",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "k146a2kb_s3_l1_n6",
+          "op": "set_syl",
+          "text": "us",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "k146a2kb_s4_l1_n1",
+          "op": "set_syl",
+          "text": "o",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "k146a2kb_s4_l1_n2",
+          "op": "set_syl",
+          "text": "nem",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "k146a2kb_s4_l1_n3",
+          "op": "set_syl",
+          "text": "et",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "k146a2kb_s4_l1_n4",
+          "op": "set_syl",
+          "text": "vi",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "k146a2kb_s4_l1_n5",
+          "op": "set_syl",
+          "text": "tam",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "k146a2kb_s4_l1_n6",
+          "op": "set_syl",
+          "text": "us",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "k146a2kb_s5_l1_n1",
+          "op": "set_syl",
+          "text": "o",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "k146a2kb_s5_l1_n2",
+          "op": "set_syl",
+          "text": "nem",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "k146a2kb_s5_l1_n3",
+          "op": "set_syl",
+          "text": "et",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "k146a2kb_s5_l1_n4",
+          "op": "set_syl",
+          "text": "vi",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "k146a2kb_s5_l1_n5",
+          "op": "set_syl",
+          "text": "tam",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "k146a2kb_s5_l1_n6",
+          "op": "set_syl",
+          "text": "us",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "cu1l4ix_s1_l1_n1",
+          "op": "set_syl",
+          "text": "que",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "cu1l4ix_s1_l1_n2",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "cu1l4ix_s1_l1_n3",
+          "op": "set_syl",
+          "text": "se",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "cu1l4ix_s1_l1_n4",
+          "op": "set_syl",
+          "text": "cu",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "cu1l4ix_s1_l1_n5",
+          "op": "set_syl",
+          "text": "lum,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "cu1l4ix_s1_l1_n6",
+          "op": "set_syl",
+          "text": "be",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "cu1l4ix_s2_l1_n1",
+          "op": "set_syl",
+          "text": "que",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "cu1l4ix_s2_l1_n2",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "cu1l4ix_s2_l1_n3",
+          "op": "set_syl",
+          "text": "se",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "cu1l4ix_s2_l1_n4",
+          "op": "set_syl",
+          "text": "cu",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "cu1l4ix_s2_l1_n5",
+          "op": "set_syl",
+          "text": "lum,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "cu1l4ix_s2_l1_n6",
+          "op": "set_syl",
+          "text": "be",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "cu1l4ix_s3_l1_n1",
+          "op": "set_syl",
+          "text": "que",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "cu1l4ix_s3_l1_n2",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "cu1l4ix_s3_l1_n3",
+          "op": "set_syl",
+          "text": "se",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "cu1l4ix_s3_l1_n4",
+          "op": "set_syl",
+          "text": "cu",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "cu1l4ix_s3_l1_n5",
+          "op": "set_syl",
+          "text": "lum,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "cu1l4ix_s3_l1_n6",
+          "op": "set_syl",
+          "text": "be",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "cu1l4ix_s4_l1_n1",
+          "op": "set_syl",
+          "text": "que",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "cu1l4ix_s4_l1_n2",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "cu1l4ix_s4_l1_n3",
+          "op": "set_syl",
+          "text": "se",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "cu1l4ix_s4_l1_n4",
+          "op": "set_syl",
+          "text": "cu",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "cu1l4ix_s4_l1_n5",
+          "op": "set_syl",
+          "text": "lum,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "cu1l4ix_s4_l1_n6",
+          "op": "set_syl",
+          "text": "be",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "cu1l4ix_s5_l1_n1",
+          "op": "set_syl",
+          "text": "que",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "cu1l4ix_s5_l1_n2",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "cu1l4ix_s5_l1_n3",
+          "op": "set_syl",
+          "text": "se",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "cu1l4ix_s5_l1_n4",
+          "op": "set_syl",
+          "text": "cu",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "cu1l4ix_s5_l1_n5",
+          "op": "set_syl",
+          "text": "lum,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "cu1l4ix_s5_l1_n6",
+          "op": "set_syl",
+          "text": "be",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "x1lyiw7o_s1_l1_n2",
+          "op": "set_syl",
+          "text": "ne",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "x1lyiw7o_s1_l1_n3",
+          "op": "set_syl",
+          "text": "di",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "x1lyiw7o_s1_l1_n4",
+          "op": "set_syl",
+          "text": "cti",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "x1lyiw7o_s1_l1_n5",
+          "op": "set_syl",
+          "text": "o",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "x1lyiw7o_s1_l1_n6",
+          "op": "set_syl",
+          "text": "nem",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "x1lyiw7o_s1_l1_n7",
+          "op": "set_syl",
+          "text": "et",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "x1lyiw7o_s2_l1_n2",
+          "op": "set_syl",
+          "text": "ne",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "x1lyiw7o_s2_l1_n3",
+          "op": "set_syl",
+          "text": "di",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "x1lyiw7o_s2_l1_n4",
+          "op": "set_syl",
+          "text": "cti",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "x1lyiw7o_s2_l1_n5",
+          "op": "set_syl",
+          "text": "o",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "x1lyiw7o_s2_l1_n6",
+          "op": "set_syl",
+          "text": "nem",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "x1lyiw7o_s2_l1_n7",
+          "op": "set_syl",
+          "text": "et",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "x1lyiw7o_s3_l1_n2",
+          "op": "set_syl",
+          "text": "ne",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "x1lyiw7o_s3_l1_n3",
+          "op": "set_syl",
+          "text": "di",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "x1lyiw7o_s3_l1_n4",
+          "op": "set_syl",
+          "text": "cti",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "x1lyiw7o_s3_l1_n5",
+          "op": "set_syl",
+          "text": "o",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "x1lyiw7o_s3_l1_n6",
+          "op": "set_syl",
+          "text": "nem",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "x1lyiw7o_s3_l1_n7",
+          "op": "set_syl",
+          "text": "et",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "x1lyiw7o_s4_l1_n2",
+          "op": "set_syl",
+          "text": "ne",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "x1lyiw7o_s4_l1_n3",
+          "op": "set_syl",
+          "text": "di",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "x1lyiw7o_s4_l1_n4",
+          "op": "set_syl",
+          "text": "cti",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "x1lyiw7o_s4_l1_n5",
+          "op": "set_syl",
+          "text": "o",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "x1lyiw7o_s4_l1_n6",
+          "op": "set_syl",
+          "text": "nem",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "x1lyiw7o_s4_l1_n7",
+          "op": "set_syl",
+          "text": "et",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "x1lyiw7o_s5_l1_n2",
+          "op": "set_syl",
+          "text": "ne",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "x1lyiw7o_s5_l1_n3",
+          "op": "set_syl",
+          "text": "di",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "x1lyiw7o_s5_l1_n4",
+          "op": "set_syl",
+          "text": "cti",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "x1lyiw7o_s5_l1_n5",
+          "op": "set_syl",
+          "text": "o",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "x1lyiw7o_s5_l1_n6",
+          "op": "set_syl",
+          "text": "nem",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "x1lyiw7o_s5_l1_n7",
+          "op": "set_syl",
+          "text": "et",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "x38yhvj_s1_l1_n1",
+          "op": "set_syl",
+          "text": "vi",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "x38yhvj_s1_l1_n2",
+          "op": "set_syl",
+          "text": "tam",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "x38yhvj_s1_l1_n3",
+          "op": "set_syl",
+          "text": "us",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "x38yhvj_s1_l1_n4",
+          "op": "set_syl",
+          "text": "que",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "x38yhvj_s1_l1_n5",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "x38yhvj_s1_l1_n6",
+          "op": "set_syl",
+          "text": "se",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "x38yhvj_s1_l1_n7",
+          "op": "set_syl",
+          "text": "cu",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "x38yhvj_s2_l1_n1",
+          "op": "set_syl",
+          "text": "vi",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "x38yhvj_s2_l1_n2",
+          "op": "set_syl",
+          "text": "tam",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "x38yhvj_s2_l1_n3",
+          "op": "set_syl",
+          "text": "us",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "x38yhvj_s2_l1_n4",
+          "op": "set_syl",
+          "text": "que",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "x38yhvj_s2_l1_n5",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "x38yhvj_s2_l1_n6",
+          "op": "set_syl",
+          "text": "se",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "x38yhvj_s2_l1_n7",
+          "op": "set_syl",
+          "text": "cu",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "x38yhvj_s3_l1_n1",
+          "op": "set_syl",
+          "text": "vi",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "x38yhvj_s3_l1_n2",
+          "op": "set_syl",
+          "text": "tam",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "x38yhvj_s3_l1_n3",
+          "op": "set_syl",
+          "text": "us",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "x38yhvj_s3_l1_n4",
+          "op": "set_syl",
+          "text": "que",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "x38yhvj_s3_l1_n5",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "x38yhvj_s3_l1_n6",
+          "op": "set_syl",
+          "text": "se",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "x38yhvj_s3_l1_n7",
+          "op": "set_syl",
+          "text": "cu",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "x38yhvj_s4_l1_n1",
+          "op": "set_syl",
+          "text": "vi",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "x38yhvj_s4_l1_n2",
+          "op": "set_syl",
+          "text": "tam",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "x38yhvj_s4_l1_n3",
+          "op": "set_syl",
+          "text": "us",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "x38yhvj_s4_l1_n4",
+          "op": "set_syl",
+          "text": "que",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "x38yhvj_s4_l1_n5",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "x38yhvj_s4_l1_n6",
+          "op": "set_syl",
+          "text": "se",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "x38yhvj_s4_l1_n7",
+          "op": "set_syl",
+          "text": "cu",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": "d",
+          "note_id": "x38yhvj_s5_l1_n1",
+          "op": "set_syl",
+          "text": "vi",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "x38yhvj_s5_l1_n2",
+          "op": "set_syl",
+          "text": "tam",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "x38yhvj_s5_l1_n3",
+          "op": "set_syl",
+          "text": "us",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "x38yhvj_s5_l1_n4",
+          "op": "set_syl",
+          "text": "que",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "x38yhvj_s5_l1_n5",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "x38yhvj_s5_l1_n6",
+          "op": "set_syl",
+          "text": "se",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "x38yhvj_s5_l1_n7",
+          "op": "set_syl",
+          "text": "cu",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "q9xhtz_s1_l1_n1",
+          "op": "set_syl",
+          "text": "lum,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "q9xhtz_s1_l1_n2",
+          "op": "set_syl",
+          "text": "us",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "q9xhtz_s1_l1_n3",
+          "op": "set_syl",
+          "text": "que",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "q9xhtz_s1_l1_n4",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "q9xhtz_s1_l1_n5",
+          "op": "set_syl",
+          "text": "se",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "q9xhtz_s1_l1_n6",
+          "op": "set_syl",
+          "text": "cu",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "q9xhtz_s1_l1_n7",
+          "op": "set_syl",
+          "text": "lum.",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "q9xhtz_s2_l1_n1",
+          "op": "set_syl",
+          "text": "lum.",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "q9xhtz_s3_l1_n1",
+          "op": "set_syl",
+          "text": "lum,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "q9xhtz_s3_l1_n2",
+          "op": "set_syl",
+          "text": "us",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "q9xhtz_s3_l1_n3",
+          "op": "set_syl",
+          "text": "que",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "q9xhtz_s3_l1_n4",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "q9xhtz_s3_l1_n5",
+          "op": "set_syl",
+          "text": "se",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "q9xhtz_s3_l1_n6",
+          "op": "set_syl",
+          "text": "cu",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "q9xhtz_s3_l1_n7",
+          "op": "set_syl",
+          "text": "lum.",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "q9xhtz_s4_l1_n1",
+          "op": "set_syl",
+          "text": "lum.",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "q9xhtz_s5_l1_n1",
+          "op": "set_syl",
+          "text": "lum,",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": "d",
+          "note_id": "q9xhtz_s5_l1_n2",
+          "op": "set_syl",
+          "text": "us",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": null,
+          "note_id": "q9xhtz_s5_l1_n3",
+          "op": "set_syl",
+          "text": "que",
+          "verse_n": "1",
+          "wordpos": "t"
+        },
+        {
+          "con": null,
+          "note_id": "q9xhtz_s5_l1_n4",
+          "op": "set_syl",
+          "text": "in",
+          "verse_n": "1",
+          "wordpos": "s"
+        },
+        {
+          "con": "d",
+          "note_id": "q9xhtz_s5_l1_n5",
+          "op": "set_syl",
+          "text": "se",
+          "verse_n": "1",
+          "wordpos": "i"
+        },
+        {
+          "con": "d",
+          "note_id": "q9xhtz_s5_l1_n6",
+          "op": "set_syl",
+          "text": "cu",
+          "verse_n": "1",
+          "wordpos": "m"
+        },
+        {
+          "con": null,
+          "note_id": "q9xhtz_s5_l1_n7",
+          "op": "set_syl",
+          "text": "lum.",
+          "verse_n": "1",
+          "wordpos": "t"
+        }
+      ],
+      "recorded_utc": "2027-01-01T11:12:47.020569Z",
+      "seq": 5,
+      "stage": "pass2_lyrics",
+      "supersedes": [],
+      "target_scope": "page",
+      "unit_id": "bsb00023111_00062_s1-2"
+    },
+    {
+      "author": "finalize_work",
+      "classification": "work_level_ops",
+      "entry_id": "c64c15b0-27e3-40e9-888b-8d23a0694b1c",
+      "measure_ids": [
+        "q9xhtz",
+        "r1s9fu9t",
+        "ydjhbsx"
+      ],
+      "model_revision": null,
+      "ops": [
+        {
+          "event_id": "rkzvbt2",
+          "op": "delete_event"
+        },
+        {
+          "label": "source-reading",
+          "measure_id": "ydjhbsx",
+          "op": "add_editorial_annot",
+          "plist": [
+            "ydjhbsx_s4_l1_n3",
+            "ydjhbsx_s5_l1_n6"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Kritischer Commentar (DdT 1894, V. Seite 16 / XVI. Seite 41, Syst. 3, Abschn. 4, kb_02): XVI. Seite 41, Syst. 3, Abschn. 4. Die 3. Note im Tenor ist in der Ausgabe von 1607 zu einer Semiminima verdruckt, dasselbe gilt von der letzten Bassnote in demselben Abschnitt. — DdT 1894 prints both notes correctly as half notes (minimae): Tenor f3:2 (ydjhbsx_s4_l1_n3, '-tem') and Bassus g2:2 (ydjhbsx_s5_l1_n6, 'Zi-')."
+        },
+        {
+          "label": "encoding-note",
+          "measure_id": "q9xhtz",
+          "op": "add_editorial_annot",
+          "plist": [
+            "q9xhtz"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining a 12-quarter plagal coda ('usque in seculum.') in Cantus, Altus, and Bassus over sustained terminal longas (dur=\"long\", no fermatas printed) entering on beat 1 in Mezzosopran (f4:long) and Tenor (f3:long) and resolving to terminal longas in all five voices before right=\"end\"; marked metcon=\"false\"."
+        }
+      ],
+      "recorded_utc": "2027-01-01T11:18:21.396772Z",
+      "seq": 6,
+      "stage": "finalize",
+      "supersedes": [],
+      "target_scope": "work",
+      "unit_id": "no16_ecce_quam_bonum"
+    },
+    {
+      "author": "finalize_work",
+      "classification": "work_rest_fix",
+      "entry_id": "0457624d-3150-4b44-aadb-38a88bae821b",
+      "measure_ids": [],
+      "model_revision": null,
+      "ops": [],
+      "recorded_utc": "2027-01-01T11:18:21.406004Z",
+      "seq": 7,
+      "stage": "finalize",
+      "supersedes": [
+        "c64c15b0-27e3-40e9-888b-8d23a0694b1c"
+      ],
+      "target_scope": "work",
+      "unit_id": "no16_ecce_quam_bonum"
+    }
+  ],
+  "ledger_head_sha256": "7f4834ac4d8d42883c2d6334eb5d12c79ce0588e2bfdceba9bc20d8f6e7d0929",
+  "legacy_gaps": [],
+  "provenance_tier": "verified_replayable",
+  "review": null,
+  "schema_version": 1,
+  "unit_count": 3,
+  "units": [
+    {
+      "artifacts": {
+        "stage0_annotations_xml": {
+          "path": "02_hassler_werke_erster_band_cantiones_sacrae_bsb00023111/bsb00023111_00060_facs_zones.mei",
+          "sha256": "92bc1fab41414f02948201f32151586a35e8f21b4d3f3b7f0d4839c289dfb102",
+          "storage": "tracked"
+        },
+        "stage0_bundles_json": {
+          "path": "validation/runs/no16_ecce_quam_bonum/stage0/bundles/bsb00023111_00060_bundles.json",
+          "sha256": "efcc650e8bd01e7ed87f3b71b6a155d3ef459d96386e61c65e65a8c8d5701d34",
+          "storage": "local_only"
+        },
+        "stage0_mei": {
+          "path": "validation/runs/no16_ecce_quam_bonum/stage0/mei/bsb00023111_00060_stage0.mei",
+          "sha256": "8c65f69a69f3f9bf1bac0600470aa98d8fdfb5c9507fde9bd62a5d90a059de2a",
+          "storage": "local_only"
+        },
+        "stage0_raw_mei": {
+          "path": "02_hassler_werke_erster_band_cantiones_sacrae_bsb00023111/bsb00023111_00060_facs_zones.mei",
+          "sha256": "92bc1fab41414f02948201f32151586a35e8f21b4d3f3b7f0d4839c289dfb102",
+          "storage": "tracked"
+        },
+        "stage0_receipt": {
+          "path": "validation/runs/no16_ecce_quam_bonum/stage0/receipts/bsb00023111_00060_stage0_receipt.json",
+          "sha256": "8f38bde7df982f60cdba4c4e5003d8f692e2cfda7b9f1fee73012af0207da1d0",
+          "storage": "local_only"
+        },
+        "stage2_mei": {
+          "path": "validation/runs/no16_ecce_quam_bonum/stage2/bsb00023111_00060_stage2.mei",
+          "sha256": "bc657eb9d1451090f458dbc95565651696ceb79a57615630442da05ba81a9224",
+          "storage": "local_only"
+        },
+        "stage2_receipt": {
+          "path": "validation/runs/no16_ecce_quam_bonum/stage2/bsb00023111_00060_stage2_receipt.json",
+          "sha256": "44eac0ad647f73fd476c32af5d5ae7d6e54b48651dcff894f4efdf30edbd98cb",
+          "storage": "local_only"
+        },
+        "stage2_report": {
+          "path": "validation/runs/no16_ecce_quam_bonum/stage2/bsb00023111_00060_stage2_report.json",
+          "sha256": "d0ecf8398eea05b3a2570289b1e527481300c9878a154901eb8c088dbc5edab7",
+          "storage": "local_only"
+        },
+        "stage3_mei": {
+          "path": "validation/runs/no16_ecce_quam_bonum/stage3/bsb00023111_00060_stage3.mei",
+          "sha256": "3289a62c3469b0c5226bef7654a7d0329e74ba524de92a6406f2c1ea2649d707",
+          "storage": "local_only"
+        }
+      },
+      "bsb_image_number": 60,
+      "bsb_stem": "bsb00023111_00060",
+      "legacy_gaps": [],
+      "stage2_rounds": [
+        {
+          "artifacts": {
+            "accepted_ops": {
+              "path": "validation/runs/no16_ecce_quam_bonum/stage2/bsb00023111_00060_iter1_accepted_ops.json",
+              "sha256": "d2021406b0b2a11156896a75c67dc0e2adfacc4c9553739b2b3cd4b959b2d128",
+              "storage": "local_only"
+            },
+            "edits": {
+              "path": "validation/runs/no16_ecce_quam_bonum/stage2/bsb00023111_00060_iter1_edits.json",
+              "sha256": "cfb7e11ca0917e5b7fea055803ecdc54c7dec41241be034d5587c566f3915085",
+              "storage": "local_only"
+            },
+            "gate": {
+              "path": "validation/runs/no16_ecce_quam_bonum/stage2/bsb00023111_00060_iter1_gate.json",
+              "sha256": "f578323c5c31598d8c6609b8de06ec1723bd4f7235cff265c3a44ba02b10899a",
+              "storage": "local_only"
+            },
+            "output": {
+              "path": "validation/runs/no16_ecce_quam_bonum/stage2/bsb00023111_00060_iter1.mei",
+              "sha256": "bc657eb9d1451090f458dbc95565651696ceb79a57615630442da05ba81a9224",
+              "storage": "local_only"
+            },
+            "receipt": {
+              "path": "validation/runs/no16_ecce_quam_bonum/stage2/bsb00023111_00060_iter1_receipt.json",
+              "sha256": "668b4a9601b5e66c007945777dd17b1a33dae3643f523b512a307fa0f5b16edd",
+              "storage": "local_only"
+            },
+            "summary": {
+              "path": "validation/runs/no16_ecce_quam_bonum/stage2/bsb00023111_00060_iter1_summary.json",
+              "sha256": "df0d91832041eb2d6159fa1b576c4897d17601a915bd499723e4e0ca4ddb5784",
+              "storage": "local_only"
+            }
+          },
+          "label": "iter1",
+          "ops_applied": 14,
+          "proposed_ops_count": 14
+        }
+      ],
+      "stage3_adjudications": [
+        {
+          "confidence": "high",
+          "measure_id": "uqrqvr0",
+          "measure_n": "4",
+          "system": 1,
+          "verdict": "false_positive"
+        },
+        {
+          "confidence": "high",
+          "measure_id": "p635gss",
+          "measure_n": "8",
+          "system": 2,
+          "verdict": "false_positive"
+        },
+        {
+          "confidence": "high",
+          "measure_id": "t1790v68",
+          "measure_n": "10",
+          "system": 3,
+          "verdict": "false_positive"
+        }
+      ],
+      "stage3_findings_by_severity": {
+        "major": 3
+      },
+      "stage3_ops": {
+        "planned": []
+      },
+      "stage3_replay": {
+        "mode": "ledger",
+        "passed": true
+      },
+      "unit_id": "bsb00023111_00060"
+    },
+    {
+      "artifacts": {
+        "stage0_annotations_xml": {
+          "path": "02_hassler_werke_erster_band_cantiones_sacrae_bsb00023111/bsb00023111_00061_facs_zones.mei",
+          "sha256": "4397d98a682f012f0ecfbf3320fa54ed8cd51760e4d85c0e0272b4eed4d63f1c",
+          "storage": "tracked"
+        },
+        "stage0_bundles_json": {
+          "path": "validation/runs/no16_ecce_quam_bonum/stage0/bundles/bsb00023111_00061_bundles.json",
+          "sha256": "cf534d89c3ca88655b543e9749f1b154417e363b97642601c8a79adc77f1cb0d",
+          "storage": "local_only"
+        },
+        "stage0_mei": {
+          "path": "validation/runs/no16_ecce_quam_bonum/stage0/mei/bsb00023111_00061_stage0.mei",
+          "sha256": "451f286c2915f839b192dca6e1fef679c14fc29d9039abb8e9553a4b1a1a61d1",
+          "storage": "local_only"
+        },
+        "stage0_raw_mei": {
+          "path": "02_hassler_werke_erster_band_cantiones_sacrae_bsb00023111/bsb00023111_00061_facs_zones.mei",
+          "sha256": "4397d98a682f012f0ecfbf3320fa54ed8cd51760e4d85c0e0272b4eed4d63f1c",
+          "storage": "tracked"
+        },
+        "stage0_receipt": {
+          "path": "validation/runs/no16_ecce_quam_bonum/stage0/receipts/bsb00023111_00061_stage0_receipt.json",
+          "sha256": "cfcbbda25cf4fa5dbab673258cbcbd779450ae368233c859b61424fec2d821d7",
+          "storage": "local_only"
+        },
+        "stage2_mei": {
+          "path": "validation/runs/no16_ecce_quam_bonum/stage2/bsb00023111_00061_stage2.mei",
+          "sha256": "120892ba4dfed9272fce6051b2399f5687ce53492ce10924ac1f0bb4f0232097",
+          "storage": "local_only"
+        },
+        "stage2_receipt": {
+          "path": "validation/runs/no16_ecce_quam_bonum/stage2/bsb00023111_00061_stage2_receipt.json",
+          "sha256": "37f230d5dbabbf67e7852634ce3ecf08f97e9eeb20947d23cf6faabd3eb72d18",
+          "storage": "local_only"
+        },
+        "stage2_report": {
+          "path": "validation/runs/no16_ecce_quam_bonum/stage2/bsb00023111_00061_stage2_report.json",
+          "sha256": "a16d94aec0d364fe8581ed31eac4b576a1d9c9c5c188ccadb0d2e6a8a7be5377",
+          "storage": "local_only"
+        },
+        "stage3_mei": {
+          "path": "validation/runs/no16_ecce_quam_bonum/stage3/bsb00023111_00061_stage3.mei",
+          "sha256": "e6d46f56933e2e783c8ef9317305c3e10785eb4f42c4b336e47d7eb0cca1e335",
+          "storage": "local_only"
+        },
+        "stage3_ops": {
+          "path": "validation/runs/no16_ecce_quam_bonum/stage3/stage3_ops_bsb00023111_00061.json",
+          "sha256": "584f877fec820438e9c8d066c29020130a756115cafc9209fc227207fdd403c0",
+          "storage": "local_only"
+        }
+      },
+      "bsb_image_number": 61,
+      "bsb_stem": "bsb00023111_00061",
+      "legacy_gaps": [],
+      "stage2_rounds": [
+        {
+          "artifacts": {
+            "accepted_ops": {
+              "path": "validation/runs/no16_ecce_quam_bonum/stage2/bsb00023111_00061_iter1_accepted_ops.json",
+              "sha256": "75f46b3e34ca03cd298677501dd7848dcd2767e4c2cd1d9350ef43232f22ce10",
+              "storage": "local_only"
+            },
+            "edits": {
+              "path": "validation/runs/no16_ecce_quam_bonum/stage2/bsb00023111_00061_iter1_edits.json",
+              "sha256": "a0954890b39bf5bd81d4cea7ab8d8e705edee58aa6b9ca726fd552f3968eaad7",
+              "storage": "local_only"
+            },
+            "gate": {
+              "path": "validation/runs/no16_ecce_quam_bonum/stage2/bsb00023111_00061_iter1_gate.json",
+              "sha256": "c501710e9ffc9e752b38d9bc3bec6482f59fc30efef181c6eb25742b737163ba",
+              "storage": "local_only"
+            },
+            "output": {
+              "path": "validation/runs/no16_ecce_quam_bonum/stage2/bsb00023111_00061_iter1.mei",
+              "sha256": "120892ba4dfed9272fce6051b2399f5687ce53492ce10924ac1f0bb4f0232097",
+              "storage": "local_only"
+            },
+            "receipt": {
+              "path": "validation/runs/no16_ecce_quam_bonum/stage2/bsb00023111_00061_iter1_receipt.json",
+              "sha256": "50f478cfc3d99b4c0551dffd09416a78a9cc9138d34b235cc097e25dfc8926cb",
+              "storage": "local_only"
+            },
+            "summary": {
+              "path": "validation/runs/no16_ecce_quam_bonum/stage2/bsb00023111_00061_iter1_summary.json",
+              "sha256": "30d8ca0ed5da08a7d6274f53dc4862fb61814ad923914415a1bdcef8cfed9957",
+              "storage": "local_only"
+            }
+          },
+          "label": "iter1",
+          "ops_applied": 18,
+          "proposed_ops_count": 18
+        }
+      ],
+      "stage3_adjudications": [
+        {
+          "confidence": "high",
+          "measure_id": "p14gk024",
+          "measure_n": "1",
+          "system": 1,
+          "verdict": "confirmed"
+        },
+        {
+          "confidence": "high",
+          "measure_id": "f1p0185j",
+          "measure_n": "5",
+          "system": 2,
+          "verdict": "false_positive"
+        },
+        {
+          "confidence": "high",
+          "measure_id": "r1s9fu9t",
+          "measure_n": "14",
+          "system": 4,
+          "verdict": "false_positive"
+        },
+        {
+          "confidence": "high",
+          "measure_id": "g1izemw8",
+          "measure_n": "18",
+          "system": 4,
+          "verdict": "false_positive"
+        }
+      ],
+      "stage3_findings_by_severity": {
+        "major": 4
+      },
+      "stage3_ops": {
+        "planned": [
+          {
+            "measure_id": "p14gk024",
+            "op": "replace_measure_dsl",
+            "staff_dsl": {
+              "1": [
+                "g4:2 c5:1 bn4:2"
+              ],
+              "2": [
+                "e4:1 g4:1"
+              ],
+              "3": [
+                "c4:4 d4:4 e4:4 [d4:8 c4:8] d4:1"
+              ],
+              "4": [
+                "g3:2 g3:2 g3:1"
+              ],
+              "5": [
+                "c3:2. [b2:8 a2:8] g2:1"
+              ]
+            }
+          }
+        ]
+      },
+      "stage3_replay": {
+        "mode": "ledger",
+        "passed": true
+      },
+      "unit_id": "bsb00023111_00061"
+    },
+    {
+      "artifacts": {
+        "stage0_annotations_xml": {
+          "path": "02_hassler_werke_erster_band_cantiones_sacrae_bsb00023111/bsb00023111_00062_facs_zones.mei",
+          "sha256": "5b90a7539062cc4332ceb3b2de4056fbc76da31766e6c75377101ecc15991d46",
+          "storage": "tracked"
+        },
+        "stage0_bundles_json": {
+          "path": "validation/runs/no16_ecce_quam_bonum/stage0/bundles/bsb00023111_00062_s1-2_bundles.json",
+          "sha256": "147b62e41b08b31e73e148981359d78833a19764d714a30eafc85ee81dcd3a59",
+          "storage": "local_only"
+        },
+        "stage0_mei": {
+          "path": "validation/runs/no16_ecce_quam_bonum/stage0/mei/bsb00023111_00062_s1-2_stage0.mei",
+          "sha256": "a76fee45f17cf6039fb1f141def26fcf427a8acfae19c248dbf043ffda38eb9a",
+          "storage": "local_only"
+        },
+        "stage0_raw_mei": {
+          "path": "02_hassler_werke_erster_band_cantiones_sacrae_bsb00023111/bsb00023111_00062_facs_zones.mei",
+          "sha256": "5b90a7539062cc4332ceb3b2de4056fbc76da31766e6c75377101ecc15991d46",
+          "storage": "tracked"
+        },
+        "stage0_receipt": {
+          "path": "validation/runs/no16_ecce_quam_bonum/stage0/receipts/bsb00023111_00062_s1-2_stage0_receipt.json",
+          "sha256": "e1c2dc942086ba09a2567d8733dc102be626ddbe90c882075dc7a768c43e2ebe",
+          "storage": "local_only"
+        },
+        "stage2_mei": {
+          "path": "validation/runs/no16_ecce_quam_bonum/stage2/bsb00023111_00062_s1-2_stage2.mei",
+          "sha256": "ad911fc0dc0f4aafbc73d82006e2801728fceadb430aad590a548186f7aa501f",
+          "storage": "local_only"
+        },
+        "stage2_receipt": {
+          "path": "validation/runs/no16_ecce_quam_bonum/stage2/bsb00023111_00062_s1-2_stage2_receipt.json",
+          "sha256": "2f35bb32da1f1a7de6254b0babdbaa40715659d88bd89361fa601d7267e1e33a",
+          "storage": "local_only"
+        },
+        "stage2_report": {
+          "path": "validation/runs/no16_ecce_quam_bonum/stage2/bsb00023111_00062_s1-2_stage2_report.json",
+          "sha256": "665b68f8da686a0a1105dc8c5de1215c7f54bd20bde5e2927861c5ed299cb409",
+          "storage": "local_only"
+        },
+        "stage3_mei": {
+          "path": "validation/runs/no16_ecce_quam_bonum/stage3/bsb00023111_00062_s1-2_stage3.mei",
+          "sha256": "0ae5db4ac642686b185c92a56eefb5ee426004781d457c4e78a2a33b702f7459",
+          "storage": "local_only"
+        },
+        "stage3_ops": {
+          "path": "validation/runs/no16_ecce_quam_bonum/stage3/stage3_ops_bsb00023111_00062_s1-2.json",
+          "sha256": "13b73a5feb0c4a385a00389e01f7f99a4b6fbb900e7ad7ce32a9b3c8ac8c1103",
+          "storage": "local_only"
+        }
+      },
+      "bsb_image_number": 62,
+      "bsb_stem": "bsb00023111_00062",
+      "legacy_gaps": [],
+      "stage2_rounds": [
+        {
+          "artifacts": {
+            "accepted_ops": {
+              "path": "validation/runs/no16_ecce_quam_bonum/stage2/bsb00023111_00062_s1-2_iter1_accepted_ops.json",
+              "sha256": "519ac1c16ce990ed24027235920b5637a1eadb0188ce2d83e85bf0a085378d6a",
+              "storage": "local_only"
+            },
+            "edits": {
+              "path": "validation/runs/no16_ecce_quam_bonum/stage2/bsb00023111_00062_s1-2_iter1_edits.json",
+              "sha256": "701c9c7f3bf4e36cc261a523db1c1e612800ef1a052d9e69253027dd0a948bb2",
+              "storage": "local_only"
+            },
+            "gate": {
+              "path": "validation/runs/no16_ecce_quam_bonum/stage2/bsb00023111_00062_s1-2_iter1_gate.json",
+              "sha256": "18aa740298ffad3e96d54d5a74f95493815d39b4db856f56eb02d0041de8319e",
+              "storage": "local_only"
+            },
+            "output": {
+              "path": "validation/runs/no16_ecce_quam_bonum/stage2/bsb00023111_00062_s1-2_iter1.mei",
+              "sha256": "ad911fc0dc0f4aafbc73d82006e2801728fceadb430aad590a548186f7aa501f",
+              "storage": "local_only"
+            },
+            "receipt": {
+              "path": "validation/runs/no16_ecce_quam_bonum/stage2/bsb00023111_00062_s1-2_iter1_receipt.json",
+              "sha256": "01bb1c310067ecba270a0035d81695a99d6b5c3199cbba5ba9edffec5d4d9be4",
+              "storage": "local_only"
+            },
+            "summary": {
+              "path": "validation/runs/no16_ecce_quam_bonum/stage2/bsb00023111_00062_s1-2_iter1_summary.json",
+              "sha256": "6802781d4ce0ed11b32c47bdc2d974155aa2c89e108adeb15037a98a9bc8a06d",
+              "storage": "local_only"
+            }
+          },
+          "label": "iter1",
+          "ops_applied": 9,
+          "proposed_ops_count": 9
+        }
+      ],
+      "stage3_adjudications": [
+        {
+          "confidence": "high",
+          "measure_id": "ofv43d6",
+          "measure_n": "1",
+          "system": 1,
+          "verdict": "confirmed"
+        },
+        {
+          "confidence": "high",
+          "measure_id": "x38yhvj",
+          "measure_n": "8",
+          "system": 2,
+          "verdict": "confirmed"
+        }
+      ],
+      "stage3_findings_by_severity": {
+        "major": 2
+      },
+      "stage3_ops": {
+        "planned": [
+          {
+            "measure_id": "ofv43d6",
+            "op": "replace_measure_dsl",
+            "staff_dsl": {
+              "1": [
+                "g4:2 g4:4 a4:4 b4:8 g4:8 d5:2 bn4:4@edit"
+              ],
+              "2": [
+                "e4:2 d4:4 c4:4 d4:4 f4:4 d4:4. d4:8"
+              ],
+              "3": [
+                "c4:2 b3:4 a3:4 g3:4 a3:4 g3:4. g3:8"
+              ],
+              "4": [
+                "mRest"
+              ],
+              "5": [
+                "mRest"
+              ]
+            }
+          },
+          {
+            "measure_id": "x38yhvj",
+            "op": "replace_measure_dsl",
+            "staff_dsl": {
+              "1": [
+                "g4:2 g4:4 g4:4 c5:4 c5:4 c5:4. c5:8"
+              ],
+              "2": [
+                "e4:2 e4:4 e4:4 e4:8 c4:8 f4:2 e4:4"
+              ],
+              "3": [
+                "c4:2 c4:4 c4:4 c4:4 c4:4 c4:4. c4:8"
+              ],
+              "4": [
+                "g3:2 g3:4 g3:4 a3:4 a3:4 g3:4. g3:8"
+              ],
+              "5": [
+                "c3:2 c3:4 c3:4 f2:4. a2:8 c3:4 c3:4"
+              ]
+            }
+          }
+        ]
+      },
+      "stage3_replay": {
+        "mode": "ledger",
+        "passed": true
+      },
+      "unit_id": "bsb00023111_00062_s1-2"
+    }
+  ],
+  "work_key": "no16_ecce_quam_bonum"
+}
