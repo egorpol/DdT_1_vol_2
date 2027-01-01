@@ -2,7 +2,7 @@
   "artifacts": {
     "works_manifest": {
       "path": "validation/works.json",
-      "sha256": "50556ba421a721055e303d1b0c2cb41689434ea9c02c044e92621b57f9729e5c",
+      "sha256": "0328b36b2bc3a6c621edd2739ca8bf05142c41e1a255df0a30b0686cce7a7870",
       "storage": "tracked"
     }
   },
@@ -11,8 +11,8 @@
   "corrected_work_count": 0,
   "legacy_gap_counts": {},
   "schema_version": 1,
-  "unit_count": 37,
-  "work_count": 16,
+  "unit_count": 41,
+  "work_count": 17,
   "works": [
     {
       "editorial_status": "ai-audited-pending-human-review",
@@ -173,6 +173,16 @@
       "storage": "tracked",
       "unit_count": 3,
       "work_key": "no16_ecce_quam_bonum"
+    },
+    {
+      "editorial_status": "ai-audited-pending-human-review",
+      "file": "no17_nisi_dominus_aedificaverit.json",
+      "ledger_head_sha256": "ffbc21c2dffb10182e677b017a5d7bd9c3a2c8004ba38cc9152b804ade595ca9",
+      "provenance_tier": "verified_replayable",
+      "sha256": "1c03fb5af69f2e48015c310ece73ceaaaf35dc77af8506a47ee28b1dcf2445d8",
+      "storage": "tracked",
+      "unit_count": 4,
+      "work_key": "no17_nisi_dominus_aedificaverit"
     }
   ]
 }

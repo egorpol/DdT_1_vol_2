@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "work_key": "no17_nisi_dominus_aedificaverit",
+  "work_id": "no17_nisi_dominus_aedificaverit",
+  "label": "Motet XVII",
+  "composer": "Hans Leo Hassler",
+  "title": "Nisi Dominus aedificaverit (Prima pars)",
+  "catalogue": "DdT II No. 17",
+  "pages": [62, 63, 64, 65],
+  "page_slices": {
+    "62": {
+      "unit_id": "bsb00023111_00062_s3-3",
+      "systems": [3],
+      "from_measure": 10,
+      "to_measure": 16
+    },
+    "65": {
+      "unit_id": "bsb00023111_00065_s1-1",
+      "systems": [1],
+      "from_measure": 1,
+      "to_measure": 7
+    }
+  },
+  "printed_from": "42",
+  "printed_to": "45",
+  "stage2_dir": "validation/runs/no17_nisi_dominus_aedificaverit/stage2",
+  "stage3_dir": "validation/runs/no17_nisi_dominus_aedificaverit/stage3",
+  "staffgrp_symbol": "brace",
+  "staff_roles": {
+    "1": "cantus",
+    "2": "altus",
+    "3": "tenor_1",
+    "4": "tenor_2",
+    "5": "bassus"
+  },
+  "consulted_sources": [
+    "src.ddt1894"
+  ],
+  "versus_headings": {
+    "62:10": "Prima pars."
+  },
+  "work_level_ops": [
+    {
+      "op": "delete_event",
+      "event_id": "v19u3s3"
+    },
+    {
+      "op": "delete_event",
+      "event_id": "smhyqgo"
+    },
+    {
+      "op": "update_editorial_annot",
+      "annot_id": "ed2_annot1",
+      "label": "source-reading",
+      "plist": [
+        "b4xujxn"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Kritischer Commentar (DdT 1894, XVII. Seite 44, Syst. 1, Abschn. 8, kb_08): XVII. Seite 44, Syst. 1, Abschn. 8. Letzte Note im Alt heisst in beiden Ausgaben d'. Dass diese Note c' heissen muss, ergiebt sich daraus, dass die ganze Phrase nur dann, wenn man c' annimmt, den melodischen Wendungen entspricht, welche die anderen Stimmen zu den Worten »qui custodit eam« machen. Ausserdem würde, falls d' bliebe, im Cantus die Septime frei eintreten, statt vorbereitet zu sein. — DdT 1894 prints Gehrmann's emended c4:2 (b4xujxn, 'am,') in Altus."
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "p151ajfz",
+      "label": "source-reading",
+      "plist": [
+        "p151ajfz_s3_l1_n2"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Kritischer Commentar (DdT 1894, V. Seite 16 / XVII. Seite 44, Syst. 4, Abschn. 3, kb_02): XVII. Seite 44, Syst. 4, Abschn. 3. Die 2. Note im 1. Tenor ist in der Ausgabe von 1607 zu einer Semiminima verdruckt. — DdT 1894 prints this note correctly as a half note (minima): Tenor 1 a3:2 (p151ajfz_s3_l1_n2, 'man-')."
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "b10bslui",
+      "label": "encoding-note",
+      "plist": [
+        "b10bslui"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining an 8-quarter cadential coda in Cantus, Tenor 1, and Tenor 2 over sustained terminal fermata longas (dur=\"long\") entering on beat 1 in Altus (d4:long) and Bassus (d3:long) and resolving to terminal fermata longas in all five voices before right=\"end\"; marked metcon=\"false\"."
+    }
+  ],
+  "readme_note": "5vv (C1/C3/C4/C4/F4); Pass 1 music notation & Pass 2 Latin text underlay complete (73 bars, 590 syllables, 10 editorial musica ficta, 50 ties [3 cross-page], 7 printed ligature slurs, 5 fermatas, 2 Kritische Bemerkungen [kb_02, kb_08], shared p. 42 slice s3-3 & p. 45 slice s1-1)"
+}

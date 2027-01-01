@@ -305,6 +305,26 @@
         "5": "bassus"
       },
       "title": "Ecce quam bonum"
+    },
+    {
+      "catalogue": "DdT II No. 17",
+      "composer": "Hans Leo Hassler",
+      "id": "no17_nisi_dominus_aedificaverit",
+      "key": "no17_nisi_dominus_aedificaverit",
+      "label": "Motet XVII",
+      "pages": {
+        "from": "42",
+        "to": "45"
+      },
+      "readme_note": "5vv (C1/C3/C4/C4/F4); Pass 1 music notation & Pass 2 Latin text underlay complete (73 bars, 590 syllables, 10 editorial musica ficta, 50 ties [3 cross-page], 7 printed ligature slurs, 5 fermatas, 2 Kritische Bemerkungen [kb_02, kb_08], shared p. 42 slice s3-3 & p. 45 slice s1-1)",
+      "staff_roles": {
+        "1": "cantus",
+        "2": "altus",
+        "3": "tenor_1",
+        "4": "tenor_2",
+        "5": "bassus"
+      },
+      "title": "Nisi Dominus aedificaverit (Prima pars)"
     }
   ]
 }

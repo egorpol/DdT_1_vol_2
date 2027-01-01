@@ -2602,6 +2602,170 @@
         "nrtgy24",
         "y16xkxtr"
       ]
+    },
+    "bsb00023111_00062_s3-3": {
+      "note": "Verified against bsb00023111_00062.jpg (Motet XVII Nisi Dominus aedificaverit, Prima pars, shared p. 42 System 3, 7 printed 5vv bars [7], mm. 10-16, keySig 0, 4/2 cut): corrected opening clefs inherited from Motet XVI (G2/C2/C3/C4/F4) to C1/C3/C4/C4/F4.",
+      "opening_clefs": {
+        "1": "C1",
+        "2": "C3",
+        "3": "C4",
+        "4": "C4",
+        "5": "F4"
+      }
+    },
+    "bsb00023111_00063": {
+      "note": "Verified against bsb00023111_00063.jpg (Motet XVII Nisi Dominus aedificaverit, p. 43, 28 printed 5vv bars across 4 systems [7,7,7,7], keySig 0, 4/2 cut): exact 28-zone/28-measure alignment; corrected Staff 1 opening clef from G2 to C1 (full score C1/C3/C4/C4/F4).",
+      "opening_clefs": {
+        "1": "C1",
+        "2": "C3",
+        "3": "C4",
+        "4": "C4",
+        "5": "F4"
+      }
+    },
+    "bsb00023111_00064": {
+      "note": "Verified against bsb00023111_00064.jpg (Motet XVII Nisi Dominus aedificaverit, p. 44, 31 printed 5vv bars across 4 systems [8,8,8,7], keySig 0, 4/2 cut): exact 31-zone/31-measure alignment; corrected Staff 1 opening clef from G2 to C1 (full score C1/C3/C4/C4/F4) and dropped bogus inline C2 clef w1pmjca5 in m. 24.",
+      "opening_clefs": {
+        "1": "C1",
+        "2": "C3",
+        "3": "C4",
+        "4": "C4",
+        "5": "F4"
+      },
+      "drop_inline_clefs": [
+        "w1pmjca5"
+      ]
+    },
+    "bsb00023111_00065": {
+      "note": "Verified 1:1 exact alignment against bsb00023111_00065.jpg (shared p. 45: System 1 Motet XVII mm. 1-7 [7], Systems 2-3 Motet XVIII mm. 8-23 [8,8], exact 23-zone/23-measure correspondence).",
+      "drop_raw_measures": [],
+      "zone_alignments": [
+        {
+          "zone_id": "zone_27c318885afc45f783",
+          "op": "match",
+          "raw_measure_n": "1"
+        },
+        {
+          "zone_id": "zone_92b4ac532a2f4d318f",
+          "op": "match",
+          "raw_measure_n": "2"
+        },
+        {
+          "zone_id": "zone_e3c83295a146487397",
+          "op": "match",
+          "raw_measure_n": "3"
+        },
+        {
+          "zone_id": "zone_dcd1514984be4492a8",
+          "op": "match",
+          "raw_measure_n": "4"
+        },
+        {
+          "zone_id": "zone_d22ce22f1407460d85",
+          "op": "match",
+          "raw_measure_n": "5"
+        },
+        {
+          "zone_id": "zone_639c6a60273f4330b4",
+          "op": "match",
+          "raw_measure_n": "6"
+        },
+        {
+          "zone_id": "zone_927da5b89e7d4302a7",
+          "op": "match",
+          "raw_measure_n": "7"
+        },
+        {
+          "zone_id": "zone_c848d1a3c42940ffbe",
+          "op": "match",
+          "raw_measure_n": "8"
+        },
+        {
+          "zone_id": "zone_d3523543f400484588",
+          "op": "match",
+          "raw_measure_n": "9"
+        },
+        {
+          "zone_id": "zone_c28bbb0df2874b489a",
+          "op": "match",
+          "raw_measure_n": "10"
+        },
+        {
+          "zone_id": "zone_aa5a0beeeebc4c7d84",
+          "op": "match",
+          "raw_measure_n": "11"
+        },
+        {
+          "zone_id": "zone_dd5569ac7ce641048f",
+          "op": "match",
+          "raw_measure_n": "12"
+        },
+        {
+          "zone_id": "zone_32bade9265664780b7",
+          "op": "match",
+          "raw_measure_n": "13"
+        },
+        {
+          "zone_id": "zone_b8b93b4ad58a47bc9d",
+          "op": "match",
+          "raw_measure_n": "14"
+        },
+        {
+          "zone_id": "zone_5d118167f76f4493bc",
+          "op": "match",
+          "raw_measure_n": "15"
+        },
+        {
+          "zone_id": "zone_00540e46eeb34e909d",
+          "op": "match",
+          "raw_measure_n": "16"
+        },
+        {
+          "zone_id": "zone_65a6b383ec594d3397",
+          "op": "match",
+          "raw_measure_n": "17"
+        },
+        {
+          "zone_id": "zone_4c13b77a3a8042bda6",
+          "op": "match",
+          "raw_measure_n": "18"
+        },
+        {
+          "zone_id": "zone_cbd2d8bc96054313b3",
+          "op": "match",
+          "raw_measure_n": "19"
+        },
+        {
+          "zone_id": "zone_21ce689424d74893b1",
+          "op": "match",
+          "raw_measure_n": "20"
+        },
+        {
+          "zone_id": "zone_0b1643f9a40241ffa7",
+          "op": "match",
+          "raw_measure_n": "21"
+        },
+        {
+          "zone_id": "zone_b5e7e4d45bbe4759b2",
+          "op": "match",
+          "raw_measure_n": "22"
+        },
+        {
+          "zone_id": "zone_4a474af44b4f40e7a2",
+          "op": "match",
+          "raw_measure_n": "23"
+        }
+      ]
+    },
+    "bsb00023111_00065_s1-1": {
+      "note": "Verified against bsb00023111_00065.jpg (Motet XVII Nisi Dominus aedificaverit, shared p. 45 System 1, 7 printed 5vv bars [7], mm. 1-7, keySig 0, 4/2 cut): corrected Staff 1 opening clef from C2 to C1 (full score C1/C3/C4/C4/F4).",
+      "opening_clefs": {
+        "1": "C1",
+        "2": "C3",
+        "3": "C4",
+        "4": "C4",
+        "5": "F4"
+      }
     }
   }
 }
