@@ -3083,6 +3083,39 @@
           "raw_measure_n": "19"
         }
       ]
+    },
+    "bsb00023111_00070": {
+      "note": "Verified against bsb00023111_00070.jpg (Motet XX Quid est homo? [Secunda pars], p. 50, 11 printed 5vv bars across 3 systems [3,4,4], keySig 0, 4/2 cut): exact 11-zone/11-measure alignment; corrected Staff 1 opening clef from G2 to C1 (full score C1/C2/C3/C4/F4).",
+      "opening_clefs": {
+        "1": "C1",
+        "2": "C2",
+        "3": "C3",
+        "4": "C4",
+        "5": "F4"
+      }
+    },
+    "bsb00023111_00071": {
+      "note": "Verified against bsb00023111_00071.jpg (Motet XX Quid est homo? [Secunda pars], p. 51, 16 printed 5vv bars across 4 systems [4,4,4,4], keySig 0, 4/2 cut): exact 16-zone/16-measure alignment; corrected Staff 1 opening clef from C2 to C1 (full score C1/C2/C3/C4/F4).",
+      "opening_clefs": {
+        "1": "C1",
+        "2": "C2",
+        "3": "C3",
+        "4": "C4",
+        "5": "F4"
+      }
+    },
+    "bsb00023111_00072": {
+      "note": "Verified against bsb00023111_00072.jpg (Motet XX Quid est homo? [Secunda pars], p. 52, 16 printed 5vv bars across 4 systems [4,4,4,4], keySig 0, 4/2 cut): exact 16-zone/16-measure alignment; corrected Staff 1 opening clef from G2 to C1 (full score C1/C2/C3/C4/F4) and dropped bogus inline C2 clef y17dzqgj in m. 8.",
+      "opening_clefs": {
+        "1": "C1",
+        "2": "C2",
+        "3": "C3",
+        "4": "C4",
+        "5": "F4"
+      },
+      "drop_inline_clefs": [
+        "y17dzqgj"
+      ]
     }
   }
 }

@@ -365,6 +365,26 @@
         "5": "bassus"
       },
       "title": "Domine, Dominus noster (Prima pars)"
+    },
+    {
+      "catalogue": "DdT II No. 20",
+      "composer": "Hans Leo Hassler",
+      "id": "no20_quid_est_homo",
+      "key": "no20_quid_est_homo",
+      "label": "Motet XX",
+      "pages": {
+        "from": "50",
+        "to": "52"
+      },
+      "readme_note": "5vv (C1/C2/C3/C4/F4); Pass 1 music notation & Pass 2 Latin text underlay complete (43 bars, 670 syllables, 8 editorial musica ficta, 33 ties [3 cross-page], 0 slurs, 5 fermatas, 1 Kritische Bemerkung: kb_02)",
+      "staff_roles": {
+        "1": "cantus",
+        "2": "mezzosopran",
+        "3": "altus",
+        "4": "tenor",
+        "5": "bassus"
+      },
+      "title": "Quid est homo? (Secunda pars)"
     }
   ]
 }

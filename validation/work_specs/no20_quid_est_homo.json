@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "work_key": "no20_quid_est_homo",
+  "work_id": "no20_quid_est_homo",
+  "label": "Motet XX",
+  "composer": "Hans Leo Hassler",
+  "title": "Quid est homo? (Secunda pars)",
+  "catalogue": "DdT II No. 20",
+  "pages": [70, 71, 72],
+  "printed_from": "50",
+  "printed_to": "52",
+  "stage2_dir": "validation/runs/no20_quid_est_homo/stage2",
+  "stage3_dir": "validation/runs/no20_quid_est_homo/stage3",
+  "staffgrp_symbol": "brace",
+  "staff_roles": {
+    "1": "cantus",
+    "2": "mezzosopran",
+    "3": "altus",
+    "4": "tenor",
+    "5": "bassus"
+  },
+  "consulted_sources": [
+    "src.ddt1894"
+  ],
+  "versus_headings": {
+    "70:1": "Secunda pars."
+  },
+  "work_level_ops": [
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "s1jwxdkr",
+      "label": "source-reading",
+      "plist": [
+        "j9xervz"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Kritischer Commentar (DdT 1894, V. Seite 16 / XX. Seite 51, Syst. 2, Abschn. 3, kb_02): XX. Seite 51, Syst. 2, Abschn. 3. Derselbe Fehler bei der 3. Note im Alt in der Ausgabe von 1597. — DdT 1894 prints this note correctly as a half note (minima): Altus c4:2 (j9xervz, 'et')."
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "gxlwv4",
+      "label": "encoding-note",
+      "plist": [
+        "gxlwv4"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining an 8-quarter dominant cadential bar with terminal fermata longas (dur=\"long\") on D major (d3-d3-a3-d4-f#4) in all five voices before right=\"end\"; marked metcon=\"false\"."
+    }
+  ],
+  "readme_note": "5vv (C1/C2/C3/C4/F4); Pass 1 music notation & Pass 2 Latin text underlay complete (43 bars, 670 syllables, 8 editorial musica ficta, 33 ties [3 cross-page], 0 slurs, 5 fermatas, 1 Kritische Bemerkung: kb_02)"
+}

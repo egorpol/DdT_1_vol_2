@@ -2,7 +2,7 @@
   "artifacts": {
     "works_manifest": {
       "path": "validation/works.json",
-      "sha256": "f32eef599abef00fa147fd32d072e8074e7880728c195a17bc7dfacb49480ca6",
+      "sha256": "4dd5abfd2a2dada396d04dc2d4d62a2281a1207b2b5a4a376fdc51e0b72dcb86",
       "storage": "tracked"
     }
   },
@@ -11,8 +11,8 @@
   "corrected_work_count": 0,
   "legacy_gap_counts": {},
   "schema_version": 1,
-  "unit_count": 46,
-  "work_count": 19,
+  "unit_count": 49,
+  "work_count": 20,
   "works": [
     {
       "editorial_status": "ai-audited-pending-human-review",
@@ -203,6 +203,16 @@
       "storage": "tracked",
       "unit_count": 2,
       "work_key": "no19_domine_dominus_noster"
+    },
+    {
+      "editorial_status": "ai-audited-pending-human-review",
+      "file": "no20_quid_est_homo.json",
+      "ledger_head_sha256": "8911f35c6ff1fc898c55662f9bd1482dd476bf36bb8ca94a8dffab1eb066be0b",
+      "provenance_tier": "verified_replayable",
+      "sha256": "1904d0dae7fa2c12268a063a2e90e9740f032c3a35542ca207653e51d8637ce0",
+      "storage": "tracked",
+      "unit_count": 3,
+      "work_key": "no20_quid_est_homo"
     }
   ]
 }
