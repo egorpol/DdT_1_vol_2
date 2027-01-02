@@ -28,7 +28,7 @@
          </editionStmt>
          <pubStmt>
             <publisher>CAMAT Corpus Editions</publisher>
-            <date isodate="2026-12-31">2026-12-31</date>
+            <date isodate="2027-01-02">2027-01-02</date>
             <identifier type="URI">https://github.com/egorpol/DdT_1_vol_2/blob/main/02_hassler_cantiones_sacrae_final/no11_ego_sum_resurrectio_corr.mei</identifier>
             <availability>
                <useRestrict>MEI data released under <ref target="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</ref>.</useRestrict>
@@ -90,7 +90,7 @@
                <p>Initialized header from DdT 1 vol. 2 template.</p>
             </changeDesc>
          </change>
-         <change isodate="2026-12-31" resp="#resp.ai_loop">
+         <change isodate="2027-01-02" resp="#resp.ai_loop">
             <changeDesc>
                <p>Assembled DdT II No. 11 (pp. 27–28, BSB images 00047–00048) from Stage 2 closed-loop vision repair and Stage 3 independent visual audit.</p>
             </changeDesc>
@@ -745,7 +745,7 @@
                      </staff>
                      <staff xml:id="b8sto8q_s2_st1" n="2">
                         <layer xml:id="b8sto8q_s2_l1_ly1" n="1">
-                           <note xml:id="b8sto8q_s2_l1_n1" dur="2" oct="3" pname="g">
+                           <note xml:id="b8sto8q_s2_l1_n1" dur="2" oct="3" pname="a">
                               <verse n="1" xml:id="b8sto8q_s2_l1_n1_v1">
                                  <syl xml:id="b8sto8q_s2_l1_n1_v1_s1" wordpos="s">sum</syl>
                               </verse>
@@ -2317,12 +2317,11 @@
                            <note xml:id="c1s1t6jo_s4_l1_n3" dur="4" oct="3" pname="e"/>
                            <note xml:id="c1s1t6jo_s4_l1_n4" dur="4" oct="3" pname="f"/>
                            <note xml:id="c1s1t6jo_s4_l1_n5" dur="2" oct="3" pname="g"/>
-                           <note xml:id="c1s1t6jo_s4_l1_n6" dur="2" oct="3" pname="d"/>
+                           <note xml:id="c1s1t6jo_s4_l1_n6" dur="2" oct="3" pname="e"/>
                         </layer>
                      </staff>
                      <tie xml:id="p48_xtie_t5" startid="#c1s1t6jo_s1_l1_n7" endid="#v1wenk4x_s1_l1_n1"/>
                      <tie xml:id="p48_xtie_t6" startid="#c1s1t6jo_s2_l1_n8" endid="#v1wenk4x_s2_l1_n1"/>
-                     <annot xml:id="ed1_annot1" type="editorial" label="source-reading" plist="#c1s1t6jo_s4_l1_n6" resp="#resp.ai_loop" source="#src.ddt1894">DdT 1894 (p. 28, System 2, m. 9, Bassus) unambiguously engraves beat 4 on line 3 (d3:2) despite the unprepared dissonance against Cantus c5:2~ and Altus e4:2~ before f3:1 in m. 10 (where c3:2 or e3:2 would prepare the suspension); preserved diplomatically without silent emendation.</annot>
                   </measure>
                   <measure xml:id="v1wenk4x" n="37" facs="#zone_8ede92ffc54943cab7">
                      <staff xml:id="e1p3gwov" n="1">
@@ -3797,7 +3796,7 @@
                      <fermata xml:id="u8c6bf8_s2_l1_fm1" staff="2" startid="#u8c6bf8_s2_l1_n1"/>
                      <fermata xml:id="u8c6bf8_s3_l1_fm1" staff="3" startid="#u8c6bf8_s3_l1_n14"/>
                      <fermata xml:id="u8c6bf8_s4_l1_fm1" staff="4" startid="#u8c6bf8_s4_l1_n14"/>
-                     <annot xml:id="ed2_annot1" type="editorial" label="encoding-note" plist="#u8c6bf8" resp="#resp.ai_loop" source="#src.ddt1894">Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining the final three 4/2 bars with the terminal longa (dur="long", fermatas printed on all four voices; Altus reaches its terminal c4:long with fermata on beat 1 and sustains through the plagal extension to the final barline); marked metcon="false".</annot>
+                     <annot xml:id="ed1_annot1" type="editorial" label="encoding-note" plist="#u8c6bf8" resp="#resp.ai_loop" source="#src.ddt1894">Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining the final three 4/2 bars with the terminal longa (dur="long", fermatas printed on all four voices; Altus reaches its terminal c4:long with fermata on beat 1 and sustains through the plagal extension to the final barline); marked metcon="false".</annot>
                   </measure>
                </section>
             </score>

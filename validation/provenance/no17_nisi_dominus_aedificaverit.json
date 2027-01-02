@@ -2,7 +2,7 @@
   "artifacts": {
     "ledger": {
       "path": "validation/runs/no17_nisi_dominus_aedificaverit/stage3/editorial_ledger.jsonl",
-      "sha256": "15c559acc7302df39c34d38388ce292b207abb734998b36b119ce29db08aecef",
+      "sha256": "0e433608a068b790bb79fc29921563d551129a38054575e892089f7b69f7704b",
       "storage": "local_only"
     },
     "pass2_lyrics_receipt": {
@@ -12,7 +12,7 @@
     },
     "published_mei": {
       "path": "02_hassler_cantiones_sacrae_final/no17_nisi_dominus_aedificaverit_corr.mei",
-      "sha256": "9349850571d13279afb022d135b3aeca84ecffc195c82829d4f8acb6c86fe713",
+      "sha256": "4802425bb19fffca0fff97e7429372582d19addb77d2368560deac1478517af0",
       "storage": "tracked"
     },
     "stage0_manifest": {
@@ -5157,9 +5157,112 @@
       ],
       "target_scope": "work",
       "unit_id": "no17_nisi_dominus_aedificaverit"
+    },
+    {
+      "author": "ai_coordinator",
+      "classification": "confirmed",
+      "entry_id": "2860e192-4595-4cd1-ac3b-ea2808d921c5",
+      "measure_ids": [
+        "iziixer"
+      ],
+      "model_revision": null,
+      "ops": [
+        {
+          "note_id": "iziixer_s3_l1_n2",
+          "oct": 3,
+          "op": "set_pitch",
+          "pname": "b"
+        }
+      ],
+      "recorded_utc": "2027-01-01T23:02:48.958551Z",
+      "seq": 11,
+      "stage": "a3_optical_audit",
+      "supersedes": [],
+      "target_scope": "page",
+      "unit_id": "bsb00023111_00064"
+    },
+    {
+      "author": "finalize_work",
+      "classification": "work_level_ops",
+      "entry_id": "76598430-16af-4c2e-99de-7b1ba9fe45b9",
+      "measure_ids": [
+        "b10bslui",
+        "i316u53",
+        "iziixer",
+        "jyuysq3",
+        "p151ajfz"
+      ],
+      "model_revision": null,
+      "ops": [
+        {
+          "event_id": "v19u3s3",
+          "op": "delete_event"
+        },
+        {
+          "event_id": "smhyqgo",
+          "op": "delete_event"
+        },
+        {
+          "annot_id": "ed2_annot1",
+          "label": "source-reading",
+          "op": "update_editorial_annot",
+          "plist": [
+            "b4xujxn"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Kritischer Commentar (DdT 1894, XVII. Seite 44, Syst. 1, Abschn. 8, kb_08): XVII. Seite 44, Syst. 1, Abschn. 8. Letzte Note im Alt heisst in beiden Ausgaben d'. Dass diese Note c' heissen muss, ergiebt sich daraus, dass die ganze Phrase nur dann, wenn man c' annimmt, den melodischen Wendungen entspricht, welche die anderen Stimmen zu den Worten »qui custodit eam« machen. Ausserdem würde, falls d' bliebe, im Cantus die Septime frei eintreten, statt vorbereitet zu sein. — DdT 1894 prints Gehrmann's emended c4:2 (b4xujxn, 'am,') in Altus."
+        },
+        {
+          "label": "source-reading",
+          "measure_id": "p151ajfz",
+          "op": "add_editorial_annot",
+          "plist": [
+            "p151ajfz_s3_l1_n2"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Kritischer Commentar (DdT 1894, V. Seite 16 / XVII. Seite 44, Syst. 4, Abschn. 3, kb_02): XVII. Seite 44, Syst. 4, Abschn. 3. Die 2. Note im 1. Tenor ist in der Ausgabe von 1607 zu einer Semiminima verdruckt. — DdT 1894 prints this note correctly as a half note (minima): Tenor 1 a3:2 (p151ajfz_s3_l1_n2, 'man-')."
+        },
+        {
+          "label": "encoding-note",
+          "measure_id": "b10bslui",
+          "op": "add_editorial_annot",
+          "plist": [
+            "b10bslui"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining an 8-quarter cadential coda in Cantus, Tenor 1, and Tenor 2 over sustained terminal fermata longas (dur=\"long\") entering on beat 1 in Altus (d4:long) and Bassus (d3:long) and resolving to terminal fermata longas in all five voices before right=\"end\"; marked metcon=\"false\"."
+        }
+      ],
+      "recorded_utc": "2027-01-01T23:05:48.672493Z",
+      "seq": 12,
+      "stage": "finalize",
+      "supersedes": [
+        "105c9ec1-24d7-4295-b75c-3b3f165e03db"
+      ],
+      "target_scope": "work",
+      "unit_id": "no17_nisi_dominus_aedificaverit"
+    },
+    {
+      "author": "finalize_work",
+      "classification": "work_rest_fix",
+      "entry_id": "50f2c417-8659-45e5-8f9b-50286a6d1940",
+      "measure_ids": [],
+      "model_revision": null,
+      "ops": [],
+      "recorded_utc": "2027-01-01T23:05:48.681657Z",
+      "seq": 13,
+      "stage": "finalize",
+      "supersedes": [
+        "76598430-16af-4c2e-99de-7b1ba9fe45b9"
+      ],
+      "target_scope": "work",
+      "unit_id": "no17_nisi_dominus_aedificaverit"
     }
   ],
-  "ledger_head_sha256": "ffbc21c2dffb10182e677b017a5d7bd9c3a2c8004ba38cc9152b804ade595ca9",
+  "ledger_head_sha256": "df4f7a019e7bf15ed567d01ee3fa0176497e1075a884545d580df5d2d51b01f5",
   "legacy_gaps": [],
   "provenance_tier": "verified_replayable",
   "review": null,
@@ -5491,7 +5594,7 @@
         },
         "stage3_mei": {
           "path": "validation/runs/no17_nisi_dominus_aedificaverit/stage3/bsb00023111_00064_stage3.mei",
-          "sha256": "bd46963d2815e6b1ad180d08f42d1bec73ddb38a7ebf3db9eb5fdc15f8152976",
+          "sha256": "6f804840e4baafda443888d55803f192174552d58e6077cf8627671607af5d92",
           "storage": "local_only"
         },
         "stage3_ops": {

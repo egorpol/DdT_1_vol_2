@@ -28,7 +28,7 @@
          </editionStmt>
          <pubStmt>
             <publisher>CAMAT Corpus Editions</publisher>
-            <date isodate="2026-12-31">2026-12-31</date>
+            <date isodate="2027-01-02">2027-01-02</date>
             <identifier type="URI">https://github.com/egorpol/DdT_1_vol_2/blob/main/02_hassler_cantiones_sacrae_final/no13_quia_vidisti_me_thoma_corr.mei</identifier>
             <availability>
                <useRestrict>MEI data released under <ref target="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</ref>.</useRestrict>
@@ -90,7 +90,7 @@
                <p>Initialized header from DdT 1 vol. 2 template.</p>
             </changeDesc>
          </change>
-         <change isodate="2026-12-31" resp="#resp.ai_loop">
+         <change isodate="2027-01-02" resp="#resp.ai_loop">
             <changeDesc>
                <p>Assembled DdT II No. 13 (pp. 31–32, BSB images 00051–00052) from Stage 2 closed-loop vision repair and Stage 3 independent visual audit.</p>
             </changeDesc>
@@ -588,7 +588,7 @@
                   <measure xml:id="c1gi8g93" n="8" facs="#zone_9293cfcf71fe4b9e96">
                      <staff xml:id="c1gi8g93_s1_st1" n="1">
                         <layer xml:id="c1gi8g93_s1_l1_ly1" n="1">
-                           <note xml:id="c1gi8g93_s1_l1_n1" dur="2" oct="5" pname="d">
+                           <note xml:id="c1gi8g93_s1_l1_n1" dur="2" oct="5" pname="c">
                               <verse n="1" xml:id="c1gi8g93_s1_l1_n1_v1">
                                  <syl xml:id="c1gi8g93_s1_l1_n1_v1_s1" wordpos="s">me,</syl>
                               </verse>
@@ -667,7 +667,6 @@
                         </layer>
                      </staff>
                      <tie xml:id="xtie_t7" startid="#c1gi8g93_s2_l1_n4" endid="#q1p8odln_s2_l1_n1"/>
-                     <annot xml:id="ed1_annot1" type="editorial" label="source-reading" plist="#c1gi8g93_s1_l1_n1" resp="#resp.ai_loop" source="#src.ddt1894">DdT 1894 (p. 31, System 2, m. 8, Cantus, beat 1, syllable 'me,') unambiguously engraves the minim on line L4 (d5:2) rather than in space S3 (c5:2), repeating d5 from m. 7 beat 4.5, creating an unprepared fourth against a3/e4/a4, and departing from all parallel imitative entries of 'vidisti me, Thoma'; preserved diplomatically without silent emendation.</annot>
                   </measure>
                   <measure xml:id="q1p8odln" n="9" facs="#zone_07f3f233f913476887">
                      <staff xml:id="q1p8odln_s1_st1" n="1">
@@ -982,7 +981,7 @@
                                  <syl xml:id="z19rexph_s4_l1_n2_v1_s1" wordpos="m" con="d">di</syl>
                               </verse>
                            </note>
-                           <note xml:id="z19rexph_s4_l1_n3" dur="4" oct="3" pname="e">
+                           <note xml:id="z19rexph_s4_l1_n3" dur="4" oct="3" pname="f">
                               <verse n="1" xml:id="z19rexph_s4_l1_n3_v1">
                                  <syl xml:id="z19rexph_s4_l1_n3_v1_s1" wordpos="t">sti</syl>
                               </verse>
@@ -991,7 +990,6 @@
                      </staff>
                      <tie xml:id="xtie_t10" startid="#z19rexph_s2_l1_n2" endid="#oweoefo"/>
                      <tie xml:id="xtie_t11" startid="#z19rexph_s3_l1_n4" endid="#p1qr59hz"/>
-                     <annot xml:id="ed2_annot1" type="editorial" label="source-reading" plist="#z19rexph_s4_l1_n3" resp="#resp.ai_loop" source="#src.ddt1894">DdT 1894 (p. 31, System 2, m. 13, Tenor, beat 4.5, syllable 'sti') unambiguously engraves the semiminim in space S1 (e3:4) rather than on line L2 (f3:4), leaping down a third from g3:2. before repeating e3:2 on 'me,' in m. 14 rather than stepping down by a second as in all earlier parallel statements of 'vidisti me, Thoma'; preserved diplomatically without silent emendation.</annot>
                   </measure>
                   <sb xml:id="sb_bsb00023111_00051_s03"/>
                   <measure xml:id="rt8m571" n="14" facs="#zone_ac8422459dea4ee3ae">
@@ -4374,7 +4372,7 @@
                            </note>
                         </layer>
                      </staff>
-                     <annot xml:id="ed3_annot1" type="editorial" label="encoding-note" plist="#rr9hiyf" resp="#resp.ai_loop" source="#src.ddt1894">Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining the cadential breve (4/2) with the terminal longa (dur="long", no fermatas printed); marked metcon="false".</annot>
+                     <annot xml:id="ed1_annot1" type="editorial" label="encoding-note" plist="#rr9hiyf" resp="#resp.ai_loop" source="#src.ddt1894">Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining the cadential breve (4/2) with the terminal longa (dur="long", no fermatas printed); marked metcon="false".</annot>
                   </measure>
                </section>
             </score>

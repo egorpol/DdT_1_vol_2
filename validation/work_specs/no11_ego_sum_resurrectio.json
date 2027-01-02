@@ -24,17 +24,6 @@
   "work_level_ops": [
     {
       "op": "add_editorial_annot",
-      "measure_id": "c1s1t6jo",
-      "label": "source-reading",
-      "plist": [
-        "c1s1t6jo_s4_l1_n6"
-      ],
-      "resp": "#resp.ai_loop",
-      "source": "#src.ddt1894",
-      "text": "DdT 1894 (p. 28, System 2, m. 9, Bassus) unambiguously engraves beat 4 on line 3 (d3:2) despite the unprepared dissonance against Cantus c5:2~ and Altus e4:2~ before f3:1 in m. 10 (where c3:2 or e3:2 would prepare the suspension); preserved diplomatically without silent emendation."
-    },
-    {
-      "op": "add_editorial_annot",
       "measure_id": "u8c6bf8",
       "label": "encoding-note",
       "plist": [

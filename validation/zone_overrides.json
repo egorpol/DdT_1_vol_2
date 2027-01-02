@@ -16,6 +16,48 @@
         "action": "delete",
         "note": "Delete 407px right half of editorial monophonic Intonatio. header box (anima mea Dominum, added by Gehrmann 1894 per kb_06, not by Hassler; documented in source-reading annot)."
       }
+    },
+    "bsb00023111_00059": {
+      "zone_a914ba01237446c8ad": {
+        "action": "update",
+        "ulx": 144,
+        "uly": 2525,
+        "lrx": 1020,
+        "lry": 3518,
+        "note": "Clip System 3 m. 9 top edge from uly=2343 to 2525 below Gehrmann's mid-page monophonic Gloria Patri Intonatio. staff (y=2350-2450) and text (y=2460-2515) so Staff 1 anchors on Cantus Sicut erat."
+      },
+      "zone_5190602bcee0429787": {
+        "action": "update",
+        "ulx": 948,
+        "uly": 2525,
+        "lrx": 1595,
+        "lry": 3505,
+        "note": "Clip System 3 m. 10 top edge from uly=2382 to 2525 below Gehrmann's mid-page Gloria Patri Intonatio. staff/text."
+      },
+      "zone_a9e9be3ee9c847df89": {
+        "action": "update",
+        "ulx": 1529,
+        "uly": 2525,
+        "lrx": 2194,
+        "lry": 3501,
+        "note": "Clip System 3 m. 11 top edge from uly=2422 to 2525 below Gehrmann's mid-page Gloria Patri Intonatio. staff/text."
+      },
+      "zone_a71186da2e384c82a3": {
+        "action": "update",
+        "ulx": 2124,
+        "uly": 2525,
+        "lrx": 3051,
+        "lry": 3506,
+        "note": "Clip System 3 m. 12 top edge from uly=2450 to 2525 below Gehrmann's mid-page Gloria Patri Intonatio. staff/text."
+      },
+      "zone_df8ed5483d0a44fb89": {
+        "action": "update",
+        "ulx": 2980,
+        "uly": 2525,
+        "lrx": 3954,
+        "lry": 3513,
+        "note": "Clip System 3 m. 13 top edge from uly=2430 to 2525 below Gehrmann's mid-page Gloria Patri Intonatio. staff/text."
+      }
     }
   }
 }

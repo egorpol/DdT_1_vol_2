@@ -2232,11 +2232,10 @@ def apply_patch_file(
                  and len(root.findall(f".//{MEI}facsimile/{MEI}surface")) > 1)
         if multi and position_zones is not None:
             raise PatchError("position_zones require one explicit page or scan for a multi-surface MEI")
-        if multi or overrides:
-            before_staff = _measure_pitch_inputs(root)
-            after_staff = _measure_pitch_inputs(new_root)
-            candidates = [mid for mid in dict.fromkeys([*before_staff, *after_staff])
-                          if mid not in overrides and before_staff.get(mid) != after_staff.get(mid)]
+        before_staff = _measure_pitch_inputs(root)
+        after_staff = _measure_pitch_inputs(new_root)
+        candidates = [mid for mid in dict.fromkeys([*before_staff, *after_staff])
+                      if mid not in overrides and before_staff.get(mid) != after_staff.get(mid)]
         pages = []
         details = []
         changed = []
@@ -2269,25 +2268,24 @@ def apply_patch_file(
             page_details = {detail["measure_id"]: detail for detail in judgment.details}
             pitch_changed = set(judgment.changed_measure_ids)
             page_changed = pitch_changed.copy()
-            if multi:
-                clef_mids = _clef_changed_measures(before_staff, after_staff, mids)
-                for detail in _judge_clef_changes(ng, root, new_root, page, clef_mids,
-                                                  threshold=thr, breve_threshold=b_thr):
-                    mid = detail["measure_id"]
-                    page_changed.add(mid)
-                    if pitch := page_details.get(mid):
-                        page_details[mid] = {**pitch, "clef_judgment": detail}
-                        if detail["status"] != "accept":
-                            page_details[mid].update(status=detail["status"], reason=detail["reason"])
-                    else:
-                        page_details[mid] = detail
-            changed.extend(mid for mid in (mids if mids is not None else judgment.changed_measure_ids)
-                           if mid in page_changed)
+            clef_scope = mids if mids is not None else candidates
+            clef_mids = _clef_changed_measures(before_staff, after_staff, clef_scope)
+            for detail in _judge_clef_changes(ng, root, new_root, page, clef_mids,
+                                              threshold=thr, breve_threshold=b_thr):
+                mid = detail["measure_id"]
+                page_changed.add(mid)
+                if pitch := page_details.get(mid):
+                    page_details[mid] = {**pitch, "clef_judgment": detail}
+                    if detail["status"] != "accept":
+                        page_details[mid].update(status=detail["status"], reason=detail["reason"])
+                else:
+                    page_details[mid] = detail
+            ordered_scope = mids if mids is not None else list(dict.fromkeys([*judgment.changed_measure_ids, *clef_mids]))
+            changed.extend(mid for mid in ordered_scope if mid in page_changed)
             if pitch_changed or not page_details:
                 reasons.append(judgment.reason)
-            if multi:
-                reasons.extend(d.get("clef_judgment", d)["reason"] for d in page_details.values()
-                               if "clef_judgment" in d or d["measure_id"] not in pitch_changed)
+            reasons.extend(d.get("clef_judgment", d)["reason"] for d in page_details.values()
+                           if "clef_judgment" in d or d["measure_id"] not in pitch_changed)
             details.extend({**d, "surface_index": index} if index is not None else d for d in page_details.values())
         reason = "; ".join(dict.fromkeys(reasons)) or "no_pitch_change"
         held_details = [d for d in details if d.get("status") != "accept"]
@@ -2311,7 +2309,7 @@ def apply_patch_file(
             # Safety fallback: if a cross-measure op still mutated a held measure, hold the entire batch
             batch_fallback = False
             checked = set()
-            accepted_staff = _measure_pitch_inputs(new_root) if multi else {}
+            accepted_staff = _measure_pitch_inputs(new_root)
             for _, page, mids in pages:
                 recheck_mids = held_mids if mids is None else held_mids.intersection(mids)
                 if recheck_mids:
@@ -2319,12 +2317,11 @@ def apply_patch_file(
                     recheck = ng.judge_edit(root, new_root, page, measure_ids=recheck_mids,
                                             threshold=thr, breve_threshold=b_thr)
                     batch_fallback |= recheck.decision == "hold"
-                    if multi:
-                        clef_mids = _clef_changed_measures(before_staff, accepted_staff, recheck_mids)
-                        batch_fallback |= any(
-                            d["status"] != "accept" for d in _judge_clef_changes(
-                                ng, root, new_root, page, clef_mids, threshold=thr, breve_threshold=b_thr)
-                        )
+                    clef_mids = _clef_changed_measures(before_staff, accepted_staff, recheck_mids)
+                    batch_fallback |= any(
+                        d["status"] != "accept" for d in _judge_clef_changes(
+                            ng, root, new_root, page, clef_mids, threshold=thr, breve_threshold=b_thr)
+                    )
             if unchecked := held_mids - checked:
                 batch_fallback |= any(before_staff.get(mid) != accepted_staff.get(mid) for mid in unchecked)
             if batch_fallback:

@@ -512,6 +512,375 @@ def _merge_position_reports(reports: list[dict[str, Any]]) -> dict[str, Any]:
     return merged
 
 
+def _resolve_unit_position_decisions(
+    *,
+    stage3_dir: Path | None,
+    unit_parent: Path | None,
+    decisions_path: Path | None,
+    loader: Any,
+) -> dict[tuple[str, str], dict[str, Any]]:
+    if decisions_path is not None:
+        return loader(decisions_path)
+    merged: dict[tuple[str, str], dict[str, Any]] = {}
+    for candidate_dir in (stage3_dir, unit_parent):
+        if candidate_dir is None:
+            continue
+        cand = Path(candidate_dir) / "position_decisions.json"
+        if cand.is_file():
+            merged.update(loader(cand))
+    return merged
+
+
+def _json_safe_pitch_state(value: Any) -> Any:
+    if isinstance(value, (str, int, float, bool)) or value is None:
+        return value
+    if isinstance(value, (list, tuple)):
+        return [_json_safe_pitch_state(v) for v in value]
+    if isinstance(value, dict):
+        return {str(k): _json_safe_pitch_state(v) for k, v in value.items()}
+    return str(value)
+
+
+def _measure_pitch_state_sha256(pitch_inputs: dict[str, Any], measure_id: str) -> str:
+    return sha256_json(_json_safe_pitch_state(pitch_inputs.get(measure_id)))
+
+
+def _load_stage2_flagged_note_sigs(stage2_dir: Path | None, uid: str) -> dict[str, set[tuple[int, float, str, str]]] | None:
+    """Load per-measure flagged note signatures (staff_n, onset_q, pitch, clef) from Stage 2 flags."""
+    if stage2_dir is None:
+        return None
+    fpath = Path(stage2_dir) / f"{uid}_position_flags.json"
+    if not fpath.is_file():
+        return None
+    data = json.loads(fpath.read_text(encoding="utf-8"))
+    by_mid: dict[str, set[tuple[int, float, str, str]]] = {}
+    for m in data.get("measures") or []:
+        if not isinstance(m, dict) or not m.get("flagged"):
+            continue
+        mid = str(m.get("measure_id") or "")
+        if not mid:
+            continue
+        sigs: set[tuple[int, float, str, str]] = set()
+        for fn in m.get("flagged_notes") or []:
+            if not isinstance(fn, dict):
+                continue
+            sigs.add((
+                int(fn.get("staff_n") or 0),
+                round(float(fn.get("onset_q") or 0.0), 4),
+                str(fn.get("pitch") or ""),
+                str(fn.get("clef") or ""),
+            ))
+        by_mid[mid] = sigs
+    return by_mid
+
+
+def _decision_authorizes_optical_flag(
+    decision: dict[str, Any] | None,
+    *,
+    measure_score: Any,
+    live_pitch_inputs: dict[str, Any],
+    mei_sha256: str,
+    stage2_flagged_sigs: dict[str, set[tuple[int, float, str, str]]] | None,
+) -> tuple[bool, bool]:
+    """Return (authorized, stale_decision) for a flagged measure in post-Stage-3 optical verification."""
+    if decision is None:
+        return False, False
+    mid = str(measure_score.measure_id)
+    bound_pitch = decision.get("pitch_state_sha256") or decision.get("measure_pitch_sha256")
+    bound_mei = decision.get("mei_sha256")
+    if bound_pitch is not None or bound_mei is not None:
+        pitch_ok = bound_pitch is None or bound_pitch == _measure_pitch_state_sha256(live_pitch_inputs, mid)
+        mei_ok = bound_mei is None or bound_mei == mei_sha256
+        return (pitch_ok and mei_ok), not (pitch_ok and mei_ok)
+
+    live_sigs = {
+        (int(ns.staff_n), round(float(ns.onset_q), 4), f"{ns.pname}{ns.oct}", str(ns.clef or ""))
+        for ns in measure_score.notes if ns.flagged
+    }
+    if stage2_flagged_sigs is not None:
+        prior_sigs = stage2_flagged_sigs.get(mid)
+        if prior_sigs and live_sigs and live_sigs.issubset(prior_sigs):
+            return True, False
+    return False, True
+
+
+def _decision_authorizes_work_level_edit(
+    decision: dict[str, Any] | None,
+    *,
+    after_pitch_sha256: str,
+    work_ops_sha256: str,
+) -> bool:
+    """Require an explicit post-edit digest binding before authorizing a held work-level pitch/clef edit."""
+    if decision is None:
+        return False
+    bound_pitch = decision.get("post_pitch_sha256") or decision.get("pitch_state_sha256") or decision.get("measure_pitch_sha256")
+    bound_ops = decision.get("work_ops_sha256")
+    if bound_pitch is None and bound_ops is None:
+        return False
+    pitch_ok = bound_pitch is None or bound_pitch == after_pitch_sha256
+    ops_ok = bound_ops is None or bound_ops == work_ops_sha256
+    return pitch_ok and ops_ok
+
+
+def _run_post_stage3_optical_check(
+    *,
+    input_meis: list[Path],
+    out_mei: Path,
+    skip_assemble: bool,
+    root: Path,
+    stage2_dir: Path | None,
+    stage3_dir: Path | None,
+    decisions_path: Path | None,
+    pages: list[int],
+    unit_by_page: dict[int, str],
+    edition_config: EditionConfig,
+) -> dict[str, Any]:
+    """Run live post-Stage-3 ``score_notes`` optical verification when local scans exist."""
+    from ai_editorial_loop import notehead_geometry as ng
+    from ai_editorial_loop import patch_ops
+
+    mei_ns = "{http://www.music-encoding.org/ns/mei}"
+    xml_id = "{http://www.w3.org/XML/1998/namespace}id"
+    checked_units: list[str] = []
+    skipped_units: list[str] = []
+    unscored_units: list[str] = []
+    unscored_measure_ids: list[str] = []
+    unresolved_flags: list[dict[str, Any]] = []
+    resolved_count = 0
+    flagged_count = 0
+    scored_measure_count = 0
+
+    def _note_bearing_measure_ids(mei_root: ET.Element, restrict_ids: set[str] | None = None) -> list[str]:
+        mids: list[str] = []
+        for m in mei_root.iter(f"{mei_ns}measure"):
+            mid = m.get(xml_id)
+            if not mid or (restrict_ids is not None and mid not in restrict_ids):
+                continue
+            if any("grace" not in n.attrib and n.get("pname") for n in m.iter(f"{mei_ns}note")):
+                mids.append(mid)
+        return mids
+
+    def _evaluate_unit(
+        uid: str,
+        mei_root: ET.Element,
+        *,
+        surface_index: int,
+        source_file: Path,
+        mei_sha: str,
+        unit_decisions: dict[tuple[str, str], dict[str, Any]],
+        restrict_mids: set[str] | None = None,
+    ) -> None:
+        nonlocal resolved_count, flagged_count, scored_measure_count
+        scan_path = ng.resolve_scan_for_mei(mei_root, surface_index=surface_index, corpus_root=root)
+        if scan_path is None:
+            skipped_units.append(uid)
+            return
+
+        expected_mids = _note_bearing_measure_ids(mei_root, restrict_mids)
+        page = ng.load_page_for_mei(mei_root, surface_index=surface_index, corpus_root=root)
+        live_pitch_inputs = patch_ops._measure_pitch_inputs(mei_root)
+        if page is None:
+            if expected_mids:
+                unscored_units.append(uid)
+                for mid in expected_mids:
+                    unscored_measure_ids.append(mid)
+                    decision = unit_decisions.get((uid, mid)) or unit_decisions.get(("*", mid))
+                    bound_ok = bool(
+                        decision and (
+                            decision.get("allow_unscored") is True
+                            or decision.get("pitch_state_sha256") == _measure_pitch_state_sha256(live_pitch_inputs, mid)
+                            or decision.get("mei_sha256") == mei_sha
+                        )
+                    )
+                    if bound_ok:
+                        resolved_count += 1
+                    else:
+                        unresolved_flags.append({
+                            "unit_id": uid,
+                            "measure_id": mid,
+                            "measure_n": "",
+                            "system": None,
+                            "min_score": None,
+                            "flagged_note_count": 0,
+                            "ordinary_flagged": False,
+                            "breve_flagged": False,
+                            "source": "post_stage3_optical_unscored",
+                            "reason": "scan_present_but_page_geometry_unavailable",
+                            "source_file": str(source_file),
+                        })
+            else:
+                checked_units.append(uid)
+            return
+
+        scored = ng.score_notes(mei_root, page, measure_ids=restrict_mids)
+        scored_mids = {m.measure_id for m in scored.measures}
+        scored_measure_count += len(scored.measures)
+        missing_mids = [mid for mid in expected_mids if mid not in scored_mids]
+        if missing_mids:
+            unscored_units.append(uid)
+            for mid in missing_mids:
+                unscored_measure_ids.append(mid)
+                decision = unit_decisions.get((uid, mid)) or unit_decisions.get(("*", mid))
+                bound_ok = bool(
+                    decision and (
+                        decision.get("allow_unscored") is True
+                        or decision.get("pitch_state_sha256") == _measure_pitch_state_sha256(live_pitch_inputs, mid)
+                        or decision.get("mei_sha256") == mei_sha
+                    )
+                )
+                if bound_ok:
+                    resolved_count += 1
+                else:
+                    unresolved_flags.append({
+                        "unit_id": uid,
+                        "measure_id": mid,
+                        "measure_n": "",
+                        "system": None,
+                        "min_score": None,
+                        "flagged_note_count": 0,
+                        "ordinary_flagged": False,
+                        "breve_flagged": False,
+                        "source": "post_stage3_optical_unscored",
+                        "reason": "scan_present_but_measure_unscored",
+                        "source_file": str(source_file),
+                    })
+        else:
+            checked_units.append(uid)
+
+        stage2_flagged_sigs = _load_stage2_flagged_note_sigs(stage2_dir, uid)
+
+        for m in scored.flagged_measures:
+            flagged_count += 1
+            decision = unit_decisions.get((uid, m.measure_id)) or unit_decisions.get(("*", m.measure_id))
+            authorized, stale = _decision_authorizes_optical_flag(
+                decision,
+                measure_score=m,
+                live_pitch_inputs=live_pitch_inputs,
+                mei_sha256=mei_sha,
+                stage2_flagged_sigs=stage2_flagged_sigs,
+            )
+            if authorized:
+                resolved_count += 1
+            else:
+                unresolved_flags.append({
+                    "unit_id": uid,
+                    "measure_id": m.measure_id,
+                    "measure_n": str(m.measure_n or ""),
+                    "system": m.system_index,
+                    "min_score": round(float(m.min_score), 4),
+                    "flagged_note_count": int(m.flagged_note_count),
+                    "ordinary_flagged": bool(m.ordinary_flagged),
+                    "breve_flagged": bool(m.breve_flagged),
+                    "stale_decision": stale,
+                    "source": "post_stage3_optical",
+                    "source_file": str(source_file),
+                })
+
+    if not skip_assemble:
+        for page_mei in input_meis:
+            uid = page_mei.name.removesuffix("_stage3.mei")
+            mei_bytes = page_mei.read_bytes()
+            mei_root = ET.fromstring(mei_bytes)
+            unit_decisions = _resolve_unit_position_decisions(
+                stage3_dir=stage3_dir,
+                unit_parent=page_mei.parent,
+                decisions_path=decisions_path,
+                loader=ng._load_position_decisions,
+            )
+            _evaluate_unit(
+                uid,
+                mei_root,
+                surface_index=1,
+                source_file=page_mei,
+                mei_sha=sha256_bytes(mei_bytes),
+                unit_decisions=unit_decisions,
+            )
+    elif out_mei.is_file():
+        mei_bytes = out_mei.read_bytes()
+        mei_sha = sha256_bytes(mei_bytes)
+        out_root = ET.fromstring(mei_bytes)
+        surfaces = out_root.findall(f".//{mei_ns}facsimile/{mei_ns}surface")
+        owners = patch_ops.measure_surface_indices(out_root)
+        unit_decisions = _resolve_unit_position_decisions(
+            stage3_dir=stage3_dir,
+            unit_parent=out_mei.parent,
+            decisions_path=decisions_path,
+            loader=ng._load_position_decisions,
+        )
+        for surf_idx, surf in enumerate(surfaces, start=1):
+            graphic = surf.find(f"{mei_ns}graphic")
+            target = graphic.get("target", "") if graphic is not None else ""
+            pnum = (
+                edition_config.parse_page_number(target)
+                or edition_config.parse_page_number(surf.get(xml_id, ""))
+                or edition_config.parse_page_number(surf.get("corresp", ""))
+            )
+            uid = (
+                unit_by_page.get(pnum)
+                if pnum is not None
+                else (unit_by_page[pages[surf_idx - 1]] if surf_idx <= len(pages) else f"surface_{surf_idx}")
+            )
+            if not uid:
+                uid = unit_by_page[pages[surf_idx - 1]] if surf_idx <= len(pages) else f"surface_{surf_idx}"
+            surf_mids = {mid for mid, idx in owners.items() if idx == surf_idx}
+            _evaluate_unit(
+                uid,
+                out_root,
+                surface_index=surf_idx,
+                source_file=out_mei,
+                mei_sha=mei_sha,
+                unit_decisions=unit_decisions,
+                restrict_mids=surf_mids,
+            )
+        all_note_mids = _note_bearing_measure_ids(out_root)
+        unowned_mids = [
+            mid for mid in all_note_mids
+            if owners.get(mid) is None or owners[mid] < 1 or owners[mid] > len(surfaces)
+        ]
+        if unowned_mids and (checked_units or unscored_units):
+            live_pitch_inputs = patch_ops._measure_pitch_inputs(out_root)
+            unscored_units.append("unowned_surface")
+            for mid in unowned_mids:
+                unscored_measure_ids.append(mid)
+                decision = unit_decisions.get(("*", mid))
+                bound_ok = bool(
+                    decision and (
+                        decision.get("allow_unscored") is True
+                        or decision.get("pitch_state_sha256") == _measure_pitch_state_sha256(live_pitch_inputs, mid)
+                        or decision.get("mei_sha256") == mei_sha
+                    )
+                )
+                if bound_ok:
+                    resolved_count += 1
+                else:
+                    unresolved_flags.append({
+                        "unit_id": "unowned_surface",
+                        "measure_id": mid,
+                        "measure_n": "",
+                        "system": None,
+                        "min_score": None,
+                        "flagged_note_count": 0,
+                        "ordinary_flagged": False,
+                        "breve_flagged": False,
+                        "source": "post_stage3_optical_unscored",
+                        "reason": "measure_surface_unavailable",
+                        "source_file": str(out_mei),
+                    })
+
+    return {
+        "passed": len(unresolved_flags) == 0,
+        "checked_units": checked_units,
+        "skipped_units": skipped_units,
+        "unscored_units": unscored_units,
+        "unscored_measure_ids": unscored_measure_ids,
+        "scored_measure_count": scored_measure_count,
+        "flagged_count": flagged_count,
+        "resolved_count": resolved_count,
+        "unresolved_count": len(unresolved_flags),
+        "unresolved_flags": unresolved_flags,
+    }
+
+
 def _swap_directory(tx: _Transaction, staged: Path, target: Path) -> None:
     backup = None
     had_existing = target.exists() or target.is_symlink()
@@ -1041,6 +1410,35 @@ def finalize_work(
             for inferred in (gate_stage3_dirs or [None])
         ]
         position_gate_report = _merge_position_reports(reports)
+        post_stage3_optical = _run_post_stage3_optical_check(
+            input_meis=input_meis,
+            out_mei=out_mei,
+            skip_assemble=skip_assemble,
+            root=root,
+            stage2_dir=stage2_dir,
+            stage3_dir=stage3_dir,
+            decisions_path=pos_decisions_path,
+            pages=pages,
+            unit_by_page=unit_by_page,
+            edition_config=cfg,
+        )
+        seen_flag_keys = {
+            (str(r.get("unit_id") or ""), str(r.get("measure_id") or ""))
+            for r in position_gate_report.get("unresolved_flags") or []
+        }
+        merged_flags = list(position_gate_report.get("unresolved_flags") or [])
+        for item in post_stage3_optical.get("unresolved_flags") or []:
+            key = (str(item.get("unit_id") or ""), str(item.get("measure_id") or ""))
+            if key not in seen_flag_keys:
+                seen_flag_keys.add(key)
+                merged_flags.append(item)
+        position_gate_report["unresolved_flags"] = merged_flags
+        position_gate_report["unresolved_flag_count"] = len(merged_flags)
+        position_gate_report["post_stage3_optical"] = post_stage3_optical
+        position_gate_report["passed"] = (
+            position_gate_report["unresolved_flag_count"] == 0
+            and position_gate_report.get("unresolved_hold_count", 0) == 0
+        )
     result["steps"]["position_gate"] = position_gate_report
     if not dry_run and not position_gate_report.get("passed", True) and not allow_unresolved_position_flags:
         flag_n = position_gate_report.get("unresolved_flag_count", 0)
@@ -1050,7 +1448,7 @@ def finalize_work(
             for r in (position_gate_report.get("unresolved_flags", []) + position_gate_report.get("unresolved_holds", []))[:5]
         ]
         raise RuntimeError(
-            f"Position gate FAILED for {work_key}: {flag_n} unresolved Stage-2 flag(s) and "
+            f"Position gate FAILED for {work_key}: {flag_n} unresolved Stage-2/post-Stage-3 optical flag(s) and "
             f"{hold_n} unresolved pitch-edit hold(s) lack recorded decisions in position_decisions.json "
             f"(examples: {', '.join(sample_ids)}). Record decisions or pass --allow-unresolved-position-flags."
         )
@@ -1256,6 +1654,137 @@ def finalize_work(
                 position = patch_result.get("position_gate") or {}
                 if position.get("held_measure_ids") or position.get("decision") in {"hold", "partial_hold"}:
                     raise RuntimeError(f"Work-level ops were held: {position}")
+                work_ops_optical: dict[str, Any] | None = None
+                if not skip_position_gate:
+                    post_root = ET.parse(staged_work).getroot()
+                    before_pitches = patch_ops._measure_pitch_inputs(pre_root)
+                    after_pitches = patch_ops._measure_pitch_inputs(post_root)
+                    pitch_changed = [
+                        mid for mid in dict.fromkeys([*before_pitches, *after_pitches])
+                        if before_pitches.get(mid) != after_pitches.get(mid)
+                    ]
+                    if pitch_changed:
+                        from ai_editorial_loop import notehead_geometry as ng
+
+                        owners = patch_ops.measure_surface_indices(post_root)
+                        unit_decisions = _resolve_unit_position_decisions(
+                            stage3_dir=stage3_dir,
+                            unit_parent=out_mei.parent,
+                            decisions_path=pos_decisions_path,
+                            loader=ng._load_position_decisions,
+                        )
+                        work_ops_digest = sha256_json(work_ops)
+                        work_ops_holds: list[dict[str, Any]] = []
+                        unverified_mids: list[str] = []
+                        verified_mids: list[str] = []
+                        surfaces_count = len(post_root.findall(".//{http://www.music-encoding.org/ns/mei}facsimile/{http://www.music-encoding.org/ns/mei}surface"))
+                        any_local_scan = any(
+                            ng.resolve_scan_for_mei(post_root, surface_index=idx, corpus_root=root) is not None
+                            for idx in range(1, surfaces_count + 1)
+                        )
+                        by_surface: dict[int | None, list[str]] = {}
+                        for mid in pitch_changed:
+                            by_surface.setdefault(owners.get(mid), []).append(mid)
+                        for surf_idx, mids in sorted(by_surface.items(), key=lambda pair: pair[0] or 0):
+                            if surf_idx is None:
+                                if any_local_scan:
+                                    for mid in mids:
+                                        after_sha = _measure_pitch_state_sha256(after_pitches, mid)
+                                        dec = unit_decisions.get(("*", mid))
+                                        if not _decision_authorizes_work_level_edit(
+                                            dec, after_pitch_sha256=after_sha, work_ops_sha256=work_ops_digest,
+                                        ):
+                                            work_ops_holds.append({
+                                                "unit_id": work_key,
+                                                "measure_id": mid,
+                                                "measure_n": "",
+                                                "reason": "changed_measure_surface_unavailable",
+                                                "source": "work_level_ops_optical",
+                                            })
+                                else:
+                                    unverified_mids.extend(mids)
+                                continue
+                            uid = unit_by_page[pages[surf_idx - 1]] if surf_idx <= len(pages) else f"surface_{surf_idx}"
+                            scan_path = ng.resolve_scan_for_mei(post_root, surface_index=surf_idx, corpus_root=root)
+                            if scan_path is None:
+                                unverified_mids.extend(mids)
+                                continue
+                            page = ng.load_page_for_mei(post_root, surface_index=surf_idx, corpus_root=root)
+                            if page is None:
+                                for mid in mids:
+                                    after_sha = _measure_pitch_state_sha256(after_pitches, mid)
+                                    dec = unit_decisions.get((uid, mid)) or unit_decisions.get(("*", mid))
+                                    if not _decision_authorizes_work_level_edit(
+                                        dec, after_pitch_sha256=after_sha, work_ops_sha256=work_ops_digest,
+                                    ):
+                                        work_ops_holds.append({
+                                            "unit_id": uid,
+                                            "measure_id": mid,
+                                            "measure_n": "",
+                                            "reason": "scan_present_but_page_geometry_unavailable",
+                                            "source": "work_level_ops_optical",
+                                        })
+                                continue
+                            judgment = ng.judge_edit(pre_root, post_root, page, measure_ids=mids)
+                            details_by_mid: dict[str, dict[str, Any]] = {
+                                str(d["measure_id"]): dict(d)
+                                for d in judgment.details if d.get("measure_id")
+                            }
+                            clef_mids = patch_ops._clef_changed_measures(before_pitches, after_pitches, mids)
+                            for detail in patch_ops._judge_clef_changes(
+                                ng,
+                                pre_root,
+                                post_root,
+                                page,
+                                clef_mids,
+                                threshold=ng.DEFAULT_THRESHOLD,
+                                breve_threshold=ng.DEFAULT_BREVE_THRESHOLD,
+                            ):
+                                mid = str(detail.get("measure_id") or "")
+                                if not mid:
+                                    continue
+                                if mid in details_by_mid:
+                                    if detail.get("status") != "accept":
+                                        details_by_mid[mid] = dict(detail)
+                                else:
+                                    details_by_mid[mid] = dict(detail)
+                            eval_mids = set(judgment.changed_measure_ids) | set(details_by_mid)
+                            for mid in mids:
+                                if mid not in eval_mids:
+                                    verified_mids.append(mid)
+                                    continue
+                                detail = details_by_mid.get(mid)
+                                if detail is not None and detail.get("status") == "accept":
+                                    verified_mids.append(mid)
+                                    continue
+                                after_sha = _measure_pitch_state_sha256(after_pitches, mid)
+                                dec = unit_decisions.get((uid, mid)) or unit_decisions.get(("*", mid))
+                                if _decision_authorizes_work_level_edit(
+                                    dec, after_pitch_sha256=after_sha, work_ops_sha256=work_ops_digest,
+                                ):
+                                    verified_mids.append(mid)
+                                    continue
+                                work_ops_holds.append({
+                                    "unit_id": uid,
+                                    "measure_id": mid,
+                                    "measure_n": str((detail or {}).get("measure_n") or ""),
+                                    "reason": (detail or {}).get("reason") or "changed_measure_unscored",
+                                    "source": "work_level_ops_optical",
+                                })
+                        work_ops_optical = {
+                            "verified": len(work_ops_holds) == 0 and len(unverified_mids) == 0,
+                            "verified_measure_ids": verified_mids,
+                            "unverified_measure_ids": unverified_mids,
+                            "held_measures": work_ops_holds,
+                        }
+                        position_gate_report["work_level_ops_optical"] = work_ops_optical
+                        if work_ops_holds and not allow_unresolved_position_flags:
+                            samples = ", ".join(f"{h['unit_id']}:{h['measure_id']}(m.{h['measure_n']})" for h in work_ops_holds[:5])
+                            raise RuntimeError(
+                                f"Position gate FAILED after work_level_ops for {work_key}: "
+                                f"{len(work_ops_holds)} unsupported or unscored pitch/clef change(s) ({samples}). "
+                                "Record hash-bound decisions or pass --allow-unresolved-position-flags."
+                            )
                 for entry in patch_result.get("log") or []:
                     if isinstance(entry, dict) and entry.get("measure_id"):
                         measure_ids.add(str(entry["measure_id"]))
@@ -1276,6 +1805,7 @@ def finalize_work(
                 result["steps"]["work_level_ops"] = {
                     "ops_applied": patch_result.get("ops_applied"),
                     "output_sha256": staged_ledger_entry["output_sha256"],
+                    **({"optical_check": work_ops_optical} if work_ops_optical is not None else {}),
                 }
 
             post_ops_sha = sha256_file(staged_work)

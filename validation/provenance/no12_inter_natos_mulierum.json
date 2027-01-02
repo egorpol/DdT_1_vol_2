@@ -2,7 +2,7 @@
   "artifacts": {
     "ledger": {
       "path": "validation/runs/no12_inter_natos_mulierum/stage3/editorial_ledger.jsonl",
-      "sha256": "1a683a63f52c9ccc8b5c04d5ab7140d0f856bfb976953048dfc0453302b5929e",
+      "sha256": "22878f6f076b9cfe9f8b9f891617bcf32a20d1d3675c8d9779d276c1108e20f0",
       "storage": "local_only"
     },
     "pass2_lyrics_receipt": {
@@ -12,7 +12,7 @@
     },
     "published_mei": {
       "path": "02_hassler_cantiones_sacrae_final/no12_inter_natos_mulierum_corr.mei",
-      "sha256": "547bc72361b1ba16c9d723630425e3a511e0fbc176b01b7339e249ccd2a43155",
+      "sha256": "d5ecf54700163a9aad80a2786032376a6ac4de17d1ade664e45d3da678d43310",
       "storage": "tracked"
     },
     "stage0_manifest": {
@@ -4557,9 +4557,141 @@
       ],
       "target_scope": "work",
       "unit_id": "no12_inter_natos_mulierum"
+    },
+    {
+      "author": "ai_coordinator",
+      "classification": "confirmed",
+      "entry_id": "36969e30-1581-4761-83f6-65f59e8ca5bf",
+      "measure_ids": [
+        "cuq3fca"
+      ],
+      "model_revision": null,
+      "ops": [
+        {
+          "note_id": "cuq3fca_s1_l1_n3",
+          "oct": 5,
+          "op": "set_pitch",
+          "pname": "c"
+        }
+      ],
+      "recorded_utc": "2027-01-01T23:02:18.532112Z",
+      "seq": 7,
+      "stage": "a3_optical_audit",
+      "supersedes": [],
+      "target_scope": "page",
+      "unit_id": "bsb00023111_00049"
+    },
+    {
+      "author": "ai_coordinator",
+      "classification": "confirmed",
+      "entry_id": "ed644528-85ba-48b0-bcc7-2ce04fc1d154",
+      "measure_ids": [
+        "f4xw1c",
+        "l3e18f7"
+      ],
+      "model_revision": null,
+      "ops": [
+        {
+          "note_id": "l3e18f7_s1_l1_n1",
+          "oct": 5,
+          "op": "set_pitch",
+          "pname": "c"
+        },
+        {
+          "note_id": "f4xw1c_s3_l1_n1",
+          "oct": 4,
+          "op": "set_pitch",
+          "pname": "c"
+        }
+      ],
+      "recorded_utc": "2027-01-01T23:02:26.948003Z",
+      "seq": 8,
+      "stage": "a3_optical_audit",
+      "supersedes": [],
+      "target_scope": "page",
+      "unit_id": "bsb00023111_00050"
+    },
+    {
+      "author": "finalize_work",
+      "classification": "work_level_ops",
+      "entry_id": "3f3416b9-9aa2-4046-b44a-997284625c43",
+      "measure_ids": [
+        "cdhd0uh",
+        "h8z4229",
+        "nbvc2cr",
+        "olj4af1"
+      ],
+      "model_revision": null,
+      "ops": [
+        {
+          "event_id": "znupex2",
+          "op": "delete_event"
+        },
+        {
+          "event_id": "ed2_annot1",
+          "op": "delete_event"
+        },
+        {
+          "label": "source-reading",
+          "measure_id": "nbvc2cr",
+          "op": "add_editorial_annot",
+          "plist": [
+            "nbvc2cr"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Kritischer Commentar (DdT 1894, XII. Seite 29, allgemein, kb_05): In den Ausgaben von 1591 und 1597 sind in allen Stimmen die beiden Mittelsilben von »mulierum« durchweg als eine einzige Silbe zusammengefasst und »li-e« stets mit einer Semibrevis versehen. Es mag hier vielleicht italiänische Analogie (mulíerum wie godéa) gewesen sein. In der letzten Ausgabe von 1607 ist die Silbe so getrennt, dass auf die betonte Silbe »li« eine punktirte Minima und auf die Silbe »e« eine Semiminima kommt, so dass richtig »mulí-ĕrum« nun gesungen wurde."
+        },
+        {
+          "label": "source-reading",
+          "measure_id": "h8z4229",
+          "op": "add_editorial_annot",
+          "plist": [
+            "h8z4229_s3_l1_n2"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "DdT 1894 (p. 29, System 3, m. 15, Altus, syllable 'e-' of 'mulierum') unambiguously engraves the beat 2.5 semiminim in space 4 (f4:4) rather than on line 4 (e4:4), departing from all six parallel statements of 'mulierum' on p. 29 (which split the 1591/1597 semibreve on repeated pitch per kb_05) and creating an unprepared leaping dissonance against c3/g4/g4; preserved diplomatically without silent emendation."
+        },
+        {
+          "label": "encoding-note",
+          "measure_id": "cdhd0uh",
+          "op": "add_editorial_annot",
+          "plist": [
+            "cdhd0uh"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining the cadential breve (4/2) with the terminal longa (dur=\"long\", fermatas printed on all four voices); marked metcon=\"false\"."
+        }
+      ],
+      "recorded_utc": "2027-01-01T23:04:01.759436Z",
+      "seq": 9,
+      "stage": "finalize",
+      "supersedes": [
+        "a3b06269-4e71-4f54-85d1-8bf5017818f2"
+      ],
+      "target_scope": "work",
+      "unit_id": "no12_inter_natos_mulierum"
+    },
+    {
+      "author": "finalize_work",
+      "classification": "work_rest_fix",
+      "entry_id": "2e8607e7-e4b1-4b65-b09b-935a568b14bd",
+      "measure_ids": [],
+      "model_revision": null,
+      "ops": [],
+      "recorded_utc": "2027-01-01T23:04:01.768278Z",
+      "seq": 10,
+      "stage": "finalize",
+      "supersedes": [
+        "3f3416b9-9aa2-4046-b44a-997284625c43"
+      ],
+      "target_scope": "work",
+      "unit_id": "no12_inter_natos_mulierum"
     }
   ],
-  "ledger_head_sha256": "5f0a6eb7cac4174ebb9e64aa6f8d1c48a8e0e396d9a4dcc39add883314fc49d5",
+  "ledger_head_sha256": "35a746d1af377d2898f31acaf31eaa4b4761574e8ab42f44e237aba716e35cbc",
   "legacy_gaps": [],
   "provenance_tier": "verified_replayable",
   "review": null,
@@ -4610,7 +4742,7 @@
         },
         "stage3_mei": {
           "path": "validation/runs/no12_inter_natos_mulierum/stage3/bsb00023111_00049_stage3.mei",
-          "sha256": "a0129737d9e305d578c751ec8b928459e084d23bbf559d04372d775a3b8bdf0c",
+          "sha256": "7cb0fcc7b48a8603e1ff5d98e4051a131631b130a10215321542ab7b020971da",
           "storage": "local_only"
         },
         "stage3_ops": {
@@ -4828,7 +4960,7 @@
         },
         "stage3_mei": {
           "path": "validation/runs/no12_inter_natos_mulierum/stage3/bsb00023111_00050_stage3.mei",
-          "sha256": "19831b02945667a8b7d595d4dec48acc3b453f1191db6f968acf8a4a37314633",
+          "sha256": "50728961ae319888af4de3e26a08cb539cab83c04c8211e2712fa3f5e70cf525",
           "storage": "local_only"
         },
         "stage3_ops": {

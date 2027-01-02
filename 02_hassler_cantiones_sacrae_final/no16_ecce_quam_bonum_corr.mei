@@ -28,7 +28,7 @@
          </editionStmt>
          <pubStmt>
             <publisher>CAMAT Corpus Editions</publisher>
-            <date isodate="2027-01-01">2027-01-01</date>
+            <date isodate="2027-01-02">2027-01-02</date>
             <identifier type="URI">https://github.com/egorpol/DdT_1_vol_2/blob/main/02_hassler_cantiones_sacrae_final/no16_ecce_quam_bonum_corr.mei</identifier>
             <availability>
                <useRestrict>MEI data released under <ref target="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</ref>.</useRestrict>
@@ -90,7 +90,7 @@
                <p>Initialized header from DdT 1 vol. 2 template.</p>
             </changeDesc>
          </change>
-         <change isodate="2027-01-01" resp="#resp.ai_loop">
+         <change isodate="2027-01-02" resp="#resp.ai_loop">
             <changeDesc>
                <p>Assembled DdT II No. 16 (pp. 40–42, BSB images 00060–00062) from Stage 2 closed-loop vision repair and Stage 3 independent visual audit.</p>
             </changeDesc>
@@ -4255,7 +4255,7 @@
                                  <syl xml:id="ofv43d6_s1_l1_n5_v1_s1" wordpos="s">in</syl>
                               </verse>
                            </note>
-                           <note xml:id="ofv43d6_s1_l1_n6" dur="2" oct="5" pname="d">
+                           <note xml:id="ofv43d6_s1_l1_n6" dur="2" oct="5" pname="c">
                               <verse n="1" xml:id="ofv43d6_s1_l1_n6_v1">
                                  <syl xml:id="ofv43d6_s1_l1_n6_v1_s1" wordpos="i" con="d">se</syl>
                               </verse>
@@ -5414,12 +5414,12 @@
                                  <syl xml:id="x38yhvj_s5_l1_n3_v1_s1" wordpos="i" con="d">us</syl>
                               </verse>
                            </note>
-                           <note xml:id="x38yhvj_s5_l1_n4" dur="4" oct="2" pname="f" dots="1">
+                           <note xml:id="x38yhvj_s5_l1_n4" dur="4" oct="2" pname="a" dots="1">
                               <verse n="1" xml:id="x38yhvj_s5_l1_n4_v1">
                                  <syl xml:id="x38yhvj_s5_l1_n4_v1_s1" wordpos="t">que</syl>
                               </verse>
                            </note>
-                           <note xml:id="x38yhvj_s5_l1_n5" dur="8" oct="2" pname="a">
+                           <note xml:id="x38yhvj_s5_l1_n5" dur="8" oct="2" pname="b" accid.ges="f">
                               <verse n="1" xml:id="x38yhvj_s5_l1_n5_v1">
                                  <syl xml:id="x38yhvj_s5_l1_n5_v1_s1" wordpos="s">in</syl>
                               </verse>

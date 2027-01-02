@@ -86,6 +86,8 @@ SKIP_PASS2_AUDIT = parse_bool_arg(args, "skip_pass2_audit", False)
 COMMIT_PASS2_LEDGER = parse_bool_arg(args, "commit_ledger", True)
 STOP_ON_ESCALATIONS = parse_bool_arg(args, "stop_on_escalations", True)
 STOP_ON_AMBIGUOUS_TIES = parse_bool_arg(args, "stop_on_ambiguous_ties", True)
+POSITION_GATE = parse_bool_arg(args, "position_gate", True)
+STOP_ON_POSITION_HOLDS = parse_bool_arg(args, "stop_on_position_holds", True)
 RESUME = parse_bool_arg(args, "resume", True)
 CROSS_PAGE_TIES_ARG = args.get("cross_page_ties")
 
@@ -295,6 +297,8 @@ async def run_end_to_end() -> dict:
         stage2_dir=STAGE2_DIR,
         stage3_dir=STAGE3_DIR,
         patch_plan=effective_plan,
+        stage0_dir=STAGE0_DIR,
+        position_gate=POSITION_GATE,
         model_revision=MODEL_REVISION,
         allow_overwrite_divergent=parse_bool_arg(args, "allow_overwrite_divergent", False),
     )
@@ -326,11 +330,23 @@ async def run_end_to_end() -> dict:
     }
     log(
         f"[{WORK_KEY}] Stage 3 bridge: applied={apply_out['total_ops_applied']} op(s), "
+        f"held={apply_out.get('total_ops_held', 0)}, "
+        f"unresolved_holds={len(apply_out.get('unresolved_position_holds') or [])}, "
         f"cross_page_ties={len(ties_out['ties']) if isinstance(ties_out['ties'], list) else 'custom'} "
         f"(ambiguous={len(ties_out['ambiguous'])}), "
         f"stray_controls={hygiene['stray_controls_total']}, "
         f"position_flags={hygiene['position_flags_total']}"
     )
+
+    if apply_out.get("unresolved_position_holds") and STOP_ON_POSITION_HOLDS:
+        holds = apply_out["unresolved_position_holds"]
+        summary["status"] = "needs_position_review"
+        summary["stopped_before"] = "pass2"
+        summary["stop_reasons"] = [
+            f"{len(holds)} Stage 3b pitch edit(s) held by optical position gate; "
+            f"review {STAGE3_DIR / 'position_holds.json'} and record decisions in position_decisions.json"
+        ]
+        return summary
 
     if ties_out["ambiguous"] and STOP_ON_AMBIGUOUS_TIES:
         summary["status"] = "needs_tie_review"

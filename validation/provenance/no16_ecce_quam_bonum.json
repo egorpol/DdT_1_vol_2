@@ -2,7 +2,7 @@
   "artifacts": {
     "ledger": {
       "path": "validation/runs/no16_ecce_quam_bonum/stage3/editorial_ledger.jsonl",
-      "sha256": "f8ef687cd419ec97fce5d738a6628304a81be3d3a34f76f17aa72fa94323a1d5",
+      "sha256": "6d66eb0188acccf271dff878d32340ccaea2a56430de6d5ed3fb02b8a5f82187",
       "storage": "local_only"
     },
     "pass2_lyrics_receipt": {
@@ -12,7 +12,7 @@
     },
     "published_mei": {
       "path": "02_hassler_cantiones_sacrae_final/no16_ecce_quam_bonum_corr.mei",
-      "sha256": "0992e8c883f8b3a33e0ea840039a3a7f9765440c4605c692c5b3d6aeaec9cdfd",
+      "sha256": "32659c6ed315d3ca406eff31a98ad8aec84fc65642044ad938a37ec1015423e6",
       "storage": "tracked"
     },
     "stage0_manifest": {
@@ -7140,9 +7140,109 @@
       ],
       "target_scope": "work",
       "unit_id": "no16_ecce_quam_bonum"
+    },
+    {
+      "author": "ai_coordinator",
+      "classification": "confirmed",
+      "entry_id": "d769d9fd-2cbc-4034-a79a-1885e275c1dd",
+      "measure_ids": [
+        "ofv43d6",
+        "x38yhvj"
+      ],
+      "model_revision": null,
+      "ops": [
+        {
+          "note_id": "ofv43d6_s1_l1_n6",
+          "oct": 5,
+          "op": "set_pitch",
+          "pname": "c"
+        },
+        {
+          "note_id": "x38yhvj_s5_l1_n4",
+          "oct": 2,
+          "op": "set_pitch",
+          "pname": "a"
+        },
+        {
+          "note_id": "x38yhvj_s5_l1_n5",
+          "oct": 2,
+          "op": "set_pitch",
+          "pname": "b"
+        }
+      ],
+      "recorded_utc": "2027-01-01T23:02:40.354954Z",
+      "seq": 8,
+      "stage": "a3_optical_audit",
+      "supersedes": [],
+      "target_scope": "page",
+      "unit_id": "bsb00023111_00062_s1-2"
+    },
+    {
+      "author": "finalize_work",
+      "classification": "work_level_ops",
+      "entry_id": "1f9394ab-6e72-49ed-8bff-bf7021c1e5a5",
+      "measure_ids": [
+        "q9xhtz",
+        "r1s9fu9t",
+        "ydjhbsx"
+      ],
+      "model_revision": null,
+      "ops": [
+        {
+          "event_id": "rkzvbt2",
+          "op": "delete_event"
+        },
+        {
+          "label": "source-reading",
+          "measure_id": "ydjhbsx",
+          "op": "add_editorial_annot",
+          "plist": [
+            "ydjhbsx_s4_l1_n3",
+            "ydjhbsx_s5_l1_n6"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Kritischer Commentar (DdT 1894, V. Seite 16 / XVI. Seite 41, Syst. 3, Abschn. 4, kb_02): XVI. Seite 41, Syst. 3, Abschn. 4. Die 3. Note im Tenor ist in der Ausgabe von 1607 zu einer Semiminima verdruckt, dasselbe gilt von der letzten Bassnote in demselben Abschnitt. — DdT 1894 prints both notes correctly as half notes (minimae): Tenor f3:2 (ydjhbsx_s4_l1_n3, '-tem') and Bassus g2:2 (ydjhbsx_s5_l1_n6, 'Zi-')."
+        },
+        {
+          "label": "encoding-note",
+          "measure_id": "q9xhtz",
+          "op": "add_editorial_annot",
+          "plist": [
+            "q9xhtz"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining a 12-quarter plagal coda ('usque in seculum.') in Cantus, Altus, and Bassus over sustained terminal longas (dur=\"long\", no fermatas printed) entering on beat 1 in Mezzosopran (f4:long) and Tenor (f3:long) and resolving to terminal longas in all five voices before right=\"end\"; marked metcon=\"false\"."
+        }
+      ],
+      "recorded_utc": "2027-01-01T23:05:10.460585Z",
+      "seq": 9,
+      "stage": "finalize",
+      "supersedes": [
+        "0457624d-3150-4b44-aadb-38a88bae821b"
+      ],
+      "target_scope": "work",
+      "unit_id": "no16_ecce_quam_bonum"
+    },
+    {
+      "author": "finalize_work",
+      "classification": "work_rest_fix",
+      "entry_id": "8a31dbbe-de98-4a13-a216-394aaec8f036",
+      "measure_ids": [],
+      "model_revision": null,
+      "ops": [],
+      "recorded_utc": "2027-01-01T23:05:10.471108Z",
+      "seq": 10,
+      "stage": "finalize",
+      "supersedes": [
+        "1f9394ab-6e72-49ed-8bff-bf7021c1e5a5"
+      ],
+      "target_scope": "work",
+      "unit_id": "no16_ecce_quam_bonum"
     }
   ],
-  "ledger_head_sha256": "7f4834ac4d8d42883c2d6334eb5d12c79ce0588e2bfdceba9bc20d8f6e7d0929",
+  "ledger_head_sha256": "13e03e8604ed8eb29d1398b6e76d24191812d289e1c1bf42860df117c7b4b5d2",
   "legacy_gaps": [],
   "provenance_tier": "verified_replayable",
   "review": null,
@@ -7477,7 +7577,7 @@
         },
         "stage3_mei": {
           "path": "validation/runs/no16_ecce_quam_bonum/stage3/bsb00023111_00062_s1-2_stage3.mei",
-          "sha256": "0ae5db4ac642686b185c92a56eefb5ee426004781d457c4e78a2a33b702f7459",
+          "sha256": "3ce4acf9bd6ccc6b90706b84b74204ea0831205186490cf06987b3f45af75eaa",
           "storage": "local_only"
         },
         "stage3_ops": {

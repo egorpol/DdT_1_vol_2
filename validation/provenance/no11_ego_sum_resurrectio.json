@@ -2,7 +2,7 @@
   "artifacts": {
     "ledger": {
       "path": "validation/runs/no11_ego_sum_resurrectio/stage3/editorial_ledger.jsonl",
-      "sha256": "56b4b93bff61747f89be522ec11721e0d8bb7e331736ae2340ae273777e9c0d2",
+      "sha256": "29e7492a25bccd2bed4269199ca3db7d9fd6c0b0beb13b3e6ad376f3beb10a19",
       "storage": "local_only"
     },
     "pass2_lyrics_receipt": {
@@ -12,7 +12,7 @@
     },
     "published_mei": {
       "path": "02_hassler_cantiones_sacrae_final/no11_ego_sum_resurrectio_corr.mei",
-      "sha256": "953e37cf0800f0683308095090e37d09c45fce4e1ee39b672075828cb8a52c47",
+      "sha256": "36c4169a58340eea2cd0b6fa5c1e39f0732655444c5044a96add0b0dd86687f9",
       "storage": "tracked"
     },
     "stage0_manifest": {
@@ -3497,9 +3497,101 @@
       ],
       "target_scope": "work",
       "unit_id": "no11_ego_sum_resurrectio"
+    },
+    {
+      "author": "ai_coordinator",
+      "classification": "confirmed",
+      "entry_id": "3bed9f18-a7b9-43e3-b05a-49fd2f6d4b6b",
+      "measure_ids": [
+        "b8sto8q"
+      ],
+      "model_revision": null,
+      "ops": [
+        {
+          "note_id": "b8sto8q_s2_l1_n1",
+          "oct": 3,
+          "op": "set_pitch",
+          "pname": "a"
+        }
+      ],
+      "recorded_utc": "2027-01-01T23:02:02.264456Z",
+      "seq": 7,
+      "stage": "a3_optical_audit",
+      "supersedes": [],
+      "target_scope": "page",
+      "unit_id": "bsb00023111_00047"
+    },
+    {
+      "author": "ai_coordinator",
+      "classification": "confirmed",
+      "entry_id": "1a273439-98cf-4ed4-88a7-3ad620be154c",
+      "measure_ids": [
+        "c1s1t6jo"
+      ],
+      "model_revision": null,
+      "ops": [
+        {
+          "note_id": "c1s1t6jo_s4_l1_n6",
+          "oct": 3,
+          "op": "set_pitch",
+          "pname": "e"
+        }
+      ],
+      "recorded_utc": "2027-01-01T23:02:10.888480Z",
+      "seq": 8,
+      "stage": "a3_optical_audit",
+      "supersedes": [],
+      "target_scope": "page",
+      "unit_id": "bsb00023111_00048"
+    },
+    {
+      "author": "finalize_work",
+      "classification": "work_level_ops",
+      "entry_id": "5f4c9425-1964-44e4-89c8-a46878adb450",
+      "measure_ids": [
+        "u8c6bf8"
+      ],
+      "model_revision": null,
+      "ops": [
+        {
+          "label": "encoding-note",
+          "measure_id": "u8c6bf8",
+          "op": "add_editorial_annot",
+          "plist": [
+            "u8c6bf8"
+          ],
+          "resp": "#resp.ai_loop",
+          "source": "#src.ddt1894",
+          "text": "Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining the final three 4/2 bars with the terminal longa (dur=\"long\", fermatas printed on all four voices; Altus reaches its terminal c4:long with fermata on beat 1 and sustains through the plagal extension to the final barline); marked metcon=\"false\"."
+        }
+      ],
+      "recorded_utc": "2027-01-01T23:03:31.012451Z",
+      "seq": 9,
+      "stage": "finalize",
+      "supersedes": [
+        "c5edf457-c5d8-4c01-9035-b02a9a7000e9"
+      ],
+      "target_scope": "work",
+      "unit_id": "no11_ego_sum_resurrectio"
+    },
+    {
+      "author": "finalize_work",
+      "classification": "work_rest_fix",
+      "entry_id": "739df36c-900c-41f9-b8ec-cda49ad847f5",
+      "measure_ids": [],
+      "model_revision": null,
+      "ops": [],
+      "recorded_utc": "2027-01-01T23:03:31.021008Z",
+      "seq": 10,
+      "stage": "finalize",
+      "supersedes": [
+        "5f4c9425-1964-44e4-89c8-a46878adb450"
+      ],
+      "target_scope": "work",
+      "unit_id": "no11_ego_sum_resurrectio"
     }
   ],
-  "ledger_head_sha256": "2248c2b4f1aa626f1c10d381ce8af5ae5472f23d936c582cf547904c3e409270",
+  "ledger_head_sha256": "bb24eb3a4fbceee35b3a05057149e51b0f34c108ddb3cf3711e119eda1724b38",
   "legacy_gaps": [],
   "provenance_tier": "verified_replayable",
   "review": null,
@@ -3550,7 +3642,7 @@
         },
         "stage3_mei": {
           "path": "validation/runs/no11_ego_sum_resurrectio/stage3/bsb00023111_00047_stage3.mei",
-          "sha256": "2790d808a25fbfcfcd64bf871d5ff86f5646a1af063925f96471fc2f9b2fb04f",
+          "sha256": "c1aaa10985ffb0d362ff63e6e14329aaaeee014fb6c34f7b1884ea346ab79326",
           "storage": "local_only"
         },
         "stage3_ops": {
@@ -3685,7 +3777,7 @@
         },
         "stage3_mei": {
           "path": "validation/runs/no11_ego_sum_resurrectio/stage3/bsb00023111_00048_stage3.mei",
-          "sha256": "93d19602179eec875ab724ea2ec14c82b9c4da3d3f50c37a3cdb1e532507a37d",
+          "sha256": "09b4299b3836f833e705e0e322665e9ce37b6f41f9eee81747e9b6bdff32ab3d",
           "storage": "local_only"
         },
         "stage3_ops": {

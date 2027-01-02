@@ -1260,14 +1260,14 @@
       "granularity": "none",
       "has_pending_edits": false,
       "has_stale_targets": false,
-      "header_text": "Human review status: ai-audited; acceptance unreviewed; granularity none; manual bars 0/57; systems 0/9; music_sha256=e78c723a67da.",
+      "header_text": "Human review status: ai-audited; acceptance unreviewed; granularity none; manual bars 0/57; systems 0/9; music_sha256=e0609856bd45.",
       "issues_count": 0,
       "key": "no11_ego_sum_resurrectio",
       "legacy_work_hash_bound": false,
-      "measure_targets_sha256": "2360cd129465cce5b959dc0e52781108bf1885c7230e0e3a1fa8b01b569ff167",
+      "measure_targets_sha256": "502c008e70603a3d993f54cda7a308d49f2874c8bdacbbf21d316ed826d3a9f5",
       "median_seconds_per_bar": null,
-      "mei_sha256": "953e37cf0800f0683308095090e37d09c45fce4e1ee39b672075828cb8a52c47",
-      "music_sha256": "e78c723a67daebe04ae6b72025f46f3c50cef3a3ac3cf49502471dd01c23d4fc",
+      "mei_sha256": "36c4169a58340eea2cd0b6fa5c1e39f0732655444c5044a96add0b0dd86687f9",
+      "music_sha256": "e0609856bd45e58c4f81c88061a227f8b2f570d0098923a1bfa7339bf6532dd6",
       "pages": [
         {
           "acceptance_state": "unreviewed",
@@ -1285,7 +1285,7 @@
           "issues": [],
           "issues_count": 0,
           "legacy_work_hash_bound": false,
-          "measure_targets_sha256": "6d73399c21cf1d2ac6496316dcbda909d7494ed1c6938f6887fe1d6b3780d019",
+          "measure_targets_sha256": "e39d2e1c43b9d9769c419f3b3dfad11b8e19b3edc39e48f6b6db225d04e011f5",
           "median_seconds_per_bar": null,
           "pending_edits_count": 0,
           "printed_page": 27,
@@ -1299,7 +1299,7 @@
           "surface_index": 1,
           "system_target_hashes": {
             "1": "531265911feeb9bfb8e5c1d1b137482678b9f998b5e772f7dde3d303dbfedc8f",
-            "2": "b981dbe3a1769abb7a33317afc441a3e33de3e779b01430c86e99ee0007a8414",
+            "2": "69593e3804b8277663c7e844f53ce64aa0d639f122e8d91e5e83ce79594b0613",
             "3": "4f72d30cda1b239e76c682bbdc87d6481691f5e731695fb19d462febfa908432",
             "4": "bc1d3cf0542331cc567045817ff4cbea5f41bd2c7e87dc3469c694c9c8023aa6"
           },
@@ -1326,7 +1326,7 @@
           "issues": [],
           "issues_count": 0,
           "legacy_work_hash_bound": false,
-          "measure_targets_sha256": "c6061b9bf740211f3ef1a87a3dfcc0f76af32ca161fc440f99ccf863006694e6",
+          "measure_targets_sha256": "1cb98c9570fbb173a95435fb72f3fdfc6c519a0120dd2e3b0a1f3caae70e63a7",
           "median_seconds_per_bar": null,
           "pending_edits_count": 0,
           "printed_page": 28,
@@ -1340,10 +1340,10 @@
           "surface_index": 2,
           "system_target_hashes": {
             "1": "20c5dce68001b0174f40c40cf8ea6a8bc4da915965cc714789368077e204249d",
-            "2": "ecfbdeda202d257cfe0b1c3da7d132e65484cebd54baab942090e254a97bccb4",
+            "2": "6fa391be8c3e9d02019ea6dee8ad11587ebe2ec4fcb66db504c6907b7485fe2e",
             "3": "b91ea2631707d3e56f0b412caf27aa1224fe69f71fd4f0870b2cd9e98a2c9b1a",
             "4": "a9c218d4dac3e3dfbb13cbfbfbb28fe332bb32b8d0bc05e0ecf555259622ee86",
-            "5": "3a119a375000b3c809c30157a202d0a044d602d148dfb74028810449384aace8"
+            "5": "184eebc4cea8cb9dd2e263435b459d937a878d19ce0fc1cf9fed811f7e32b8bf"
           },
           "systems_graded": 0,
           "systems_passed": 0,
@@ -1380,14 +1380,14 @@
       "granularity": "none",
       "has_pending_edits": false,
       "has_stale_targets": false,
-      "header_text": "Human review status: ai-audited; acceptance unreviewed; granularity none; manual bars 0/57; systems 0/9; music_sha256=c7b0d01480a2.",
+      "header_text": "Human review status: ai-audited; acceptance unreviewed; granularity none; manual bars 0/57; systems 0/9; music_sha256=48cf8dc74930.",
       "issues_count": 0,
       "key": "no12_inter_natos_mulierum",
       "legacy_work_hash_bound": false,
-      "measure_targets_sha256": "c82e67f08619ad75dad70a78eb88f01fb7c86f0654263a48f6f266c9d7002e9b",
+      "measure_targets_sha256": "5ebd4cc15d8dfc4e27aa8e47bc4597766a53cb47c700d614ca776b7b34bc83b7",
       "median_seconds_per_bar": null,
-      "mei_sha256": "547bc72361b1ba16c9d723630425e3a511e0fbc176b01b7339e249ccd2a43155",
-      "music_sha256": "c7b0d01480a2b4f3845571c024298b273d23c38bb4196ae1876f3f736e763abb",
+      "mei_sha256": "d5ecf54700163a9aad80a2786032376a6ac4de17d1ade664e45d3da678d43310",
+      "music_sha256": "48cf8dc74930be3a6a12476e787be95ad5627f52930f47c8f453671aaa774c03",
       "pages": [
         {
           "acceptance_state": "unreviewed",
@@ -1405,7 +1405,7 @@
           "issues": [],
           "issues_count": 0,
           "legacy_work_hash_bound": false,
-          "measure_targets_sha256": "ca8ad7c947db8284702959a19252132a8f5a5bc281497768693ec3711455aa9d",
+          "measure_targets_sha256": "a98fa1b3354fc848fe577254e27d456c7560c11ec2a0c585cc2060fd1be79a61",
           "median_seconds_per_bar": null,
           "pending_edits_count": 0,
           "printed_page": 29,
@@ -1420,7 +1420,7 @@
           "system_target_hashes": {
             "1": "8b14647402d2ce1b99982f2f4f89b914ffdd2d99549a82817e4106dfdfffefd3",
             "2": "6a86d95cc515f529bce4a1be46d3cf0b68a85e15ba54c1b9c3c13324f9beb11b",
-            "3": "a2a7d944836b27cd0bef71403fea696506aaa9495d245d91440f7f070e00d93e",
+            "3": "ef56a8481fafd4b17ce78d66ae91b0a707782be02c5cd1d78d1600f523233b81",
             "4": "4b3b634870e8a353511d4753a613d05606b95c8eb629c52e92a5e6ecfe2beab0"
           },
           "systems_graded": 0,
@@ -1446,7 +1446,7 @@
           "issues": [],
           "issues_count": 0,
           "legacy_work_hash_bound": false,
-          "measure_targets_sha256": "32a5eca912f22e9fe5a4caa12e0db95bb0e1f54b069e1e1c65bc51acb5eed676",
+          "measure_targets_sha256": "c5d70fad5a6ea90556afd399b7d0e13ae4adeb059530478aece92f088a263114",
           "median_seconds_per_bar": null,
           "pending_edits_count": 0,
           "printed_page": 30,
@@ -1460,7 +1460,7 @@
           "surface_index": 2,
           "system_target_hashes": {
             "1": "080938da4515e5519061bfce986743d9dd3f639d24a6e8b613e77cc57fa3c2e5",
-            "2": "c1f7c32c50eef6ec8141d6d0f8c6d75b5b3b07c25160fb6523ed34f655436afa",
+            "2": "533797748557aba3b623a556b4a8edfb15ff64cb312194be2ba3233fc072d2df",
             "3": "4af62ad53dde1dde2a33fc63e7da19c1893fb2db9f39634696b50fbffac88f6e",
             "4": "e33e6bce564ff9f6dabdd47f0a51a480ad23b724841d581569174727e6176a21",
             "5": "da29c257d503a67b5b2c7c2803ae9d50fc82bb76088f2bf31a8b380c2b9dfcc5"
@@ -1500,14 +1500,14 @@
       "granularity": "none",
       "has_pending_edits": false,
       "has_stale_targets": false,
-      "header_text": "Human review status: ai-audited; acceptance unreviewed; granularity none; manual bars 0/61; systems 0/9; music_sha256=881e6a91fca6.",
+      "header_text": "Human review status: ai-audited; acceptance unreviewed; granularity none; manual bars 0/61; systems 0/9; music_sha256=fa4a35a7af15.",
       "issues_count": 0,
       "key": "no13_quia_vidisti_me_thoma",
       "legacy_work_hash_bound": false,
-      "measure_targets_sha256": "35bf10846bfb5cbafbeb1db72ce95f1008f6395891c5c799ebd591658f139da3",
+      "measure_targets_sha256": "91daf019261effdcdac4a4033360a68972e24f0ff73eb72a029f0f38b17bd07d",
       "median_seconds_per_bar": null,
-      "mei_sha256": "372a09b13f114c0c78877d7193c1be92d4026ba963637fb45e5ea5fe5e1d5215",
-      "music_sha256": "881e6a91fca6ee8ad73104de02e69f6773b6d6b5ec5191d616a8aff20f19dea2",
+      "mei_sha256": "237e85cce7e1948c877ff08008dda98be157f477c2e76095c4733b0354f59068",
+      "music_sha256": "fa4a35a7af15327a5b020087d6e0721df793c207aaf1fd1f45f0d08e37b4bc65",
       "pages": [
         {
           "acceptance_state": "unreviewed",
@@ -1525,7 +1525,7 @@
           "issues": [],
           "issues_count": 0,
           "legacy_work_hash_bound": false,
-          "measure_targets_sha256": "980d0dcb627e530d2a8e1f0ba231ab77a713517aaac26370703ec34eb0889ef4",
+          "measure_targets_sha256": "734dbebc8d5be012efa11818a627092a52282b034c79afa3192238bf40157c8f",
           "median_seconds_per_bar": null,
           "pending_edits_count": 0,
           "printed_page": 31,
@@ -1539,7 +1539,7 @@
           "surface_index": 1,
           "system_target_hashes": {
             "1": "8bcd02aecf0953ee64bd806600da19c5fb205b6764c107c503edc74286c4ee49",
-            "2": "a62eb7e46af622cb2fc5bbe974eefd3d5beb622ca8ec54330a7765d2051f61a2",
+            "2": "dc6b2504874c4c085665d12cc961cb40a5390bdae210646f4cf842828430f8e0",
             "3": "7e14ccb9805a294b79f852f6eae350d9ae0e04230a5373d2660cffa7ac7bbb6f",
             "4": "2018585965be40a2089c162ac8547630b71a95b77f5915ee5ac95bfad90de0f9"
           },
@@ -1566,7 +1566,7 @@
           "issues": [],
           "issues_count": 0,
           "legacy_work_hash_bound": false,
-          "measure_targets_sha256": "6418be23c820f685cba84f98c449c0606b2a377f7184a8dbe2c249ef8ae24191",
+          "measure_targets_sha256": "58102cb6d6f70f7513ff0a9724b4ecc0ff6523c8b91b722c52f7053ce793876a",
           "median_seconds_per_bar": null,
           "pending_edits_count": 0,
           "printed_page": 32,
@@ -1583,7 +1583,7 @@
             "2": "2a66fbe8742440e370ff4b75a8a19a447c6c685854b74af1eee2db4899eb41d0",
             "3": "33d1fae4cd700fa2fe4441b4f31ad0640bddeca82f70f266f46293992a5f4e3b",
             "4": "4a210ffd71d2e45a60c76b5e91731ba8fc40428edbb6c1348b4cf62606bc17eb",
-            "5": "882162671d00a905cd1177cc58383dbe776b95f9bffcd85044862860c2aac39e"
+            "5": "7b2fd2b76a06a2c31e3c482634ba56c8d0f87ff0d5ef0dccefe153a5f06c2fcc"
           },
           "systems_graded": 0,
           "systems_passed": 0,
@@ -1986,14 +1986,14 @@
       "granularity": "none",
       "has_pending_edits": false,
       "has_stale_targets": false,
-      "header_text": "Human review status: ai-audited; acceptance unreviewed; granularity none; manual bars 0/41; systems 0/9; music_sha256=f420a6ba2e12.",
+      "header_text": "Human review status: ai-audited; acceptance unreviewed; granularity none; manual bars 0/41; systems 0/9; music_sha256=4a08e675605a.",
       "issues_count": 0,
       "key": "no16_ecce_quam_bonum",
       "legacy_work_hash_bound": false,
-      "measure_targets_sha256": "f7fc3f348e97b3f12b6ef848b31f64437ad81e928eb7b4d0eed9b129b19d701b",
+      "measure_targets_sha256": "e95ce25583c246e4aa98feae15815335940bdd9c2ab6b5021c2ea8759ec70d27",
       "median_seconds_per_bar": null,
-      "mei_sha256": "0992e8c883f8b3a33e0ea840039a3a7f9765440c4605c692c5b3d6aeaec9cdfd",
-      "music_sha256": "f420a6ba2e123417c33035f6378f04525603ded0d4cbdb487df1aac851465869",
+      "mei_sha256": "32659c6ed315d3ca406eff31a98ad8aec84fc65642044ad938a37ec1015423e6",
+      "music_sha256": "4a08e675605a9ff9b8acc21319702c9e1456e13df1b3bfcb02cd9a5474a022b5",
       "pages": [
         {
           "acceptance_state": "unreviewed",
@@ -2092,7 +2092,7 @@
           "issues": [],
           "issues_count": 0,
           "legacy_work_hash_bound": false,
-          "measure_targets_sha256": "fc47809e2a569f8bb8c2060706a88032bdc9ad3a4e5dd593e04d3ec542633faf",
+          "measure_targets_sha256": "8f183dd9bd75efe4efaf0ea45876335f276d5967a381abca58deb4035aaf54fa",
           "median_seconds_per_bar": null,
           "pending_edits_count": 0,
           "printed_page": 42,
@@ -2105,8 +2105,8 @@
           "surface_id": "surface_7d5f0635bc6d",
           "surface_index": 3,
           "system_target_hashes": {
-            "1": "f57e088aa3bf23d7bb8ea84d371cd9f4bfda862fc271bf1df53fdf774b8b50b0",
-            "2": "c15c95e5d74687ca3f5d7012c1a160f24e9941ce3b2baba77f30ae1daed73e7a"
+            "1": "483353354f917854d257da4f5c43c8812ca89f235aa3ee05f2777f1508597423",
+            "2": "7a1306245321e73667eea03f22b827b86d1851163ab670a034e1b072700cfd8b"
           },
           "systems_graded": 0,
           "systems_passed": 0,
@@ -2143,14 +2143,14 @@
       "granularity": "none",
       "has_pending_edits": false,
       "has_stale_targets": false,
-      "header_text": "Human review status: ai-audited; acceptance unreviewed; granularity none; manual bars 0/73; systems 0/10; music_sha256=1fcfbff44bf3.",
+      "header_text": "Human review status: ai-audited; acceptance unreviewed; granularity none; manual bars 0/73; systems 0/10; music_sha256=6612e11a4747.",
       "issues_count": 0,
       "key": "no17_nisi_dominus_aedificaverit",
       "legacy_work_hash_bound": false,
-      "measure_targets_sha256": "17e704049a718cc0ad27fd596dc2b72af2277b411535065e1367390e9841b75d",
+      "measure_targets_sha256": "d4fb48ff0d5e84cfdcbba08d1e44d4af5217e37a44c64ba8956f9ac687ee0835",
       "median_seconds_per_bar": null,
-      "mei_sha256": "9349850571d13279afb022d135b3aeca84ecffc195c82829d4f8acb6c86fe713",
-      "music_sha256": "1fcfbff44bf39eb1a305f0130fe45fa9384b9a22114973711a6ccba86bae1050",
+      "mei_sha256": "4802425bb19fffca0fff97e7429372582d19addb77d2368560deac1478517af0",
+      "music_sha256": "6612e11a4747cd788076f14e132c4bbb9adf70faa437d54bbbb31fa79be37211",
       "pages": [
         {
           "acceptance_state": "unreviewed",
@@ -2247,7 +2247,7 @@
           "issues": [],
           "issues_count": 0,
           "legacy_work_hash_bound": false,
-          "measure_targets_sha256": "67d012a5f0bd73820788af284f127d13f047e9fdb08fdca9778825529703c8db",
+          "measure_targets_sha256": "5df5b0596ed37797d3838aee70d133a43ac673f00ee4b12c44bdb993ce2d38a5",
           "median_seconds_per_bar": null,
           "pending_edits_count": 0,
           "printed_page": 44,
@@ -2260,7 +2260,7 @@
           "surface_id": "surface_5481adc9112f",
           "surface_index": 3,
           "system_target_hashes": {
-            "1": "88f514ec30a269545d151f7b8423892c9858777e5fdd18c6b91271ee32b430b9",
+            "1": "30fbd3318df143c4b9d14951b1f3e70c21c747ea08dab48deced52bede2a80ab",
             "2": "049408fe046ecb2e8a62f505b73523fcea9cafe395d7337c6adbfdb7d4db9b42",
             "3": "cdce5da69cf659b4a62042d6eab9ee27e8dc1bc335cc5f379f97654947e10b26",
             "4": "1fca9ba6d094999597f97f4aabda1125e8be6a8a95362654df49613216aed69e"

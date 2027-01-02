@@ -28,7 +28,7 @@
          </editionStmt>
          <pubStmt>
             <publisher>CAMAT Corpus Editions</publisher>
-            <date isodate="2026-12-31">2026-12-31</date>
+            <date isodate="2027-01-02">2027-01-02</date>
             <identifier type="URI">https://github.com/egorpol/DdT_1_vol_2/blob/main/02_hassler_cantiones_sacrae_final/no12_inter_natos_mulierum_corr.mei</identifier>
             <availability>
                <useRestrict>MEI data released under <ref target="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</ref>.</useRestrict>
@@ -90,7 +90,7 @@
                <p>Initialized header from DdT 1 vol. 2 template.</p>
             </changeDesc>
          </change>
-         <change isodate="2026-12-31" resp="#resp.ai_loop">
+         <change isodate="2027-01-02" resp="#resp.ai_loop">
             <changeDesc>
                <p>Assembled DdT II No. 12 (pp. 29–30, BSB images 00049–00050) from Stage 2 closed-loop vision repair and Stage 3 independent visual audit.</p>
             </changeDesc>
@@ -884,7 +884,7 @@
                                  <syl xml:id="cuq3fca_s1_l1_n2_v1_s1" wordpos="t">sta,</syl>
                               </verse>
                            </note>
-                           <note xml:id="cuq3fca_s1_l1_n3" dur="2" oct="5" pname="d">
+                           <note xml:id="cuq3fca_s1_l1_n3" dur="2" oct="5" pname="c">
                               <verse n="1" xml:id="cuq3fca_s1_l1_n3_v1">
                                  <syl xml:id="cuq3fca_s1_l1_n3_v1_s1" wordpos="i" con="d">Ba</syl>
                               </verse>
@@ -2087,7 +2087,7 @@
                   <measure xml:id="l3e18f7" n="31" facs="#zone_06bfeedb1f8340238e">
                      <staff xml:id="l3e18f7_s1_st1" n="1">
                         <layer xml:id="l3e18f7_s1_l1_ly1" n="1">
-                           <note xml:id="l3e18f7_s1_l1_n1" dur="4" oct="5" pname="d"/>
+                           <note xml:id="l3e18f7_s1_l1_n1" dur="4" oct="5" pname="c"/>
                            <note xml:id="l3e18f7_s1_l1_n2" dur="4" oct="4" pname="b"/>
                            <note xml:id="l3e18f7_s1_l1_n3" dur="1" oct="5" pname="c"/>
                            <note xml:id="l3e18f7_s1_l1_n4" dur="2" oct="4" pname="b">
@@ -2302,7 +2302,7 @@
                      </staff>
                      <staff xml:id="f4xw1c_s3_st1" n="3">
                         <layer xml:id="f4xw1c_s3_l1_ly1" n="1">
-                           <note xml:id="f4xw1c_s3_l1_n1" dur="4" oct="4" pname="d"/>
+                           <note xml:id="f4xw1c_s3_l1_n1" dur="4" oct="4" pname="c"/>
                            <note xml:id="f4xw1c_s3_l1_n2" dur="4" oct="3" pname="b"/>
                            <note xml:id="f4xw1c_s3_l1_n3" dur="1" oct="4" pname="c"/>
                            <note xml:id="f4xw1c_s3_l1_n4" dur="2" oct="3" pname="a">

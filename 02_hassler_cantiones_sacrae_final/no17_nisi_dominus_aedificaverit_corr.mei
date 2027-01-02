@@ -28,7 +28,7 @@
          </editionStmt>
          <pubStmt>
             <publisher>CAMAT Corpus Editions</publisher>
-            <date isodate="2027-01-01">2027-01-01</date>
+            <date isodate="2027-01-02">2027-01-02</date>
             <identifier type="URI">https://github.com/egorpol/DdT_1_vol_2/blob/main/02_hassler_cantiones_sacrae_final/no17_nisi_dominus_aedificaverit_corr.mei</identifier>
             <availability>
                <useRestrict>MEI data released under <ref target="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</ref>.</useRestrict>
@@ -90,7 +90,7 @@
                <p>Initialized header from DdT 1 vol. 2 template.</p>
             </changeDesc>
          </change>
-         <change isodate="2027-01-01" resp="#resp.ai_loop">
+         <change isodate="2027-01-02" resp="#resp.ai_loop">
             <changeDesc>
                <p>Assembled DdT II No. 17 (pp. 42–45, BSB images 00062–00065) from Stage 2 closed-loop vision repair and Stage 3 independent visual audit.</p>
             </changeDesc>
@@ -2776,7 +2776,7 @@
                                  <syl xml:id="iziixer_s3_l1_n1_v1_s1" wordpos="i" con="d">ci</syl>
                               </verse>
                            </note>
-                           <note xml:id="iziixer_s3_l1_n2" dur="2" oct="4" pname="c">
+                           <note xml:id="iziixer_s3_l1_n2" dur="2" oct="3" pname="b">
                               <verse n="1" xml:id="iziixer_s3_l1_n2_v1">
                                  <syl xml:id="iziixer_s3_l1_n2_v1_s1" wordpos="m" con="d">vi</syl>
                               </verse>

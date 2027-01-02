@@ -45,6 +45,13 @@ _STRAY_CONTROL_TAGS = (
 )
 _SYSTEM_HEADING_RE = re.compile(r"^## System (\d+)\b([^\n]*)$", re.M)
 _MEASURE_HEADING_RE = re.compile(r"^### m\.([^\s(]+)\s*\(`([^`]+)`[^\n]*$", re.M)
+_VALID_POSITION_DECISION_STATUSES = frozenset({
+    "keep",
+    "corrected",
+    "verified_print",
+    "editorial_exception",
+    "dismissed_false_alarm",
+})
 
 
 class AgentTimeoutError(RuntimeError):
@@ -561,6 +568,186 @@ def apply_stage3_editor_decisions(patch_plan: dict[str, Any], *, stage3_dir: Pat
     return effective
 
 
+def _unit_id_from_hold_record(rec: dict[str, Any]) -> str:
+    explicit = str(rec.get("unit_id") or "").strip()
+    if explicit:
+        return explicit
+    stem = Path(str(rec.get("mei_in") or "")).stem
+    return stem.removesuffix("_stage2").removesuffix("_stage3")
+
+
+def _load_position_decisions_stdlib(decisions_path: Path | None) -> dict[tuple[str, str], dict[str, Any]]:
+    if decisions_path is None or not Path(decisions_path).is_file():
+        return {}
+    raw = json.loads(Path(decisions_path).read_text(encoding="utf-8"))
+    items = raw.get("decisions", []) if isinstance(raw, dict) else (raw if isinstance(raw, list) else [])
+    out: dict[tuple[str, str], dict[str, Any]] = {}
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        status = str(item.get("decision") or item.get("status") or "").strip().lower()
+        mid = str(item.get("measure_id") or "").strip()
+        if not mid or status not in _VALID_POSITION_DECISION_STATUSES:
+            continue
+        unit = str(item.get("unit_id") or item.get("stem") or "*").strip() or "*"
+        out[(unit, mid)] = item
+    return out
+
+
+def unresolved_position_holds(
+    stage3_dir: Path,
+    *,
+    unit_ids: list[str] | set[str] | None = None,
+    decisions_path: Path | None = None,
+) -> list[dict[str, Any]]:
+    """Return position_holds.json entries lacking a valid resolution in position_decisions.json."""
+    stage3_dir = Path(stage3_dir)
+    holds_file = stage3_dir / "position_holds.json"
+    if not holds_file.is_file():
+        return []
+    dec_path = decisions_path if decisions_path is not None else (stage3_dir / "position_decisions.json")
+    decisions = _load_position_decisions_stdlib(dec_path if dec_path.is_file() else None)
+    allowed = set(unit_ids) if unit_ids is not None else None
+    raw = json.loads(holds_file.read_text(encoding="utf-8"))
+    holds = raw.get("holds", []) if isinstance(raw, dict) else (raw if isinstance(raw, list) else [])
+    unresolved: list[dict[str, Any]] = []
+    for rec in holds:
+        if not isinstance(rec, dict):
+            continue
+        mid = str(rec.get("measure_id") or "").strip()
+        if not mid:
+            continue
+        unit = _unit_id_from_hold_record(rec)
+        if allowed is not None and unit and unit not in allowed:
+            continue
+        if (unit, mid) in decisions or ("*", mid) in decisions:
+            continue
+        unresolved.append({
+            "unit_id": unit,
+            "measure_id": mid,
+            "measure_n": str(rec.get("measure_n") or ""),
+            "source": rec.get("source"),
+            "reason": rec.get("reason"),
+            "source_file": str(holds_file),
+        })
+    return unresolved
+
+
+def _resolve_position_gate_inputs(
+    *,
+    root: Path,
+    uid: str,
+    stage0_dir: Path | None,
+    stage2_dir: Path,
+) -> tuple[Path | None, Path | None, str | None]:
+    """Resolve (scan_path, stage0_manifest_path, error_reason) for Stage 3b optical gating."""
+    manifest_path = (
+        (Path(stage0_dir) / "stage0_manifest.json")
+        if stage0_dir is not None
+        else (Path(stage2_dir).parent / "stage0" / "stage0_manifest.json")
+    )
+    if not manifest_path.is_file():
+        return None, None, f"missing stage0_manifest.json at {manifest_path}"
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return None, manifest_path, f"cannot parse {manifest_path}: {exc}"
+    pages = manifest.get("pages") if isinstance(manifest, dict) else None
+    if not isinstance(pages, list):
+        return None, manifest_path, f"malformed stage0_manifest.json at {manifest_path}"
+    rec = next((p for p in pages if isinstance(p, dict) and p.get("unit_id") == uid), None)
+    if rec is None:
+        rec = next((p for p in pages if isinstance(p, dict) and p.get("bsb_stem") == uid), None)
+    if rec is None:
+        return None, manifest_path, f"unit {uid!r} not found in {manifest_path}"
+    bsb_stem = str(rec.get("bsb_stem") or uid)
+    scan_path = load_edition_config(root).img_path(root, bsb_stem)
+    if not scan_path.is_file():
+        return None, manifest_path, f"missing scan image {scan_path} for {uid}"
+    return scan_path, manifest_path, None
+
+
+def _ledger_entry_matches_stage3b_plan(
+    entry: dict[str, Any],
+    ops_list: list[dict[str, Any]],
+) -> bool:
+    if entry.get("stage") != "stage3b_adjudication":
+        return False
+    ev = entry.get("evidence") if isinstance(entry.get("evidence"), dict) else {}
+    val = entry.get("validation_result") if isinstance(entry.get("validation_result"), dict) else {}
+    if "planned_ops_sha256" in ev:
+        return ev.get("planned_ops_sha256") == sha256_json(ops_list)
+    # Legacy entries written before planned_ops_sha256: require exact op list and no hold ambiguity.
+    return list(entry.get("ops") or []) == ops_list and val.get("position_decision") not in {"hold", "partial_hold"}
+
+
+def _all_sidecar_hold_measure_ids(stage3_dir: Path, *, uid: str) -> set[str]:
+    holds_file = Path(stage3_dir) / "position_holds.json"
+    if not holds_file.is_file():
+        return set()
+    raw = json.loads(holds_file.read_text(encoding="utf-8"))
+    holds = raw.get("holds", []) if isinstance(raw, dict) else (raw if isinstance(raw, list) else [])
+    out: set[str] = set()
+    for rec in holds:
+        if isinstance(rec, dict) and _unit_id_from_hold_record(rec) == uid:
+            mid = str(rec.get("measure_id") or "").strip()
+            if mid:
+                out.add(mid)
+    return out
+
+
+def _unresolved_ledger_holds_for_unit(
+    entries: list[dict[str, Any]],
+    *,
+    uid: str,
+    stage3_dir: Path,
+    ledger_path: Path,
+    existing_sidecar_holds: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Recover unresolved holds from committed ledger entries even if position_holds.json is missing."""
+    dec_path = Path(stage3_dir) / "position_decisions.json"
+    decisions = _load_position_decisions_stdlib(dec_path if dec_path.is_file() else None)
+    seen_mids = {str(h.get("measure_id") or "") for h in existing_sidecar_holds}
+    all_sidecar_mids = _all_sidecar_hold_measure_ids(stage3_dir, uid=uid)
+    extra: list[dict[str, Any]] = []
+    for entry in entries:
+        val = entry.get("validation_result")
+        if not isinstance(val, dict):
+            continue
+        pos_decision = val.get("position_decision")
+        if pos_decision not in {"hold", "partial_hold"}:
+            continue
+        ledger_held = val.get("held_measure_ids")
+        if isinstance(ledger_held, list) and ledger_held:
+            for raw_mid in ledger_held:
+                mid = str(raw_mid or "").strip()
+                if not mid or mid in seen_mids:
+                    continue
+                if (uid, mid) in decisions or ("*", mid) in decisions:
+                    continue
+                seen_mids.add(mid)
+                extra.append({
+                    "unit_id": uid,
+                    "measure_id": mid,
+                    "measure_n": "",
+                    "source": str(entry.get("stage") or "stage3b_adjudication"),
+                    "reason": "committed_ledger_hold_missing_sidecar",
+                    "source_file": str(ledger_path),
+                })
+        elif not all_sidecar_mids:
+            raise RuntimeError(
+                f"{uid}: prior held ledger entry ({entry.get('entry_id')}) lacks held_measure_ids "
+                f"and position_holds.json sidecar is missing; refusing to resume"
+            )
+    return extra
+
+
+def _entry_is_optically_gated(entry: dict[str, Any]) -> bool:
+    val = entry.get("validation_result") if isinstance(entry.get("validation_result"), dict) else {}
+    ev = entry.get("evidence") if isinstance(entry.get("evidence"), dict) else {}
+    return val.get("position_decision") in {"accept", "hold", "partial_hold"} and ev.get("position_gate_enabled") is not False
+
+
 def initialize_and_apply_stage3_units(
     *,
     root: Path,
@@ -570,6 +757,8 @@ def initialize_and_apply_stage3_units(
     stage2_dir: Path,
     stage3_dir: Path,
     patch_plan: dict[str, Any],
+    stage0_dir: Path | None = None,
+    position_gate: bool | None = None,
     author: str = "stage3b_adjudicate_findings",
     model_revision: str | None = None,
     allow_overwrite_divergent: bool = False,
@@ -592,6 +781,7 @@ def initialize_and_apply_stage3_units(
     ops_by_unit = patch_plan.get("ops_by_unit") or {}
     per_unit_ops_files = patch_plan.get("per_unit_ops_files") or {}
     unit_outcomes: dict[str, dict[str, Any]] = {}
+    extra_unresolved_holds: list[dict[str, Any]] = []
 
     for uid in unit_ids:
         stage2_mei = stage2_dir / f"{uid}_stage2.mei"
@@ -612,6 +802,21 @@ def initialize_and_apply_stage3_units(
             except (OSError, ValueError, TypeError) as exc:
                 raise RuntimeError(f"{uid}: ops file {ops_path} differs from the Stage 3 patch plan") from exc
 
+        use_position_gate = False
+        scan_path: Path | None = None
+        manifest_path: Path | None = None
+        if ops_list and position_gate is not False:
+            scan_path, manifest_path, gate_err = _resolve_position_gate_inputs(
+                root=root, uid=uid, stage0_dir=stage0_dir, stage2_dir=stage2_dir,
+            )
+            if gate_err is not None:
+                if position_gate is True:
+                    raise RuntimeError(
+                        f"{uid}: --position-gate required for stage3b_adjudication, but {gate_err}"
+                    )
+            else:
+                use_position_gate = True
+
         if prior:
             if not stage3_mei.is_file():
                 raise RuntimeError(f"Ledger has entries for {uid}, but {stage3_mei} is missing")
@@ -621,19 +826,46 @@ def initialize_and_apply_stage3_units(
                     f"{uid}: live Stage 3 MEI hash {live_sha[:12]} disagrees with ledger head "
                     f"{prior[-1]['output_sha256'][:12]}"
                 )
-            if ops_list:
-                already_recorded = any(
-                    e.get("stage") == "stage3b_adjudication" and e.get("ops") == ops_list
-                    for e in prior
+            if prior[0].get("expected_input_sha256") != stage2_sha:
+                raise RuntimeError(
+                    f"{uid}: ledger base input hash differs from current Stage 2 MEI "
+                    f"({stage2_sha[:12]}); refusing to resume"
                 )
-                if not already_recorded:
+            stage3b_entries = [e for e in prior if e.get("stage") == "stage3b_adjudication"]
+            if ops_list:
+                matched = next((e for e in stage3b_entries if _ledger_entry_matches_stage3b_plan(e, ops_list)), None)
+                if matched is None:
                     raise RuntimeError(
                         f"{uid}: ledger already has {len(prior)} entry(ies) without matching "
                         f"stage3b_adjudication ops; refusing to double-apply"
                     )
+                if position_gate is True and not _entry_is_optically_gated(matched):
+                    raise RuntimeError(
+                        f"{uid}: prior stage3b_adjudication ledger entry was not optically gated; "
+                        "refusing to resume with position_gate=True"
+                    )
+            elif stage3b_entries:
+                if any(not _ledger_entry_matches_stage3b_plan(e, []) for e in stage3b_entries):
+                    raise RuntimeError(
+                        f"{uid}: ledger already has stage3b_adjudication entry(ies) that do not match "
+                        "the empty Stage 3b plan; refusing to resume"
+                    )
+            unit_holds = unresolved_position_holds(stage3_dir, unit_ids=[uid])
+            ledger_only_holds = _unresolved_ledger_holds_for_unit(
+                prior,
+                uid=uid,
+                stage3_dir=stage3_dir,
+                ledger_path=ledger_path,
+                existing_sidecar_holds=unit_holds,
+            )
+            if ledger_only_holds:
+                unit_holds = [*unit_holds, *ledger_only_holds]
+                extra_unresolved_holds.extend(ledger_only_holds)
             unit_outcomes[uid] = {
                 "status": "resumed",
                 "ops_applied": 0,
+                "ops_held": len(unit_holds),
+                "held_measure_ids": [h["measure_id"] for h in unit_holds],
                 "ledger_entries": len(prior),
                 "stage3_mei": str(stage3_mei),
                 "sha256": live_sha,
@@ -650,6 +882,8 @@ def initialize_and_apply_stage3_units(
             unit_outcomes[uid] = {
                 "status": "copied_clean",
                 "ops_applied": 0,
+                "ops_held": 0,
+                "held_measure_ids": [],
                 "ledger_entries": 0,
                 "stage3_mei": str(stage3_mei),
                 "sha256": stage2_sha,
@@ -659,6 +893,12 @@ def initialize_and_apply_stage3_units(
         if not ops_path.is_file():
             atomic_write_json(ops_path, ops_list)
 
+        evidence_path = stage3_dir / f".stage3b_evidence_{uid}_{os.getpid()}.json"
+        atomic_write_json(evidence_path, {
+            "planned_ops_sha256": sha256_json(ops_list),
+            "planned_ops_count": len(ops_list),
+            "position_gate_enabled": use_position_gate,
+        })
         cmd = [
             str(python_bin),
             str(root / "scripts" / "apply_system_edits.py"),
@@ -671,30 +911,80 @@ def initialize_and_apply_stage3_units(
             "--stage", "stage3b_adjudication",
             "--classification", "confirmed",
             "--author", author,
+            "--evidence-json", str(evidence_path),
         ]
+        if use_position_gate and scan_path is not None and manifest_path is not None:
+            cmd.extend([
+                "--position-gate",
+                "--scan", str(scan_path),
+                "--zones", str(manifest_path),
+                "--unit", uid,
+                "--holds-out", str(stage3_dir / "position_holds.json"),
+                "--position-source", "stage3b_adjudication",
+            ])
         if model_revision is not None:
             cmd.extend(["--model-revision", str(model_revision)])
         env = dict(os.environ)
         env["LC_NUMERIC"] = "C"
         env.setdefault("MPLCONFIGDIR", str(root / ".venv" / ".mplconfig"))
-        proc = subprocess.run(cmd, cwd=str(root), capture_output=True, text=True, env=env)
+        try:
+            proc = subprocess.run(cmd, cwd=str(root), capture_output=True, text=True, env=env)
+        finally:
+            if evidence_path.is_file():
+                evidence_path.unlink()
+        stdout = getattr(proc, "stdout", None) or ""
+        stderr = getattr(proc, "stderr", None) or ""
         if proc.returncode != 0:
             raise RuntimeError(
                 f"apply_system_edits.py failed for {uid} (rc={proc.returncode}):\n"
-                f"STDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
+                f"STDOUT:\n{stdout}\nSTDERR:\n{stderr}"
             )
+        report: dict[str, Any] = {}
+        if stdout.strip():
+            try:
+                parsed = json.loads(stdout)
+                if isinstance(parsed, dict):
+                    report = parsed
+            except ValueError:
+                report = {}
+        applied_count = int(report.get("ops_applied", len(ops_list)))
+        pos_gate = report.get("position_gate") if isinstance(report.get("position_gate"), dict) else None
+        held_count = int(pos_gate.get("held_ops_count") or 0) if pos_gate else 0
+        held_mids = list(pos_gate.get("held_measure_ids") or []) if pos_gate else []
+        pos_decision = pos_gate.get("decision") if pos_gate else None
+        status = (
+            "held" if (held_count > 0 and applied_count == 0)
+            else "partial_hold" if held_count > 0
+            else "applied"
+        )
         unit_outcomes[uid] = {
-            "status": "applied",
-            "ops_applied": len(ops_list),
+            "status": status,
+            "ops_planned": len(ops_list),
+            "ops_applied": applied_count,
+            "ops_held": held_count,
+            "held_measure_ids": held_mids,
+            "position_gate_enabled": use_position_gate,
+            "position_decision": pos_decision,
             "ledger_entries": 1,
             "stage3_mei": str(stage3_mei),
             "sha256": sha256_file(stage3_mei),
         }
 
+    unresolved_holds = unresolved_position_holds(stage3_dir, unit_ids=unit_ids)
+    if extra_unresolved_holds:
+        seen_keys = {(h["unit_id"], h["measure_id"]) for h in unresolved_holds}
+        for hold in extra_unresolved_holds:
+            key = (hold["unit_id"], hold["measure_id"])
+            if key not in seen_keys:
+                seen_keys.add(key)
+                unresolved_holds.append(hold)
     return {
         "ledger_path": str(ledger_path) if ledger_path.is_file() else None,
+        "holds_path": str(stage3_dir / "position_holds.json") if (stage3_dir / "position_holds.json").is_file() else None,
         "units": unit_outcomes,
         "total_ops_applied": sum(u["ops_applied"] for u in unit_outcomes.values()),
+        "total_ops_held": sum(int(u.get("ops_held") or 0) for u in unit_outcomes.values()),
+        "unresolved_position_holds": unresolved_holds,
     }
 
 
@@ -997,10 +1287,13 @@ def scan_stage3_hygiene(
                 "flagged_measure_ids": list(data.get("flagged_measure_ids") or []),
             }
 
+    unresolved_holds = unresolved_position_holds(stage3_dir, unit_ids=unit_ids)
     return {
         "stray_controls_total": sum(len(v) for v in stray_controls.values()),
         "stray_controls_by_unit": stray_controls,
         "slur_counts_by_unit": slur_counts,
         "position_flags_total": sum(v["flagged_measure_count"] for v in position_flags.values()),
         "position_flags_by_unit": position_flags,
+        "position_holds_unresolved_total": len(unresolved_holds),
+        "position_holds_unresolved": unresolved_holds,
     }

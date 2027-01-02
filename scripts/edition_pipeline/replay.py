@@ -134,6 +134,7 @@ def apply_and_record_ledger_ops(
                     "validation": validation_result,
                     "patch_options": {"strip_ppq": strip_ppq, "regen_accid_ges": regen_accid_ges},
                     "position_decision": position.get("decision"),
+                    **({"held_measure_ids": sorted(held)} if held else {}),
                 },
                 "supersedes": [] if supersedes is None else supersedes,
             }, replace_output=replace_output)

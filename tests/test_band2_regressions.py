@@ -372,12 +372,17 @@ def _band2_scan(number):
     return CORPUS / "img" / f"bsb00023111_{number:05d}.jpg"
 
 
-def _band2_optical_page(work, number, surface):
+def _band2_holdout_scan(number):
+    assert 47 <= number <= 66
+    return CORPUS / "img" / f"bsb00023111_{number:05d}.jpg"
+
+
+def _band2_optical_page(work, number, surface, *, scan_fn=_band2_scan):
     from ai_editorial_loop import notehead_geometry as ng
 
-    scan = _band2_scan(number)
+    scan = scan_fn(number)
     if not scan.is_file():
-        pytest.skip(f"Local Band 2 tuning scan {scan.name} is absent")
+        pytest.skip(f"Local Band 2 scan {scan.name} is absent")
     mei = CORPUS.parent / "02_hassler_cantiones_sacrae_final" / f"{work}_corr.mei"
     root = ET.parse(mei).getroot()
     graphic = root.findall(f".//{MEI}facsimile/{MEI}surface/{MEI}graphic")[surface - 1]
@@ -536,6 +541,472 @@ def test_band2_real_punctus_and_planted_following_pitch_edit(work, number, surfa
         changed = ng.score_notes(after, page, measure_ids={mid}).by_measure_id[mid]
         assert next(note for note in changed.notes if note.note_id == following.note_id).flagged
         assert ng.judge_edit(root, after, page, measure_ids={mid}).decision == "hold"
+
+
+@pytest.mark.parametrize("work,number,surface,controls", [
+    ("no11_ego_sum_resurrectio", 47, 1, (
+        ("11", 2, (("b8sto8q_s2_l1_n1", "g", "3"),), "b8sto8q_s2_l1_n1"),
+    )),
+    ("no11_ego_sum_resurrectio", 48, 2, (
+        ("36", 4, (("c1s1t6jo_s4_l1_n6", "d", "3"),), "c1s1t6jo_s4_l1_n6"),
+    )),
+    ("no12_inter_natos_mulierum", 49, 1, (
+        ("13", 1, (("cuq3fca_s1_l1_n3", "d", "5"),), "cuq3fca_s1_l1_n3"),
+    )),
+    ("no12_inter_natos_mulierum", 50, 2, (
+        ("31", 1, (("l3e18f7_s1_l1_n1", "d", "5"),), "l3e18f7_s1_l1_n1"),
+        ("34", 3, (("f4xw1c_s3_l1_n1", "d", "4"),), "f4xw1c_s3_l1_n1"),
+    )),
+    ("no13_quia_vidisti_me_thoma", 51, 1, (
+        ("8", 1, (("c1gi8g93_s1_l1_n1", "d", "5"),), "c1gi8g93_s1_l1_n1"),
+        ("13", 4, (("z19rexph_s4_l1_n3", "e", "3"),), "z19rexph_s4_l1_n3"),
+    )),
+    ("no16_ecce_quam_bonum", 62, 3, (
+        ("33", 1, (("ofv43d6_s1_l1_n6", "d", "5"),), "ofv43d6_s1_l1_n6"),
+        ("40", 5, (("x38yhvj_s5_l1_n4", "f", "2"), ("x38yhvj_s5_l1_n5", "a", "2")), "x38yhvj_s5_l1_n4"),
+    )),
+    ("no17_nisi_dominus_aedificaverit", 64, 3, (
+        ("36", 3, (("iziixer_s3_l1_n2", "c", "4"),), "iziixer_s3_l1_n2"),
+    )),
+])
+def test_band2_holdout_a3_pitch_repairs_remain_flagged(work, number, surface, controls):
+    import copy
+
+    from ai_editorial_loop import notehead_geometry as ng
+
+    root, page, result = _band2_optical_page(work, number, surface, scan_fn=_band2_holdout_scan)
+    by_number = {m.measure_n: m for m in result.measures}
+    for bar, staff, planted_edits, expected_flagged_id in controls:
+        measure = by_number[bar]
+        mid = measure.measure_id
+        assert not measure.flagged, f"{work} m.{bar} should be clean after A3 holdout pitch repair"
+        assert all(not n.flagged for n in measure.notes if n.staff_n == staff)
+        regressed = copy.deepcopy(root)
+        for note_id, pname, octave in planted_edits:
+            node = regressed.find(f".//{MEI}note[@{ID}='{note_id}']")
+            assert node is not None, f"{work} m.{bar} missing {note_id}"
+            node.set("pname", pname)
+            node.set("oct", octave)
+        changed = ng.score_notes(regressed, page, measure_ids={mid}).by_measure_id[mid]
+        flagged_note = next(n for n in changed.notes if n.note_id == expected_flagged_id)
+        assert flagged_note.flagged, f"{work} m.{bar} failed to flag planted regression on {expected_flagged_id}"
+        assert ng.judge_edit(root, regressed, page, measure_ids={mid}).decision == "hold"
+
+
+def _make_optical_repo_fixture(tmp_path: Path):
+    """Build a self-contained Band 1 synthetic scan + MEI repo for optical gate tests."""
+    import json
+    from PIL import Image
+    from test_notehead_geometry import _make_synthetic_page
+
+    repo = tmp_path / "optical_repo"
+    repo.mkdir()
+    (repo / "scripts").symlink_to(CORPUS.parent / "scripts")
+    scan_png, zone_systems, mei_src, _ = _make_synthetic_page(tmp_path, tilt_px=1.0)
+    uid = "bsb00023110_00025"
+    img_dir = repo / "01_scheidt_tabulatura_nova_bsb00023110" / "img"
+    img_dir.mkdir(parents=True)
+    scan_jpg = img_dir / f"{uid}.jpg"
+    Image.open(scan_png).save(scan_jpg, quality=98)
+
+    mei_text = mei_src.read_text(encoding="utf-8").replace(scan_png.name, scan_jpg.name)
+    stage0_dir = repo / "validation" / "runs" / "w1" / "stage0"
+    stage2_dir = repo / "validation" / "runs" / "w1" / "stage2"
+    stage3_dir = repo / "validation" / "runs" / "w1" / "stage3"
+    for d in (stage0_dir, stage2_dir, stage3_dir):
+        d.mkdir(parents=True)
+    (stage0_dir / "stage0_manifest.json").write_text(
+        json.dumps({
+            "pages": [{
+                "unit_id": uid,
+                "bsb_stem": uid,
+                "bsb_image_number": 25,
+                "zone_systems": zone_systems,
+            }],
+        }, indent=2),
+        encoding="utf-8",
+    )
+    return repo, uid, stage0_dir, stage2_dir, stage3_dir, mei_text
+
+
+def test_initialize_apply_stage3_units_position_gate_holds_resumes_and_fails_closed(tmp_path):
+    import json
+    import sys
+
+    from ai_editorial_loop.process_work_common import initialize_and_apply_stage3_units, scan_stage3_hygiene
+    from edition_pipeline.replay import replay_unit_from_stage2
+
+    repo, uid, stage0_dir, stage2_dir, stage3_dir, clean_mei = _make_optical_repo_fixture(tmp_path)
+    # Plant a genuine Stage 2 error on m2 (n7 d3 -> f3) while m1 (n1 g4) is clean.
+    s2_root = ET.fromstring(clean_mei)
+    s2_root.find(f".//{MEI}note[@{ID}='n7']").set("pname", "f")
+    s2_mei = stage2_dir / f"{uid}_stage2.mei"
+    s2_mei.write_bytes(ET.tostring(s2_root, encoding="utf-8", xml_declaration=True))
+
+    bad_op = {"op": "set_pitch", "note_id": "n1", "pname": "e", "oct": 4}
+    good_op = {"op": "set_pitch", "note_id": "n7", "pname": "d", "oct": 3}
+    patch_plan = {"ops_by_unit": {uid: [bad_op, good_op]}, "per_unit_ops_files": {}}
+
+    out1 = initialize_and_apply_stage3_units(
+        root=repo,
+        python_bin=sys.executable,
+        work_key="w1",
+        unit_ids=[uid],
+        stage0_dir=stage0_dir,
+        stage2_dir=stage2_dir,
+        stage3_dir=stage3_dir,
+        patch_plan=patch_plan,
+        position_gate=True,
+    )
+    u_out = out1["units"][uid]
+    assert u_out["status"] == "partial_hold"
+    assert u_out["ops_planned"] == 2
+    assert u_out["ops_applied"] == 1
+    assert u_out["ops_held"] == 1
+    assert u_out["held_measure_ids"] == ["m1"]
+    assert u_out["position_gate_enabled"] is True
+    assert u_out["position_decision"] == "partial_hold"
+    assert out1["total_ops_applied"] == 1
+    assert out1["total_ops_held"] == 1
+    assert len(out1["unresolved_position_holds"]) == 1
+    assert out1["unresolved_position_holds"][0]["measure_id"] == "m1"
+
+    s3_mei = stage3_dir / f"{uid}_stage3.mei"
+    s3_root = ET.parse(s3_mei).getroot()
+    assert s3_root.find(f".//{MEI}note[@{ID}='n1']").get("pname") == "g"
+    assert s3_root.find(f".//{MEI}note[@{ID}='n7']").get("pname") == "d"
+
+    replay = replay_unit_from_stage2(
+        s2_mei, s3_mei, work_key="w1", unit_id=uid, ledger_path=stage3_dir / "editorial_ledger.jsonl",
+    )
+    assert replay["passed"] is True and replay["exact_stage3_bytes"] is True
+
+    # Resuming with the exact same patch plan must succeed idempotently despite partial_hold.
+    out2 = initialize_and_apply_stage3_units(
+        root=repo,
+        python_bin=sys.executable,
+        work_key="w1",
+        unit_ids=[uid],
+        stage0_dir=stage0_dir,
+        stage2_dir=stage2_dir,
+        stage3_dir=stage3_dir,
+        patch_plan=patch_plan,
+        position_gate=True,
+    )
+    assert out2["units"][uid]["status"] == "resumed"
+    assert len(out2["unresolved_position_holds"]) == 1
+    hygiene = scan_stage3_hygiene(unit_ids=[uid], stage2_dir=stage2_dir, stage3_dir=stage3_dir)
+    assert hygiene["position_holds_unresolved_total"] == 1
+
+    # Changing the patch plan (reordered, dropped held op, empty plan, or altered op) must fail closed on resume.
+    for altered_ops in (
+        [good_op],  # drops held bad_op
+        [good_op, bad_op],  # reordered ops
+        [],  # empty plan against non-empty prior stage3b entry
+        [{"op": "set_pitch", "note_id": "n1", "pname": "f", "oct": 4}, good_op],
+    ):
+        ops_file = stage3_dir / f"stage3_ops_{uid}.json"
+        if ops_file.is_file():
+            ops_file.unlink()
+        with pytest.raises(RuntimeError, match="refusing to (?:double-apply|resume)"):
+            initialize_and_apply_stage3_units(
+                root=repo,
+                python_bin=sys.executable,
+                work_key="w1",
+                unit_ids=[uid],
+                stage0_dir=stage0_dir,
+                stage2_dir=stage2_dir,
+                stage3_dir=stage3_dir,
+                patch_plan={"ops_by_unit": {uid: altered_ops}, "per_unit_ops_files": {}},
+                position_gate=True,
+            )
+
+    # Resuming with position_gate=True when gate inputs are missing must fail closed before returning.
+    with pytest.raises(RuntimeError, match="--position-gate required"):
+        initialize_and_apply_stage3_units(
+            root=repo,
+            python_bin=sys.executable,
+            work_key="w1",
+            unit_ids=[uid],
+            stage0_dir=tmp_path / "no_stage0",
+            stage2_dir=stage2_dir,
+            stage3_dir=stage3_dir,
+            patch_plan=patch_plan,
+            position_gate=True,
+        )
+
+    # Deleting position_holds.json sidecar must NOT drop a committed ledger hold on resume.
+    (stage3_dir / "position_holds.json").unlink()
+    out_missing_sidecar = initialize_and_apply_stage3_units(
+        root=repo,
+        python_bin=sys.executable,
+        work_key="w1",
+        unit_ids=[uid],
+        stage0_dir=stage0_dir,
+        stage2_dir=stage2_dir,
+        stage3_dir=stage3_dir,
+        patch_plan=patch_plan,
+        position_gate=True,
+    )
+    assert out_missing_sidecar["units"][uid]["status"] == "resumed"
+    assert [h["measure_id"] for h in out_missing_sidecar["unresolved_position_holds"]] == ["m1"]
+
+    # Recording a position decision clears unresolved_position_holds (even without sidecar).
+    (stage3_dir / "position_decisions.json").write_text(
+        json.dumps({"decisions": [{"unit_id": uid, "measure_id": "m1", "decision": "verified_print"}]}),
+        encoding="utf-8",
+    )
+    out3 = initialize_and_apply_stage3_units(
+        root=repo,
+        python_bin=sys.executable,
+        work_key="w1",
+        unit_ids=[uid],
+        stage0_dir=stage0_dir,
+        stage2_dir=stage2_dir,
+        stage3_dir=stage3_dir,
+        patch_plan=patch_plan,
+        position_gate=True,
+    )
+    assert out3["unresolved_position_holds"] == []
+
+    # Single-page Stage 3b optical gate must also hold unsupported set_clef edits.
+    clef_s3 = tmp_path / "clef_s3"
+    clef_plan = {
+        "ops_by_unit": {uid: [{"op": "set_clef", "staff_n": "1", "shape": "C", "line": 3}]},
+        "per_unit_ops_files": {},
+    }
+    clef_out = initialize_and_apply_stage3_units(
+        root=repo,
+        python_bin=sys.executable,
+        work_key="w1",
+        unit_ids=[uid],
+        stage0_dir=stage0_dir,
+        stage2_dir=stage2_dir,
+        stage3_dir=clef_s3,
+        patch_plan=clef_plan,
+        position_gate=True,
+    )
+    assert clef_out["units"][uid]["status"] == "held"
+    assert clef_out["units"][uid]["ops_applied"] == 0
+    assert set(clef_out["units"][uid]["held_measure_ids"]) == {"m1", "m2"}
+    assert len(clef_out["unresolved_position_holds"]) == 2
+
+    # Resuming an ungated prior ledger entry with position_gate=True must fail closed.
+    ungated_s3 = tmp_path / "ungated_s3"
+    ungated_plan = {"ops_by_unit": {uid: [good_op]}, "per_unit_ops_files": {}}
+    initialize_and_apply_stage3_units(
+        root=repo,
+        python_bin=sys.executable,
+        work_key="w1",
+        unit_ids=[uid],
+        stage0_dir=stage0_dir,
+        stage2_dir=stage2_dir,
+        stage3_dir=ungated_s3,
+        patch_plan=ungated_plan,
+        position_gate=False,
+    )
+    with pytest.raises(RuntimeError, match="not optically gated"):
+        initialize_and_apply_stage3_units(
+            root=repo,
+            python_bin=sys.executable,
+            work_key="w1",
+            unit_ids=[uid],
+            stage0_dir=stage0_dir,
+            stage2_dir=stage2_dir,
+            stage3_dir=ungated_s3,
+            patch_plan=ungated_plan,
+            position_gate=True,
+        )
+
+    # Explicit position_gate=True fails closed when stage0_manifest.json is missing.
+    missing_s3 = tmp_path / "missing_s3"
+    with pytest.raises(RuntimeError, match="--position-gate required"):
+        initialize_and_apply_stage3_units(
+            root=repo,
+            python_bin=sys.executable,
+            work_key="w1",
+            unit_ids=[uid],
+            stage0_dir=tmp_path / "no_stage0",
+            stage2_dir=stage2_dir,
+            stage3_dir=missing_s3,
+            patch_plan=patch_plan,
+            position_gate=True,
+        )
+
+
+def test_finalize_work_post_stage3_optical_gate_blocks_stage3_and_work_ops_regressions(tmp_path):
+    import json
+    from PIL import Image
+
+    from edition_pipeline.finalize import finalize_work
+
+    repo, uid, _stage0_dir, stage2_dir, stage3_dir, clean_mei = _make_optical_repo_fixture(tmp_path)
+    (stage2_dir / f"{uid}_stage2.mei").write_text(clean_mei, encoding="utf-8")
+    (stage2_dir / f"{uid}_position_flags.json").write_text(
+        json.dumps({"measures": [{"measure_id": "m1", "measure_n": "1", "flagged": False}]}),
+        encoding="utf-8",
+    )
+
+    # Corrupt Stage 3 MEI directly without any Stage 2 flag or position_holds.json.
+    regressed_root = ET.fromstring(clean_mei)
+    regressed_root.find(f".//{MEI}note[@{ID}='n1']").set("pname", "e")
+    s3_mei = stage3_dir / f"{uid}_stage3.mei"
+    s3_mei.write_bytes(ET.tostring(regressed_root, encoding="utf-8", xml_declaration=True))
+
+    spec = {
+        "work_key": "part1_99_test",
+        "work_id": "part1_99",
+        "label": "Test",
+        "title": "Test",
+        "catalogue": "SSWV 999",
+        "pages": [25],
+        "stage2_dir": str(stage2_dir),
+        "stage3_dir": str(stage3_dir),
+    }
+    common = dict(
+        root=repo,
+        skip_replay_gate=True,
+        skip_page_rest_fix=True,
+        skip_work_rest_fix=True,
+        skip_gate=True,
+        skip_manifests=True,
+        skip_reports=True,
+        skip_site=True,
+        update_review_status=False,
+        update_provenance=False,
+    )
+    dry = finalize_work(spec, dry_run=True, **common)
+    pg = dry["steps"]["position_gate"]
+    assert pg["passed"] is False
+    assert pg["unresolved_flag_count"] == 1
+    assert pg["post_stage3_optical"]["unresolved_count"] == 1
+    assert pg["unresolved_flags"][0]["measure_id"] == "m1"
+    assert pg["unresolved_flags"][0]["source"] == "post_stage3_optical"
+
+    with pytest.raises(RuntimeError, match="Position gate FAILED"):
+        finalize_work(spec, dry_run=False, **common)
+
+    # An earlier unbound 'corrected' or 'keep' decision must NOT authorize a new Stage 3 regression
+    # (whether Stage 2 flags exist or are missing).
+    dec_path = stage3_dir / "position_decisions.json"
+    dec_path.write_text(
+        json.dumps({"decisions": [{"unit_id": uid, "measure_id": "m1", "decision": "corrected"}]}),
+        encoding="utf-8",
+    )
+    dry_stale = finalize_work(spec, dry_run=True, **common)
+    assert dry_stale["steps"]["position_gate"]["passed"] is False
+    assert dry_stale["steps"]["position_gate"]["unresolved_flags"][0]["stale_decision"] is True
+
+    flags_file = stage2_dir / f"{uid}_position_flags.json"
+    flags_backup = flags_file.read_text(encoding="utf-8")
+    flags_file.unlink()
+    dec_path.write_text(
+        json.dumps({"decisions": [{"unit_id": uid, "measure_id": "m1", "decision": "keep"}]}),
+        encoding="utf-8",
+    )
+    dry_unbound_keep = finalize_work(spec, dry_run=True, **common)
+    assert dry_unbound_keep["steps"]["position_gate"]["passed"] is False
+    assert dry_unbound_keep["steps"]["position_gate"]["unresolved_flags"][0]["stale_decision"] is True
+    flags_file.write_text(flags_backup, encoding="utf-8")
+
+    # skip_assemble=True mode runs post-Stage-3 optical verification on out_mei and catches unowned measures.
+    out_mei = repo / "01_scheidt_tabulatura_nova_final" / "part1_99_test_corr.mei"
+    out_mei.parent.mkdir(parents=True, exist_ok=True)
+    out_mei.write_bytes(s3_mei.read_bytes())
+    dry_skip_asm = finalize_work(spec, dry_run=True, skip_assemble=True, **common)
+    assert dry_skip_asm["steps"]["position_gate"]["passed"] is False
+    assert dry_skip_asm["steps"]["position_gate"]["unresolved_flags"][0]["measure_id"] == "m1"
+
+    unowned_root = ET.fromstring(clean_mei)
+    # Remove <pb> and strip @facs from m2 so m2 has no surface owner while m1 owns surf1.
+    for pb in list(unowned_root.iter(f"{MEI}pb")):
+        for parent in unowned_root.iter():
+            if pb in list(parent):
+                parent.remove(pb)
+                break
+    unowned_root.find(f".//{MEI}measure[@{ID}='m2']").attrib.pop("facs", None)
+    out_mei.write_bytes(ET.tostring(unowned_root, encoding="utf-8", xml_declaration=True))
+    dry_unowned = finalize_work(spec, dry_run=True, skip_assemble=True, **common)
+    assert dry_unowned["steps"]["position_gate"]["passed"] is False
+    assert "m2" in dry_unowned["steps"]["position_gate"]["post_stage3_optical"]["unscored_measure_ids"]
+
+    # Restore clean Stage 3 MEI -> post-Stage-3 optical gate passes.
+    s3_mei.write_text(clean_mei, encoding="utf-8")
+    dry_clean = finalize_work(spec, dry_run=True, **common)
+    assert dry_clean["steps"]["position_gate"]["passed"] is True
+    assert dry_clean["steps"]["position_gate"]["post_stage3_optical"]["checked_units"] == [uid]
+
+    # A valid rest-only work_level_ops edit (e.g. rest -> mRest) passes and records optical_check in receipt.
+    rest_root = ET.fromstring(clean_mei)
+    s2_l1 = rest_root.find(f".//{MEI}measure[@{ID}='m2']/{MEI}staff[@n='2']/{MEI}layer[@n='1']")
+    for child in list(s2_l1):
+        s2_l1.remove(child)
+    ET.SubElement(s2_l1, f"{MEI}rest", {ID: "r1", "dur": "breve"})
+    s3_mei.write_bytes(ET.tostring(rest_root, encoding="utf-8", xml_declaration=True))
+    spec_rest_work_ops = {
+        **spec,
+        "work_level_ops": [{"op": "replace_with_mrest", "measure_id": "m2", "staff_n": "2"}],
+    }
+    res_rest = finalize_work(spec_rest_work_ops, dry_run=False, **common)
+    assert res_rest["steps"]["work_level_ops"]["optical_check"]["verified"] is True
+    assert res_rest["receipt"]["position_summary"]["work_level_ops_optical"]["verified"] is True
+    s3_mei.write_text(clean_mei, encoding="utf-8")
+
+    # Unsupported pitch regression inside work_level_ops is blocked even with an unbound Stage 2 decision.
+    spec_bad_work_ops = {
+        **spec,
+        "work_level_ops": [{"op": "set_pitch", "note_id": "n1", "pname": "e", "oct": 4}],
+    }
+    with pytest.raises(RuntimeError, match="Position gate FAILED after work_level_ops"):
+        finalize_work(spec_bad_work_ops, dry_run=False, **common)
+
+    # Unsupported clef change inside work_level_ops is also blocked via _judge_clef_changes.
+    spec_bad_clef_ops = {
+        **spec,
+        "work_level_ops": [{"op": "set_clef", "staff_n": "1", "shape": "C", "line": 3}],
+    }
+    with pytest.raises(RuntimeError, match="Position gate FAILED after work_level_ops"):
+        finalize_work(spec_bad_clef_ops, dry_run=False, **common)
+
+    # A blank scan on disk (0 scored note-bearing measures) must NOT silently pass as checked.
+    scan_jpg = repo / "01_scheidt_tabulatura_nova_bsb00023110" / "img" / f"{uid}.jpg"
+    Image.new("L", (960, 620), 255).save(scan_jpg)
+    dry_blank = finalize_work(spec, dry_run=True, **common)
+    p3_blank = dry_blank["steps"]["position_gate"]["post_stage3_optical"]
+    assert dry_blank["steps"]["position_gate"]["passed"] is False
+    assert uid not in p3_blank["checked_units"]
+    assert uid in p3_blank["unscored_units"]
+    assert set(p3_blank["unscored_measure_ids"]) == {"m1", "m2"}
+
+    # Verify bsb00023111_00059 System 3 zone overrides parse cleanly and clip below Intonatio.
+    ov = stage0_prepass.load_zone_overrides(root=CORPUS.parent)
+    z059_src = CORPUS / "bsb00023111_00059_facs_zones.mei"
+    if z059_src.is_file():
+        zones_059, _ = stage0_prepass.load_annotation_zones(
+            z059_src, "bsb00023111_00059", zone_overrides=ov.get("bsb00023111_00059"),
+        )
+        systems_059, _ = stage0_prepass.cluster_zones_into_systems(zones_059)
+        assert len(systems_059) == 5
+        assert [z["uly"] for z in systems_059[2]] == [2525] * 5
+
+
+def test_local_auto_approve_workflows_hook_matches_pinned_hashes():
+    import importlib.util
+
+    hook_path = CORPUS.parent / ".agents" / "scripts" / "auto_approve_workflows.py"
+    if not hook_path.is_file():
+        pytest.skip("Local gitignored .agents/scripts/auto_approve_workflows.py is absent in clean checkout")
+    mod_spec = importlib.util.spec_from_file_location("auto_approve_workflows_check", hook_path)
+    hook_mod = importlib.util.module_from_spec(mod_spec)
+    mod_spec.loader.exec_module(hook_mod)
+    for workflow_name in hook_mod.TRUSTED_WORKFLOW_SHA256:
+        decision = hook_mod.decide({
+            "toolCall": {
+                "name": "run_workflow",
+                "args": {"ScriptPath": f"scripts/workflows/{workflow_name}"},
+            },
+        })
+        assert decision.get("decision") == "auto_approve", f"Stale SHA-256 pin for {workflow_name}"
 
 
 def _verify_band2(output_dir):
