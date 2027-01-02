@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "work_key": "no19_domine_dominus_noster",
+  "work_id": "no19_domine_dominus_noster",
+  "label": "Motet XIX",
+  "composer": "Hans Leo Hassler",
+  "title": "Domine, Dominus noster (Prima pars)",
+  "catalogue": "DdT II No. 19",
+  "pages": [68, 69],
+  "printed_from": "48",
+  "printed_to": "49",
+  "stage2_dir": "validation/runs/no19_domine_dominus_noster/stage2",
+  "stage3_dir": "validation/runs/no19_domine_dominus_noster/stage3",
+  "staffgrp_symbol": "brace",
+  "staff_roles": {
+    "1": "cantus",
+    "2": "mezzosopran",
+    "3": "altus",
+    "4": "tenor",
+    "5": "bassus"
+  },
+  "consulted_sources": [
+    "src.ddt1894"
+  ],
+  "versus_headings": {
+    "68:1": "Prima pars."
+  },
+  "work_level_ops": [
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "gb1bd31",
+      "label": "source-reading",
+      "plist": [
+        "gb1bd31_s5_l1_r1"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "DdT 1894 (XIX. Seite 49, Syst. 1, Abschn. 2) leaves beats 1-2 blank (with a handwritten reader mark above the staff) before the beat-3 quarter rest in Bassus; r:2 (gb1bd31_s5_l1_r1) is editorially restored to preserve 4/2 meter, vertical alignment, and the octave imitation of Mezzosopran ('Ex ore infantium')."
+    },
+    {
+      "op": "add_editorial_annot",
+      "measure_id": "e13s7k5e",
+      "label": "encoding-note",
+      "plist": [
+        "e13s7k5e"
+      ],
+      "resp": "#resp.ai_loop",
+      "source": "#src.ddt1894",
+      "text": "Merged final bar (Schlussabschnitt, Gehrmann Vorwort p. VIII) combining an 8-quarter dominant cadential bar with terminal fermata longas (dur=\"long\") on D major (d3-d3-a3-d4-f#4) in all five voices before right=\"end\"; marked metcon=\"false\"."
+    }
+  ],
+  "readme_note": "5vv (C1/C2/C3/C4/F4); Pass 1 music notation & Pass 2 Latin text underlay complete (33 bars, 493 syllables, 2 editorial musica ficta, 20 ties [2 cross-page], 0 slurs, 5 fermatas, 0 Kritische Bemerkungen)"
+}

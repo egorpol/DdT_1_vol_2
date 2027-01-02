@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "scope": "Assembled works in progress (18 of 48 numbered motets assembled yet); this list does not declare the directory release-ready.",
+  "scope": "Assembled works in progress (19 of 48 numbered motets assembled yet); this list does not declare the directory release-ready.",
   "release_version": null,
   "release_date": null,
   "immutable_git_ref": null,
@@ -398,6 +398,29 @@
         "2": "altus",
         "3": "tenor_1",
         "4": "tenor_2",
+        "5": "bassus"
+      },
+      "editorial_status": "ai-audited-pending-human-review",
+      "review": null,
+      "annotation_reviews": {}
+    },
+    {
+      "key": "no19_domine_dominus_noster",
+      "file": "02_hassler_cantiones_sacrae_final/no19_domine_dominus_noster_corr.mei",
+      "catalogue": "DdT II No. 19",
+      "consulted_sources": [
+        "src.ddt1894"
+      ],
+      "printed_page_range": {
+        "from": "48",
+        "to": "49"
+      },
+      "primary_canvas_prefix": "https://api.digitale-sammlungen.de/iiif/presentation/v2/bsb00023111/canvas/",
+      "staff_roles": {
+        "1": "cantus",
+        "2": "mezzosopran",
+        "3": "altus",
+        "4": "tenor",
         "5": "bassus"
       },
       "editorial_status": "ai-audited-pending-human-review",

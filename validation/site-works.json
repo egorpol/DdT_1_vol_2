@@ -345,6 +345,26 @@
         "5": "bassus"
       },
       "title": "Cum dederit dilectis suis (Secunda pars)"
+    },
+    {
+      "catalogue": "DdT II No. 19",
+      "composer": "Hans Leo Hassler",
+      "id": "no19_domine_dominus_noster",
+      "key": "no19_domine_dominus_noster",
+      "label": "Motet XIX",
+      "pages": {
+        "from": "48",
+        "to": "49"
+      },
+      "readme_note": "5vv (C1/C2/C3/C4/F4); Pass 1 music notation & Pass 2 Latin text underlay complete (33 bars, 493 syllables, 2 editorial musica ficta, 20 ties [2 cross-page], 0 slurs, 5 fermatas, 0 Kritische Bemerkungen)",
+      "staff_roles": {
+        "1": "cantus",
+        "2": "mezzosopran",
+        "3": "altus",
+        "4": "tenor",
+        "5": "bassus"
+      },
+      "title": "Domine, Dominus noster (Prima pars)"
     }
   ]
 }

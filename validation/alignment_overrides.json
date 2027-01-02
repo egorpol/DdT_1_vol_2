@@ -2965,6 +2965,124 @@
       "drop_inline_clefs": [
         "k13w1x8e"
       ]
+    },
+    "bsb00023111_00068": {
+      "note": "Verified against bsb00023111_00068.jpg (Motet XIX Domine, Dominus noster [Prima pars], p. 48, 14 printed 5vv bars across 3 systems [4,5,5], keySig 0, 4/2 cut): exact 14-zone/14-measure alignment; corrected Staff 1 opening clef from G2 to C1 (full score C1/C2/C3/C4/F4).",
+      "opening_clefs": {
+        "1": "C1",
+        "2": "C2",
+        "3": "C3",
+        "4": "C4",
+        "5": "F4"
+      }
+    },
+    "bsb00023111_00069": {
+      "note": "Verified 1:1 exact alignment against bsb00023111_00069.jpg (Motet XIX Domine, Dominus noster [Prima pars], p. 49, 19 printed 5vv bars across 4 systems [5,5,4,5], keySig 0, 4/2 cut): raw OMR emitted a spurious right=\"dbl\" on m. 18 (tripping exact_closing_barline_misaligned) and misread Staff 1 C1 clef as C2 (full score C1/C2/C3/C4/F4).",
+      "opening_clefs": {
+        "1": "C1",
+        "2": "C2",
+        "3": "C3",
+        "4": "C4",
+        "5": "F4"
+      },
+      "drop_raw_measures": [],
+      "zone_alignments": [
+        {
+          "zone_id": "zone_75233b1b20da48379b",
+          "op": "match",
+          "raw_measure_n": "1"
+        },
+        {
+          "zone_id": "zone_99b1b882ce00491aba",
+          "op": "match",
+          "raw_measure_n": "2"
+        },
+        {
+          "zone_id": "zone_e9a4d2aa66ac456ba2",
+          "op": "match",
+          "raw_measure_n": "3"
+        },
+        {
+          "zone_id": "zone_b7ba083e65794d1791",
+          "op": "match",
+          "raw_measure_n": "4"
+        },
+        {
+          "zone_id": "zone_e010e16165494ad5a5",
+          "op": "match",
+          "raw_measure_n": "5"
+        },
+        {
+          "zone_id": "zone_795f24a977dc46bc87",
+          "op": "match",
+          "raw_measure_n": "6"
+        },
+        {
+          "zone_id": "zone_48455054a7c846878d",
+          "op": "match",
+          "raw_measure_n": "7"
+        },
+        {
+          "zone_id": "zone_f5df9e35eaee4237ad",
+          "op": "match",
+          "raw_measure_n": "8"
+        },
+        {
+          "zone_id": "zone_95385cf493f14a23b2",
+          "op": "match",
+          "raw_measure_n": "9"
+        },
+        {
+          "zone_id": "zone_8bbebc88166f405881",
+          "op": "match",
+          "raw_measure_n": "10"
+        },
+        {
+          "zone_id": "zone_57ed5c34d7b9464ca8",
+          "op": "match",
+          "raw_measure_n": "11"
+        },
+        {
+          "zone_id": "zone_63968cf2bffc456b80",
+          "op": "match",
+          "raw_measure_n": "12"
+        },
+        {
+          "zone_id": "zone_48a1e3b07aa644e6b8",
+          "op": "match",
+          "raw_measure_n": "13"
+        },
+        {
+          "zone_id": "zone_05f34c52e1544d9ab4",
+          "op": "match",
+          "raw_measure_n": "14"
+        },
+        {
+          "zone_id": "zone_6e5125b45b604717a0",
+          "op": "match",
+          "raw_measure_n": "15"
+        },
+        {
+          "zone_id": "zone_6a98aa25b04041e184",
+          "op": "match",
+          "raw_measure_n": "16"
+        },
+        {
+          "zone_id": "zone_04fb146926c143cdb9",
+          "op": "match",
+          "raw_measure_n": "17"
+        },
+        {
+          "zone_id": "zone_2e5759203d204907b5",
+          "op": "match",
+          "raw_measure_n": "18"
+        },
+        {
+          "zone_id": "zone_ae15d20e4d2344ca8b",
+          "op": "match",
+          "raw_measure_n": "19"
+        }
+      ]
     }
   }
 }
